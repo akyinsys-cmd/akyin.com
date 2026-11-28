@@ -241,6 +241,7 @@ export function Navbar({
   const isServicesActive =
     currentRoute === '/ventures/marketing' ||
     currentRoute === '/marketing/automotive' ||
+    currentRoute === '/marketing/real-estate' ||
     currentRoute === '/pricing' ||
     currentRoute.startsWith('/services/');
 
