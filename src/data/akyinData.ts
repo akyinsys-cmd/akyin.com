@@ -6,7 +6,6 @@ export type AppRoute =
   | '/ventures/marketing'
   | '/marketing/automotive'
   | '/marketing/real-estate'
-  | '/marketing/real-estate'
   | '/ventures/store'
   | '/ventures/aicalc'
   | '/ventures/kartigo'
