@@ -199,6 +199,8 @@ const VERTICAL_SECTION_INDEX: VerticalSectionItem[] = [
       'Full-Service Marketing Agency Hero',
       'About AKYIN MARKETINGS (3 Core Pillars)',
       '10-Category Standalone Service Marketplace (/services/:slug)',
+      'AKYIN Realty — Real Estate Marketing & Qualified Property Enquiries (/marketing/real-estate)',
+      'Automotive Dealership Marketing Division (/marketing/automotive)',
       '16 Years of Multi-Industry & Automotive Commercial Experience',
       'Commercial & Dealership Sales Training (₹50,000 per session)',
       'Searchable Individual Service Rate Card & Quotation Builder',
