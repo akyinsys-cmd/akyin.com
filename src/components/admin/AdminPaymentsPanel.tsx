@@ -156,7 +156,7 @@ export function AdminPaymentsPanel({ onChanged }: AdminPaymentsPanelProps) {
   };
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]';
+    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]';
 
   return (
     <div className="space-y-6">
@@ -180,7 +180,7 @@ export function AdminPaymentsPanel({ onChanged }: AdminPaymentsPanelProps) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div className="liquid-glass-card rounded-2xl p-4 flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold">
-            <CreditCard className="w-4 h-4 text-[#0071E3]" />
+            <CreditCard className="w-4 h-4 text-[#1D1D1F]" />
             <span>Razorpay Mode</span>
           </div>
           <span
@@ -196,7 +196,7 @@ export function AdminPaymentsPanel({ onChanged }: AdminPaymentsPanelProps) {
 
         <div className="liquid-glass-card rounded-2xl p-4 flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold">
-            <ShieldCheck className="w-4 h-4 text-[#0071E3]" />
+            <ShieldCheck className="w-4 h-4 text-[#1D1D1F]" />
             <span>Webhook Verification</span>
           </div>
           <span className="font-mono-num text-[11px] font-bold text-[#1D1D1F]">
@@ -206,7 +206,7 @@ export function AdminPaymentsPanel({ onChanged }: AdminPaymentsPanelProps) {
 
         <div className="liquid-glass-card rounded-2xl p-4 flex items-center justify-between">
           <div className="flex items-center gap-2 font-semibold">
-            <Wallet className="w-4 h-4 text-[#0071E3]" />
+            <Wallet className="w-4 h-4 text-[#1D1D1F]" />
             <span>UAE (AED) Handling</span>
           </div>
           <span className="font-mono-num text-[11px] font-bold text-[#1D1D1F]">
@@ -309,7 +309,7 @@ export function AdminPaymentsPanel({ onChanged }: AdminPaymentsPanelProps) {
                                 inv.currency === 'AED' ? 'manual_uae_transfer' : 'manual_bank'
                               );
                             }}
-                            className="px-2.5 py-1.5 rounded-lg border border-[#E8E8ED] bg-white hover:border-[#0071E3] text-[11px] font-semibold cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-lg border border-[#E8E8ED] bg-white hover:border-[#1D1D1F] text-[11px] font-semibold cursor-pointer"
                           >
                             Record Settlement
                           </button>
@@ -525,7 +525,7 @@ export function AdminPaymentsPanel({ onChanged }: AdminPaymentsPanelProps) {
                   type="checkbox"
                   checked={newInv.gstEnabled}
                   onChange={(e) => setNewInv({ ...newInv, gstEnabled: e.target.checked })}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Apply 18% GST</span>
               </label>

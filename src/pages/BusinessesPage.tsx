@@ -40,49 +40,58 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
             Our Businesses &amp; Operating Verticals.
           </h1>
           <p className="text-base sm:text-lg text-[#6E6E73] max-w-2xl leading-relaxed">
-            Explore the three core operating ventures under AKYIN Ventures—including publishing, our full-service marketing agency (with dedicated automotive growth), and fashion retail.
+            Explore the operating ventures across the AKYIN ecosystem—spanning publishing, full-service marketing, fashion retail, AI tools, wholesale commerce, consulting, and everyday retail.
           </p>
         </EditorialReveal>
       </section>
 
       <section className="py-20 bg-[#F5F5F7]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
           {displayVentures.map((venture, idx) => (
-            <EditorialReveal key={venture.id} delay={(idx % 2) * 0.08} className="h-full">
-              <article className="h-full group liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5">
+            <EditorialReveal key={venture.id} delay={(idx % 3) * 0.08} className="h-full">
+              <article className="h-full group liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl bg-white border border-[#E8E8ED]">
                 <div>
-                  <div className="aspect-[4/3] bg-[#FFFFFF] overflow-hidden border-b border-[#E8E8ED]/70">
+                  <div className="relative aspect-[16/10] bg-[#FFFFFF] overflow-hidden border-b border-[#E8E8ED]/70">
                     <ResilientImage
                       src={venture.image}
                       alt={venture.imageAlt}
                       loading="lazy"
                       fallbackTitle={venture.name}
                       className="w-full h-full bg-[#FFFFFF]"
-                      imageClassName="object-contain p-3 sm:p-4 group-hover:scale-[1.03]"
+                      imageClassName="object-contain p-4 group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                     />
-                  </div>
-                  <div className="p-7 sm:p-8 space-y-3">
-                    <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
-                      <span className="font-mono-num font-bold text-[#1D1D1F]">
-                        {venture.code}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{venture.sector}</span>
+                    {venture.logo && (
+                      <div className="absolute top-3 left-3 w-10 h-10 rounded-xl bg-white/95 p-1 border border-[#E8E8ED] shadow-sm backdrop-blur-md overflow-hidden flex items-center justify-center">
+                        <img
+                          src={venture.logo}
+                          alt={venture.logoAlt || `${venture.name} logo`}
+                          className="w-full h-full object-contain"
+                          loading="lazy"
+                        />
+                      </div>
+                    )}
+                    <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm border border-[#E8E8ED] text-[10px] font-mono-num font-bold text-[#1D1D1F]">
+                      {venture.code}
                     </div>
-                    <h2 className="font-display text-2xl font-bold tracking-[-0.015em] text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors">
+                  </div>
+                  <div className="p-6 sm:p-7 space-y-2.5">
+                    <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
+                      <span className="font-medium text-[#1D1D1F]">{venture.sector}</span>
+                    </div>
+                    <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors">
                       {venture.name}
                     </h2>
-                    <p className="text-sm font-semibold text-[#1D1D1F]/80">
+                    <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F]/80">
                       {venture.positioning}
                     </p>
-                    <p className="text-sm text-[#6E6E73] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
                       {venture.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-7 sm:px-8 pb-7 pt-4 border-t border-[#1D1D1F]/8 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
+                <div className="px-6 sm:p-7 pb-6 pt-4 border-t border-[#1D1D1F]/8 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <GlassButton
                       variant="primary"
                       size="sm"
@@ -104,13 +113,10 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
                               ? 'Publishing Enquiry'
                               : venture.id === 'marketing'
                                 ? 'Marketing Services Enquiry'
-                                : 'Retail and Store Enquiry',
-                          vertical:
-                            venture.id === 'publishing'
-                              ? 'Akyin Publishing'
-                              : venture.id === 'marketing'
-                                ? 'Akyin Marketing'
-                                : 'Akyin Store / AKYIN THRIFT',
+                                : venture.id === 'store'
+                                  ? 'Retail and Store Enquiry'
+                                  : `${venture.name} Enquiry`,
+                          vertical: venture.name,
                         })
                       }
                     >
@@ -125,7 +131,7 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-colors"
                     >
-                      {venture.externalLabel}
+                      {venture.externalLabel || 'Visit Site'}
                       <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
                   )}

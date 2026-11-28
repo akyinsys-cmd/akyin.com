@@ -216,7 +216,7 @@ export function AdminCrmLeadsPanel({ staffUsers = [], onChanged }: AdminCrmLeads
   };
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]';
+    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]';
 
   return (
     <div className="space-y-6">
@@ -260,7 +260,7 @@ export function AdminCrmLeadsPanel({ staffUsers = [], onChanged }: AdminCrmLeads
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search ID, name, company, email, phone, service..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E8E8ED] bg-white text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+            className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E8E8ED] bg-white text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]"
           />
         </div>
 
@@ -333,7 +333,7 @@ export function AdminCrmLeadsPanel({ staffUsers = [], onChanged }: AdminCrmLeads
                 {pagedLeads.map((lead) => (
                   <tr key={lead.leadId} className="hover:bg-white/75 transition-colors">
                     <td className="py-3.5 px-4">
-                      <p className="font-mono-num text-[11px] font-bold text-[#0071E3]">
+                      <p className="font-mono-num text-[11px] font-bold text-[#1D1D1F]">
                         {lead.leadId}
                       </p>
                       <p className="font-semibold text-[#1D1D1F]">{lead.fullName}</p>
@@ -352,7 +352,7 @@ export function AdminCrmLeadsPanel({ staffUsers = [], onChanged }: AdminCrmLeads
                         {[lead.city, lead.country].filter(Boolean).join(', ') || '—'}
                       </p>
                       {lead.followUpAt && (
-                        <p className="font-mono-num text-[10px] text-[#0071E3] mt-0.5">
+                        <p className="font-mono-num text-[10px] text-[#6E6E73] mt-0.5">
                           Follow-up: {lead.followUpAt}
                         </p>
                       )}
@@ -382,7 +382,7 @@ export function AdminCrmLeadsPanel({ staffUsers = [], onChanged }: AdminCrmLeads
                             : lead.stage === 'LOST'
                               ? 'bg-[#FEF3F2] border-[#FECDCA] text-[#B42318]'
                               : lead.stage === 'NEW'
-                                ? 'bg-[#0071E3] border-[#0071E3] text-white'
+                                ? 'bg-[#1D1D1F] border-[#1D1D1F] text-white'
                                 : 'bg-white border-[#E8E8ED] text-[#1D1D1F]'
                         }`}
                       >
@@ -598,7 +598,7 @@ export function AdminCrmLeadsPanel({ staffUsers = [], onChanged }: AdminCrmLeads
             {/* Activity Logger & Timeline */}
             <div className="pt-4 border-t border-[#E8E8ED] space-y-3">
               <p className="font-semibold text-[#1D1D1F] inline-flex items-center gap-1.5">
-                <MessageSquarePlus className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                <MessageSquarePlus className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                 <span>Log Call / Follow-Up Note</span>
               </p>
               <form onSubmit={handleAddActivity} className="flex flex-col sm:flex-row gap-2">

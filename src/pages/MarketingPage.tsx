@@ -32,7 +32,7 @@ import {
   GlassImageFrame,
   GlassPanel,
 } from '../components/liquid-glass';
-import { PresentationDeckViewer } from '../components/PresentationDeckViewer';
+import { PresentationViewer } from '../components/PresentationViewer';
 import { ResilientImage } from '../components/ResilientImage';
 import { ServiceBillingDisclaimer } from '../components/ServiceBillingDisclaimer';
 import { SocialLinks } from '../components/SocialLinks';
@@ -168,25 +168,30 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
               AKYIN MARKETINGS · Full-Service Marketing Agency &amp; Growth Solutions
             </p>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-[#1D1D1F] text-balance">
-              Drive Qualified Demand. Grow Stronger Brands.
+              AKYIN Marketing
             </h1>
-            <p className="text-base sm:text-lg text-[#6E6E73] leading-relaxed">
-              AKYIN MARKETINGS is a full-service marketing agency helping retail brands, service businesses, B2B companies, and dealerships generate qualified leads, manage AI-assisted enquiry follow-up, and elevate commercial sales conversion.
+            <p className="text-lg sm:text-xl text-[#1D1D1F] font-semibold leading-relaxed">
+              &ldquo;Build Visibility. Attract Customers. Grow Your Business.&rdquo;
+            </p>
+            <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
+              Marketing, digital solutions and business support for companies across industries.
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
-              <GlassButton href="#marketing-services" variant="primary" size="lg">
-                <span>Explore Agency Services</span>
+              <GlassButton href="#marketing-presentations" variant="primary" size="lg">
+                <span>View Company Presentation</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </GlassButton>
               <GlassButton
+                href="/assets/akyin-all-businesses-marketing.pdf"
+                download="AKYIN_All_Businesses_Marketing_Compact_11_Slides.pdf"
                 variant="glass"
                 size="lg"
-                onClick={() =>
-                  handleEnquireItem('Automotive Dealership Marketing & Sales Strategy')
-                }
               >
-                Request an Agency Proposal
+                <span>Download PDF</span>
+              </GlassButton>
+              <GlassButton href="#marketing-services" variant="subtle" size="lg">
+                <span>Explore Agency Services</span>
               </GlassButton>
             </div>
           </motion.div>
@@ -228,12 +233,12 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                 Looking for AKYIN Automotive Marketing &amp; Dealership Growth?
               </h2>
               <p className="text-sm sm:text-base text-[#6E6E73]">
-                Explore our dedicated automotive division featuring 16 specialised dealership services and an interactive 19-slide company presentation viewer.
+                Explore our dedicated automotive division featuring specialised dealership services and an interactive 11-slide company presentation viewer.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <GlassButton href="#marketing-presentations" variant="glass" size="lg">
-                <span>View Presentations (PDF)</span>
+                <span>View Company Presentation (11 Slides)</span>
               </GlassButton>
               <GlassButton
                 href="/marketing/automotive"
@@ -355,21 +360,21 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
             </div>
           </EditorialReveal>
 
-          {/* 10 Category Filter Tabs */}
+          {/* 10 Category Filter Pills */}
           <div
             role="tablist"
             aria-label="Filter standalone marketing services by category"
-            className="flex flex-wrap gap-1.5 p-2 liquid-glass-nav rounded-2xl"
+            className="flex flex-wrap gap-1.5 p-2.5 frosted-glass-panel rounded-3xl"
           >
             <button
               type="button"
               role="tab"
               aria-selected={activeCategory === 'ALL'}
               onClick={() => setActiveCategory('ALL')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeCategory === 'ALL'
-                  ? 'bg-[#1D1D1F] text-white shadow-xs'
-                  : 'text-[#1D1D1F] hover:bg-white/80'
+                  ? 'liquid-glass-pill-dark text-white shadow-sm'
+                  : 'frosted-glass-pill text-[#1D1D1F] hover:bg-white'
               }`}
             >
               All Categories ({liveServices.length})
@@ -384,10 +389,10 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                   role="tab"
                   aria-selected={isActive}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-[#1D1D1F] text-white shadow-xs'
-                      : 'text-[#1D1D1F] hover:bg-white/80'
+                      ? 'liquid-glass-pill-dark text-white shadow-sm'
+                      : 'frosted-glass-pill text-[#1D1D1F] hover:bg-white'
                   }`}
                 >
                   {cat} {count > 0 ? `(${count})` : ''}
@@ -411,7 +416,7 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                   setActiveCategory('ALL');
                   setServiceSearch('');
                 }}
-                className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                className="text-xs font-semibold text-[#3A3A3F] hover:underline cursor-pointer"
               >
                 Show all standalone services
               </button>
@@ -436,7 +441,7 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                   >
                     <div className="space-y-3">
                       <div className="flex items-center justify-between gap-2 text-xs text-[#6E6E73]">
-                        <span className="font-semibold text-[#0071E3] truncate">
+                        <span className="font-semibold text-[#3A3A3F] truncate">
                           {svc.category}
                         </span>
                         <span className="font-mono-num text-[11px] font-semibold text-[#1D1D1F] shrink-0">
@@ -450,7 +455,7 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                             e.preventDefault();
                             safeNavigate(`/services/${svc.slug}` as AppRoute);
                           }}
-                          className="hover:text-[#0071E3] transition-colors"
+                          className="hover:text-[#3A3A3F] transition-colors"
                         >
                           {svc.name}
                         </a>
@@ -496,7 +501,7 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                         <button
                           type="button"
                           onClick={() => handleEnquireItem(svc.name)}
-                          className="text-xs font-semibold text-[#1D1D1F] hover:text-[#0071E3] px-2.5 py-1.5 rounded-lg hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                          className="text-xs font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] px-2.5 py-1.5 rounded-lg hover:bg-[#F5F5F7] transition-colors cursor-pointer"
                         >
                           Request Quote
                         </button>
@@ -799,12 +804,12 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
         </EditorialReveal>
       </section>
 
-      {/* 6B. Official 19-Slide Company Presentations Viewer & PDF Downloads */}
-      <PresentationDeckViewer
+      {/* 6B. Official 11-Slide Company Presentations Viewer & PDF Downloads */}
+      <PresentationViewer
         sectionId="marketing-presentations"
-        eyebrow="Official Company Decks · 19 Slides Each"
+        eyebrow="Official Company Decks · 11 Slides Each"
         heading="Explore Our Company Presentations."
-        subheading="View or download the full 19-slide AKYIN Marketing deck for all businesses and our dedicated automotive dealership presentation."
+        subheading="View or download the full 11-slide AKYIN Marketing deck for all businesses and our dedicated automotive dealership presentation."
         decks={[ALL_BUSINESSES_DECK, AUTOMOTIVE_DECK]}
         initialDeckId="all-businesses"
         backgroundClass="bg-[#F5F5F7]"

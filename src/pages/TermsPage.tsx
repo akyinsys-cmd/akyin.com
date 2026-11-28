@@ -48,7 +48,7 @@ export function TermsPage({ onNavigate, section = 'terms' }: TermsPageProps) {
               href={OFFICIAL_CONTACT.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:underline"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] hover:underline"
             >
               <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
               <span>WhatsApp Connect</span>

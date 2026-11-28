@@ -137,7 +137,7 @@ export function AdminSecurityAuditPanel() {
       {/* Password Rotation */}
       <div className="liquid-glass-card rounded-3xl p-6 space-y-4 text-xs">
         <div className="inline-flex items-center gap-2 text-sm font-bold text-[#1D1D1F]">
-          <KeyRound className="w-4 h-4 text-[#0071E3]" />
+          <KeyRound className="w-4 h-4 text-[#1D1D1F]" />
           <span>Rotate Your Account Password</span>
         </div>
         <form onSubmit={handlePasswordChange} className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
@@ -175,7 +175,7 @@ export function AdminSecurityAuditPanel() {
         <div className="liquid-glass-card rounded-3xl p-6 space-y-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="inline-flex items-center gap-2 text-sm font-bold text-[#1D1D1F]">
-              <Bell className="w-4 h-4 text-[#0071E3]" />
+              <Bell className="w-4 h-4 text-[#1D1D1F]" />
               <span>
                 Automated Email Notifications ({Object.keys(notifSettings.events).length} Events)
               </span>
@@ -213,7 +213,7 @@ export function AdminSecurityAuditPanel() {
                   onChange={(e) =>
                     setNotifSettings({ ...notifSettings, sendClientReceipts: e.target.checked })
                   }
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Send client confirmation / quotation receipts when SMTP is set</span>
               </label>
@@ -240,7 +240,7 @@ export function AdminSecurityAuditPanel() {
                         events: { ...notifSettings.events, [key]: e.target.checked },
                       })
                     }
-                    className="accent-[#0071E3]"
+                    className="accent-[#1D1D1F]"
                   />
                   <span className="font-mono-num text-[11px]">{labelMap[key] || key}</span>
                 </label>
@@ -259,7 +259,7 @@ export function AdminSecurityAuditPanel() {
       {/* Apps Script Legacy Sync */}
       <div className="liquid-glass-card rounded-3xl p-6 space-y-3 text-xs">
         <div className="inline-flex items-center gap-2 font-bold text-sm text-[#1D1D1F]">
-          <ShieldCheck className="w-4 h-4 text-[#0071E3]" />
+          <ShieldCheck className="w-4 h-4 text-[#1D1D1F]" />
           <span>Optional Google Apps Script Bridge (/exec URL)</span>
         </div>
         <form onSubmit={handleSaveAppsScriptUrl} className="flex flex-col sm:flex-row gap-3">
@@ -309,7 +309,7 @@ export function AdminSecurityAuditPanel() {
                       <span className="font-semibold text-[#1D1D1F]">{log.actorName}</span>{' '}
                       <span className="text-[10px] text-[#6E6E73]">({log.actorRole})</span>
                     </td>
-                    <td className="py-2.5 px-4 font-mono-num font-bold text-[#0071E3] whitespace-nowrap">
+                    <td className="py-2.5 px-4 font-mono-num font-bold text-[#1D1D1F] whitespace-nowrap">
                       {log.action}
                     </td>
                     <td className="py-2.5 px-4 font-mono-num">{log.targetId}</td>

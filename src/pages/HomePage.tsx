@@ -3,6 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef, useState } from 'react';
 import {
   AppRoute,
+  BRAND_LOGOS,
   EXTERNAL_VERTICAL_URLS,
   IMAGES,
   OFFICIAL_CONTACT,
@@ -28,6 +29,7 @@ import {
 } from '../components/liquid-glass';
 import { ResilientImage } from '../components/ResilientImage';
 import { ClientSuccessCarousel } from '../components/ClientSuccessCarousel';
+import { ClientTestimonials } from '../components/ClientTestimonials';
 import { DirectContactSection } from '../components/DirectContactSection';
 import { DownloadablePresentationsSection } from '../components/DownloadablePresentationsSection';
 import { InternationalAvailabilitySection } from '../components/InternationalAvailabilitySection';
@@ -314,31 +316,40 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
             </div>
           </EditorialReveal>
 
-          {/* 3 Genuine AKYIN Ventures Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+          {/* Core AKYIN Ventures Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch">
             {activeVentures.map((venture, idx) => (
-              <EditorialReveal key={venture.id} delay={idx * 0.08} className="h-full flex flex-col">
+              <EditorialReveal key={venture.id} delay={(idx % 3) * 0.08} className="h-full flex flex-col">
                 <article className="h-full group liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl bg-white border border-[#E8E8ED]">
                   <div>
-                    <div className="aspect-[4/3] bg-[#FFFFFF] overflow-hidden border-b border-[#E8E8ED]/70">
+                    <div className="relative aspect-[16/10] bg-[#FFFFFF] overflow-hidden border-b border-[#E8E8ED]/70">
                       <ResilientImage
                         src={venture.image}
                         alt={venture.imageAlt}
                         loading="lazy"
                         fallbackTitle={venture.name}
                         className="w-full h-full bg-[#FFFFFF]"
-                        imageClassName="object-contain p-3 sm:p-4 group-hover:scale-[1.03]"
+                        imageClassName="object-contain p-4 group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                       />
+                      {venture.logo && (
+                        <div className="absolute top-3 left-3 w-10 h-10 rounded-xl bg-white/95 p-1 border border-[#E8E8ED] shadow-sm backdrop-blur-md overflow-hidden flex items-center justify-center">
+                          <img
+                            src={venture.logo}
+                            alt={venture.logoAlt || `${venture.name} logo`}
+                            className="w-full h-full object-contain"
+                            loading="lazy"
+                          />
+                        </div>
+                      )}
+                      <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm border border-[#E8E8ED] text-[10px] font-mono-num font-bold text-[#1D1D1F]">
+                        {venture.code}
+                      </div>
                     </div>
                     <div className="p-6 sm:p-7 space-y-3">
                       <div className="flex flex-wrap items-center gap-2 text-xs text-[#6E6E73]">
-                        <span className="font-mono-num font-bold text-[#1D1D1F]">
-                          {venture.code}
-                        </span>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-medium">{venture.sector}</span>
+                        <span className="font-medium text-[#1D1D1F]">{venture.sector}</span>
                       </div>
-                      <h3 className="font-display text-2xl font-bold tracking-[-0.015em] text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+                      <h3 className="font-display text-2xl font-bold tracking-[-0.015em] text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors">
                         {venture.name}
                       </h3>
                       <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F]/80">
@@ -353,7 +364,7 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                           <button
                             type="button"
                             onClick={() => onNavigate('/marketing/automotive')}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
+                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                           >
                             <span>Includes Automotive Marketing Division →</span>
                           </button>
@@ -379,7 +390,7 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F] transition-colors"
                       >
-                        <span>{venture.externalLabel}</span>
+                        <span>{venture.externalLabel || 'Visit Site'}</span>
                         <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </a>
                     )}
@@ -442,9 +453,16 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                     key={venture.id}
                     type="button"
                     onClick={() => onNavigate(venture.route)}
-                    className="px-4 py-2.5 rounded-full liquid-glass-cta text-[#1D1D1F] text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full liquid-glass-cta text-[#1D1D1F] text-xs font-semibold transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap cursor-pointer"
                   >
-                    {venture.shortName}
+                    {venture.logo && (
+                      <img
+                        src={venture.logo}
+                        alt=""
+                        className="w-4 h-4 rounded-full object-cover"
+                      />
+                    )}
+                    <span>{venture.shortName}</span>
                   </button>
                 ))}
               </div>
@@ -527,19 +545,24 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                   e.preventDefault();
                   document.getElementById('our-clients')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }}
-                className="group inline-flex items-center gap-2 text-sm font-semibold text-[#0071E3] hover:underline transition-colors cursor-pointer whitespace-nowrap"
+                className="group inline-flex items-center gap-2 text-sm font-semibold text-[#1D1D1F] hover:underline transition-colors cursor-pointer whitespace-nowrap"
               >
                 <span>View Our 58 Clients Directory →</span>
               </a>
             </div>
           </EditorialReveal>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {/* 1. Publishing */}
             <EditorialReveal delay={0} className="h-full">
               <GlassCard interactive className="h-full group rounded-3xl p-6 flex flex-col justify-between space-y-5 bg-[#FFFFFF] border border-[#E8E8ED]">
-                <div className="space-y-2.5">
-                  <p className="text-xs font-semibold text-[#0071E3]">Publishing · Amazon &amp; Google</p>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#6E6E73]">Publishing · Amazon &amp; Google</p>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E8ED] p-0.5 overflow-hidden shadow-xs">
+                      <img src={BRAND_LOGOS.publishing} alt="AKYIN Publishing logo" className="w-full h-full object-contain" />
+                    </div>
+                  </div>
                   <h3 className="font-editorial text-lg font-bold text-[#1D1D1F]">
                     AKYIN Publishing
                   </h3>
@@ -572,13 +595,18 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
             {/* 2. Marketing Agency */}
             <EditorialReveal delay={0.05} className="h-full">
               <GlassCard interactive className="h-full group rounded-3xl p-6 flex flex-col justify-between space-y-5 bg-[#FFFFFF] border border-[#E8E8ED]">
-                <div className="space-y-2.5">
-                  <p className="text-xs font-semibold text-[#0071E3]">Marketing Agency</p>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#6E6E73]">Marketing Agency</p>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E8ED] p-0.5 overflow-hidden shadow-xs">
+                      <img src={BRAND_LOGOS.marketing} alt="AKYIN Marketing logo" className="w-full h-full object-contain" />
+                    </div>
+                  </div>
                   <h3 className="font-display text-lg font-bold text-[#1D1D1F]">
                     AKYIN Marketing
                   </h3>
                   <p className="text-xs text-[#6E6E73] leading-relaxed">
-                    Full-service performance marketing, creative strategy, lead qualification retainers, and sales training.
+                    Full-service performance marketing, creative strategy, lead qualification retainers, and showroom sales coaching.
                   </p>
                 </div>
                 <div className="pt-3 border-t border-[#1D1D1F]/8 flex items-center justify-between gap-2">
@@ -593,7 +621,7 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                   <button
                     type="button"
                     onClick={() => onNavigate('/pricing')}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                   >
                     <span>Pricing</span>
                   </button>
@@ -604,8 +632,13 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
             {/* 3. Automotive Marketing Division */}
             <EditorialReveal delay={0.1} className="h-full">
               <GlassCard interactive className="h-full group rounded-3xl p-6 flex flex-col justify-between space-y-5 bg-[#FFFFFF] border border-[#E8E8ED]">
-                <div className="space-y-2.5">
-                  <p className="text-xs font-semibold text-[#34C759]">Dealership Specialists</p>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#1D1D1F]">Dealership Specialists</p>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E8ED] p-0.5 overflow-hidden shadow-xs">
+                      <img src={BRAND_LOGOS.marketing} alt="AKYIN Marketing Automotive logo" className="w-full h-full object-contain" />
+                    </div>
+                  </div>
                   <h3 className="font-display text-lg font-bold text-[#1D1D1F]">
                     Automotive Division
                   </h3>
@@ -629,8 +662,13 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
             {/* 4. Store / Thrift */}
             <EditorialReveal delay={0.15} className="h-full">
               <GlassCard interactive className="h-full group rounded-3xl p-6 flex flex-col justify-between space-y-5 bg-[#FFFFFF] border border-[#E8E8ED]">
-                <div className="space-y-2.5">
-                  <p className="text-xs font-semibold text-[#6E6E73]">Fashion Retail</p>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#6E6E73]">Fashion Retail</p>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E8ED] p-0.5 overflow-hidden shadow-xs">
+                      <img src={BRAND_LOGOS.store} alt="AKYIN Store logo" className="w-full h-full object-contain" />
+                    </div>
+                  </div>
                   <h3 className="font-display text-lg font-bold text-[#1D1D1F]">
                     AKYIN Store · Thrift
                   </h3>
@@ -645,6 +683,88 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                     className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                   >
                     <span>Explore Store</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </button>
+                </div>
+              </GlassCard>
+            </EditorialReveal>
+
+            {/* 5. AICalc */}
+            <EditorialReveal delay={0.2} className="h-full">
+              <GlassCard interactive className="h-full group rounded-3xl p-6 flex flex-col justify-between space-y-5 bg-[#FFFFFF] border border-[#E8E8ED]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#6E6E73]">AI Math &amp; Calculation</p>
+                    <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E8ED] p-0.5 overflow-hidden shadow-xs">
+                      <img src={BRAND_LOGOS.aicalc} alt="AICalc logo" className="w-full h-full object-contain" />
+                    </div>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#1D1D1F]">
+                    AICalc Workspace
+                  </h3>
+                  <p className="text-xs text-[#6E6E73] leading-relaxed">
+                    Natural-language AI calculation platform for math, currency conversions, business formulas, and real-time computation.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-[#1D1D1F]/8 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/ventures/aicalc')}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                  >
+                    <span>Explore Tool</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </button>
+                  <a
+                    href="https://aicalc.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#6E6E73] hover:text-[#1D1D1F]"
+                  >
+                    <span>aicalc.in</span>
+                    <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                  </a>
+                </div>
+              </GlassCard>
+            </EditorialReveal>
+
+            {/* 6. BizNXT & Kartigo */}
+            <EditorialReveal delay={0.25} className="h-full">
+              <GlassCard interactive className="h-full group rounded-3xl p-6 flex flex-col justify-between space-y-5 bg-[#FFFFFF] border border-[#E8E8ED]">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-semibold text-[#6E6E73]">B2B &amp; Consulting</p>
+                    <div className="flex items-center -space-x-1.5">
+                      <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E8ED] p-0.5 overflow-hidden shadow-xs">
+                        <img src={BRAND_LOGOS.biznxt} alt="BizNXT logo" className="w-full h-full object-contain" />
+                      </div>
+                      <div className="w-8 h-8 rounded-lg bg-white border border-[#E8E8ED] p-0.5 overflow-hidden shadow-xs">
+                        <img src={BRAND_LOGOS.kartigo} alt="Kartigo logo" className="w-full h-full object-contain" />
+                      </div>
+                    </div>
+                  </div>
+                  <h3 className="font-display text-lg font-bold text-[#1D1D1F]">
+                    BizNXT &amp; Kartigo
+                  </h3>
+                  <p className="text-xs text-[#6E6E73] leading-relaxed">
+                    Enterprise strategy consulting, incubation roadmaps, and B2B wholesale commerce connecting businesses with supply pipelines.
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-[#1D1D1F]/8 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/ventures/biznxt')}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                  >
+                    <span>BizNXT</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/ventures/kartigo')}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                  >
+                    <span>Kartigo</span>
                     <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -668,7 +788,7 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                 e.preventDefault();
                 document.getElementById('our-clients')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D1D1F] text-[#FFFFFF] hover:bg-[#0071E3] transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D1D1F] text-[#FFFFFF] hover:bg-[#3A3A3F] transition-colors cursor-pointer shrink-0"
             >
               <span>Explore Our Clients (58+)</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -681,7 +801,7 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
       <section className="py-12 surface-silver-gradient border-t border-[#E8E8ED]">
         <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
+            <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
               Follow AKYIN · Official Channels
             </p>
             <h3 className="font-display text-xl font-bold text-[#1D1D1F] mt-1">
@@ -709,11 +829,11 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
         backgroundClass="surface-silver-gradient"
       />
 
-      {/* Automotive & Business Client Success Carousel */}
+      {/* Client Testimonials — Liquid-Glass Auto-Scrolling Spotlight */}
       <EditorialReveal>
-        <ClientSuccessCarousel
+        <ClientTestimonials
           onNavigate={onNavigate}
-          defaultSegment="all"
+          sectionId="client-testimonials"
           backgroundClass="bg-[#FFFFFF]"
         />
       </EditorialReveal>
@@ -818,7 +938,7 @@ export function HomePage({ onNavigate, onStartEnquiry }: HomePageProps) {
                 href={OFFICIAL_CONTACT.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:underline"
+                className="font-semibold text-[#1D1D1F] hover:underline"
               >
                 WhatsApp Connect
               </a>

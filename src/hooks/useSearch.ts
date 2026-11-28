@@ -42,6 +42,7 @@ export function useSearch(
     const limit = options?.limit ?? 12;
 
     const scored: Array<{ item: ServiceSearchItem; score: number }> = [];
+    const terms = raw.split(/\s+/).filter(Boolean);
 
     for (const item of index) {
       const name = item.name.toLowerCase();
@@ -49,6 +50,7 @@ export function useSearch(
       const desc = (item.description || '').toLowerCase();
       const slug = (item.slug || '').toLowerCase();
       const keywords = (item.keywords || []).map((k) => k.toLowerCase());
+      const haystack = `${name} ${cat} ${slug} ${desc} ${keywords.join(' ')}`;
 
       let score = 0;
 
@@ -66,6 +68,8 @@ export function useSearch(
         score = 30;
       } else if (desc.includes(raw)) {
         score = 20;
+      } else if (terms.length > 1 && terms.every((t) => haystack.includes(t))) {
+        score = terms.every((t) => name.includes(t)) ? 45 : 25;
       }
 
       if (score > 0) {

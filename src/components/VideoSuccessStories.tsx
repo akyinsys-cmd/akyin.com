@@ -80,7 +80,7 @@ const VIDEO_TESTIMONIAL_REELS: VideoReelStory[] = [
       'With AKYIN’s Google Local Map optimization and WhatsApp test-drive routing, response times dropped 3.1x.',
       'Every showroom manager now tracks daily target progress inside one unified portal.',
     ],
-    accentBg: 'from-indigo-50/70 via-white to-rose-50/60',
+    accentBg: 'from-[#F5F5F7]/80 via-white to-rose-50/60',
     posterImage: IMAGES.automotiveHeritage,
   },
 ];

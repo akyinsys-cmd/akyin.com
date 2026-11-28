@@ -86,7 +86,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/ventures/publishing"
                     onClick={(e) => handleLink(e, '/ventures/publishing')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     AKYIN Publishing
                   </a>
@@ -95,7 +95,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/ventures/marketing"
                     onClick={(e) => handleLink(e, '/ventures/marketing')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     AKYIN Marketing
                   </a>
@@ -104,7 +104,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/marketing/automotive"
                     onClick={(e) => handleLink(e, '/marketing/automotive')}
-                    className="hover:text-[#0071E3] transition-colors text-xs text-[#6E6E73] hover:text-[#0071E3]"
+                    className="hover:text-[#3A3A3F] transition-colors text-xs text-[#6E6E73] hover:text-[#3A3A3F]"
                   >
                     ↳ Automotive Marketing Division
                   </a>
@@ -113,7 +113,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/ventures/store"
                     onClick={(e) => handleLink(e, '/ventures/store')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     AKYIN Store (AKYIN Thrift)
                   </a>
@@ -122,7 +122,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/ventures"
                     onClick={(e) => handleLink(e, '/ventures')}
-                    className="text-xs font-semibold text-[#0071E3] hover:underline"
+                    className="text-xs font-semibold text-[#1D1D1F] hover:underline"
                   >
                     All Ventures Portfolio →
                   </a>
@@ -145,17 +145,16 @@ export function Footer({ onNavigate }: FooterProps) {
                 <h3 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
                   Our Clients
                 </h3>
-                <span className="text-[10px] font-semibold text-[#0071E3] bg-[#0071E3]/10 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] font-semibold text-[#1D1D1F] bg-[#1D1D1F]/8 px-2 py-0.5 rounded-full">
                   58 Clients
                 </span>
               </div>
               <ul className="space-y-2.5 text-sm text-[#1D1D1F]">
                 <li>
                   <a
-                    href="https://ais-dev-iwemnrdjpbl2zz7yzoxiyv-71845396109.asia-east1.run.app/ventures/aicalc"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 hover:text-[#0071E3] transition-colors"
+                    href="/ventures/aicalc"
+                    onClick={(e) => handleLink(e, '/ventures/aicalc')}
+                    className="inline-flex items-center gap-1.5 hover:text-[#3A3A3F] transition-colors"
                   >
                     <span>AICalc</span>
                     <span className="text-[10px] text-[#6E6E73]">(AI &amp; Tech)</span>
@@ -183,7 +182,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/#our-clients"
                     onClick={handleEcosystemScroll}
-                    className="text-xs font-semibold text-[#0071E3] hover:underline"
+                    className="text-xs font-semibold text-[#1D1D1F] hover:underline"
                   >
                     View All 58 Clients Directory →
                   </a>
@@ -201,7 +200,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/ventures/marketing"
                     onClick={(e) => handleLink(e, '/ventures/marketing')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     Growth Marketing Packages
                   </a>
@@ -210,7 +209,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/marketing/automotive"
                     onClick={(e) => handleLink(e, '/marketing/automotive')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     Automotive Dealership Growth
                   </a>
@@ -219,7 +218,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/ventures/marketing"
                     onClick={(e) => handleLink(e, '/ventures/marketing')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     Lead Generation &amp; Vetting
                   </a>
@@ -228,7 +227,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/ventures/marketing"
                     onClick={(e) => handleLink(e, '/ventures/marketing')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     Creative &amp; Brand Collateral
                   </a>
@@ -237,7 +236,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/advisory"
                     onClick={(e) => handleLink(e, '/advisory')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     1-on-1 Business Advisory
                   </a>
@@ -246,7 +245,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/tools"
                     onClick={(e) => handleLink(e, '/tools')}
-                    className="hover:text-[#0071E3] transition-colors"
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
                     Business Tools (20 Calculators)
                   </a>
@@ -255,7 +254,7 @@ export function Footer({ onNavigate }: FooterProps) {
                   <a
                     href="/pricing"
                     onClick={(e) => handleLink(e, '/pricing')}
-                    className="text-xs font-semibold text-[#0071E3] hover:underline"
+                    className="text-xs font-semibold text-[#1D1D1F] hover:underline"
                   >
                     Pricing &amp; Rate Card →
                   </a>
@@ -275,9 +274,9 @@ export function Footer({ onNavigate }: FooterProps) {
                       href={whatsappHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-[#1D1D1F] hover:text-[#0071E3] transition-colors font-medium"
+                      className="inline-flex items-center gap-2 text-[#1D1D1F] hover:text-[#1D1D1F] transition-colors font-medium"
                     >
-                      <MessageCircle className="w-3.5 h-3.5 text-[#0071E3] shrink-0" aria-hidden="true" />
+                      <MessageCircle className="w-3.5 h-3.5 text-[#1D1D1F] shrink-0" aria-hidden="true" />
                       <span>WhatsApp Connect</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#A1A1A6]" aria-hidden="true" />
                     </a>
@@ -285,9 +284,9 @@ export function Footer({ onNavigate }: FooterProps) {
                   <li>
                     <a
                       href={safeEmailHref}
-                      className="inline-flex items-center gap-2 text-[#1D1D1F] hover:text-[#0071E3] transition-colors font-medium break-all"
+                      className="inline-flex items-center gap-2 text-[#1D1D1F] hover:text-[#1D1D1F] transition-colors font-medium break-all"
                     >
-                      <Mail className="w-3.5 h-3.5 text-[#0071E3] shrink-0" aria-hidden="true" />
+                      <Mail className="w-3.5 h-3.5 text-[#1D1D1F] shrink-0" aria-hidden="true" />
                       <span>{displayEmail}</span>
                     </a>
                   </li>
@@ -295,9 +294,9 @@ export function Footer({ onNavigate }: FooterProps) {
                     <a
                       href="/contact"
                       onClick={(e) => handleLink(e, '/contact')}
-                      className="inline-flex items-center gap-2 text-[#1D1D1F] hover:text-[#0071E3] transition-colors font-medium"
+                      className="inline-flex items-center gap-2 text-[#1D1D1F] hover:text-[#1D1D1F] transition-colors font-medium"
                     >
-                      <Globe className="w-3.5 h-3.5 text-[#0071E3] shrink-0" aria-hidden="true" />
+                      <Globe className="w-3.5 h-3.5 text-[#1D1D1F] shrink-0" aria-hidden="true" />
                       <span>Enquiry &amp; Office Desk</span>
                       <ArrowUpRight className="w-3.5 h-3.5 text-[#A1A1A6]" aria-hidden="true" />
                     </a>
@@ -346,7 +345,7 @@ export function Footer({ onNavigate }: FooterProps) {
               type="button"
               onClick={handleBackToTop}
               aria-label="Scroll back to top of page"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-cta text-[11px] font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:border-[#0071E3]/35 transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full liquid-glass-cta text-[11px] font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]/35 transition-all cursor-pointer"
             >
               <span>Back to Top</span>
               <ArrowUp className="w-3 h-3" aria-hidden="true" />

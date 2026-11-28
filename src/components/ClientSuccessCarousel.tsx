@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { AppRoute, CLIENT_TESTIMONIALS } from '../data/akyinData';
-import { GlassPanel } from './liquid-glass';
+import { GlassCard, GlassPanel } from './liquid-glass';
 
 type ClientSegmentFilter = 'all' | 'automotive' | 'business';
 
@@ -170,7 +170,7 @@ export function ClientSuccessCarousel({
                   <div className="space-y-4">
                     <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#1D1D1F]">
                       {current.segment === 'automotive' ? (
-                        <Car className="w-4 h-4 text-[#0071E3] shrink-0" aria-hidden="true" />
+                        <Car className="w-4 h-4 text-[#1D1D1F] shrink-0" aria-hidden="true" />
                       ) : (
                         <Building2 className="w-4 h-4 text-[#1D1D1F] shrink-0" aria-hidden="true" />
                       )}
@@ -191,7 +191,7 @@ export function ClientSuccessCarousel({
                   <button
                     type="button"
                     onClick={() => handleNavigateRoute(current.route)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:text-[#0071E3] transition-colors cursor-pointer pt-2 border-t border-[#1D1D1F]/8 whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] hover:underline transition-colors cursor-pointer pt-2 border-t border-[#1D1D1F]/8 whitespace-nowrap"
                   >
                     <span>{current.ctaLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -269,32 +269,85 @@ export function ClientSuccessCarousel({
             </motion.article>
           </AnimatePresence>
 
-          {/* Quick-Select Client Switcher Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {/* Liquid-Glass Client Testimonials & Project Results Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {visibleTestimonials.map((item, idx) => {
               const isSelected = idx === safeIndex;
               return (
-                <button
+                <GlassCard
                   key={item.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-current={isSelected ? 'true' : undefined}
-                  className={`text-left rounded-2xl p-4 transition-all duration-200 cursor-pointer border ${
+                  interactive
+                  tilt={false}
+                  className={`p-6 flex flex-col justify-between space-y-4 transition-all duration-200 ${
                     isSelected
-                      ? 'frosted-glass bg-white/95 border-[#1D1D1F]/25 shadow-sm'
-                      : 'frosted-glass-card border-white/80 hover:bg-white/85'
+                      ? 'ring-2 ring-[#1D1D1F]/25 bg-white/95 shadow-md'
+                      : 'bg-white/75'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 text-xs text-[#6E6E73]">
-                    <span className="truncate font-medium">{item.organization}</span>
-                    <span className="font-mono-num tabular-nums font-bold text-[#1D1D1F] shrink-0">
-                      {item.metricValue}
-                    </span>
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#3A3A3F]">
+                        {item.segment === 'automotive' ? (
+                          <Car className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <Building2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                        <span className="truncate">{item.verticalLabel}</span>
+                      </span>
+                      <span className="font-mono-num tabular-nums text-lg font-bold text-[#1D1D1F] shrink-0">
+                        {item.metricValue}
+                      </span>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-semibold text-[#1D1D1F]">
+                        {item.metricLabel}
+                      </p>
+                      <p className="text-[11px] text-[#6E6E73]">{item.timeframe}</p>
+                    </div>
+
+                    <h4 className="font-display text-base font-bold text-[#1D1D1F] leading-snug">
+                      {item.headline}
+                    </h4>
+
+                    <p className="text-xs text-[#3A3A3F] leading-relaxed line-clamp-3">
+                      &ldquo;{item.quote}&rdquo;
+                    </p>
                   </div>
-                  <p className="font-display text-sm font-bold text-[#1D1D1F] mt-1 truncate">
-                    {item.clientName}
-                  </p>
-                </button>
+
+                  <div className="pt-3 border-t border-[#1D1D1F]/8 flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="font-display text-xs font-bold text-[#1D1D1F] truncate">
+                        {item.clientName}
+                      </p>
+                      <p className="text-[11px] text-[#6E6E73] truncate">
+                        {item.role} · {item.organization}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => setActiveIndex(idx)}
+                        aria-current={isSelected ? 'true' : undefined}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer ${
+                          isSelected
+                            ? 'bg-[#1D1D1F] text-white'
+                            : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
+                        }`}
+                      >
+                        {isSelected ? 'Featured' : 'Spotlight'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleNavigateRoute(item.route)}
+                        aria-label={`${item.ctaLabel} (${item.organization})`}
+                        className="p-1.5 rounded-lg text-[#1D1D1F] hover:bg-[#1D1D1F]/10 transition-colors cursor-pointer"
+                      >
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </GlassCard>
               );
             })}
           </div>

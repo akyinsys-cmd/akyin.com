@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CreditCard,
   FileText,
+  Presentation,
   Printer,
   Search,
   ShieldCheck,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { AppRoute, OFFICIAL_CONTACT } from '../data/akyinData';
 import { suiteApi } from '../services/suiteApi';
+import { triggerClientPitchDeckPrint } from '../utils/pitchDeckPrint';
 import { startRazorpayPayment } from '../utils/razorpayClient';
 import { AkyinLogo } from '../components/AkyinLogo';
 import { GlassButton, GlassPanel } from '../components/liquid-glass';
@@ -121,9 +123,15 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] py-10 px-4 sm:px-6 lg:px-8">
+    <div
+      className="print-page-quote-portal min-h-screen bg-[#F5F5F7] text-[#1D1D1F] py-10 px-4 sm:px-6 lg:px-8"
+      data-print-page="quote-portal"
+    >
       <div className={`${!token ? 'max-w-7xl' : 'max-w-5xl'} mx-auto space-y-6`}>
-        <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+        <div
+          data-print-hide="true"
+          className="quote-print-hide flex flex-wrap items-center justify-between gap-3 print:hidden"
+        >
           <button
             type="button"
             onClick={() => onNavigate('/')}
@@ -143,15 +151,27 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
               </GlassButton>
             )}
             {data && (
-              <GlassButton variant="subtle" size="sm" onClick={() => window.print()}>
-                <Printer className="w-3.5 h-3.5" /> Print / Save A4 PDF
-              </GlassButton>
+              <>
+                <GlassButton
+                  variant="subtle"
+                  size="sm"
+                  onClick={() => triggerClientPitchDeckPrint('quotation')}
+                >
+                  <Presentation className="w-3.5 h-3.5" />
+                  <span>Client Pitch Deck</span>
+                </GlassButton>
+                <GlassButton variant="subtle" size="sm" onClick={() => window.print()}>
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Print / Save A4 PDF</span>
+                </GlassButton>
+              </>
             )}
           </div>
         </div>
 
         {!token ? (
           <div className="space-y-8">
+            <div data-pitch-hide="true" className="pitch-print-hide">
             <GlassPanel className="p-6 sm:p-8 bg-white flex flex-col lg:flex-row lg:items-center justify-between gap-6">
               <div className="space-y-2 max-w-2xl">
                 <AkyinLogo size="sm" />
@@ -162,7 +182,11 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
                   Build an independent quotation below using our standalone service catalogue and the Compare Plans toggle (One-Time Project vs. Monthly Subscription), or enter an issued quotation token to review and approve your official proposal.
                 </p>
               </div>
-              <form onSubmit={handleLookupToken} className="flex flex-wrap items-center gap-2 shrink-0">
+              <form
+                onSubmit={handleLookupToken}
+                data-print-hide="true"
+                className="quote-print-hide flex flex-wrap items-center gap-2 shrink-0 print:hidden"
+              >
                 <div className="relative">
                   <Search className="w-3.5 h-3.5 text-[#A1A1A6] absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                   <input
@@ -170,7 +194,7 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
                     value={tokenInput}
                     onChange={(e) => setTokenInput(e.target.value)}
                     placeholder="Enter quote share token..."
-                    className="pl-8 pr-3 py-2 rounded-xl border border-[#E8E8ED] bg-[#F5F5F7] text-xs font-mono-num text-[#1D1D1F] w-56 focus:outline-none focus:border-[#0071E3]"
+                    className="pl-8 pr-3 py-2 rounded-xl border border-[#E8E8ED] bg-[#F5F5F7] text-xs font-mono-num text-[#1D1D1F] w-56 focus:outline-none focus:border-[#1D1D1F]"
                   />
                 </div>
                 <GlassButton type="submit" variant="primary" size="sm">
@@ -178,6 +202,7 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
                 </GlassButton>
               </form>
             </GlassPanel>
+            </div>
 
             <InteractiveQuotationBuilder />
           </div>
@@ -210,7 +235,23 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
             </GlassPanel>
           </div>
         ) : (
-          <GlassPanel className="p-7 sm:p-10 bg-white space-y-8 shadow-sm">
+          <GlassPanel className="quote-dossier-panel pitch-deck-issued-quote pitch-deck-surface p-7 sm:p-10 bg-white space-y-8 shadow-sm">
+            <div className="hidden pitch-deck-masthead">
+              <div className="pitch-deck-brand">
+                <AkyinLogo size="sm" />
+                <div>
+                  <p className="pitch-deck-kicker">CLIENT PITCH DECK · ISSUED COMMERCIAL PROPOSAL</p>
+                  <p className="pitch-deck-subkicker">
+                    {data.quotation.companyName || data.quotation.customerName} · {data.quotation.quoteNumber}
+                  </p>
+                </div>
+              </div>
+              <div className="pitch-deck-meta">
+                <span>Valid until {data.quotation.expiryDate}</span>
+                <span>·</span>
+                <span>{data.quotation.currency}</span>
+              </div>
+            </div>
             {/* Quotation Header */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-6 border-b border-[#E8E8ED] pb-6">
               <div className="space-y-2">
@@ -220,12 +261,12 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
                 </p>
               </div>
               <div className="sm:text-right space-y-1">
-                <p className="font-mono-num text-xs font-bold text-[#0071E3]">
+                <p className="font-mono-num text-xs font-bold text-[#6E6E73]">
                   {data.quotation.quoteNumber} (v{data.quotation.version})
                 </p>
                 <p className="font-display text-2xl font-bold">Commercial Quotation</p>
                 <p className="text-xs font-semibold text-[#1D1D1F]">
-                  Status: <span className="text-[#0071E3]">{data.quotation.status}</span> · Valid until{' '}
+                  Status: <span className="text-[#1D1D1F] underline decoration-[#A1A1A6] underline-offset-2">{data.quotation.status}</span> · Valid until{' '}
                   {data.quotation.expiryDate}
                 </p>
               </div>
@@ -331,12 +372,12 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
                   )}
                   <div className="flex justify-between text-base font-bold text-[#1D1D1F] pt-2 border-t border-[#E8E8ED]">
                     <span>Payable Upfront Now</span>
-                    <span className="text-[#0071E3]">
+                    <span className="text-[#1D1D1F]">
                       {fmtMoney(data.quotation.grandTotal, data.quotation.currency)}
                     </span>
                   </div>
                   {data.quotation.futureRecurringAmount !== undefined && data.quotation.futureRecurringAmount > 0 && (
-                    <div className="pt-2 border-t border-[#E8E8ED] text-[11px] font-sans font-semibold text-[#0071E3] flex justify-between">
+                    <div className="pt-2 border-t border-[#E8E8ED] text-[11px] font-sans font-semibold text-[#3A3A3F] flex justify-between">
                       <span>Future Monthly Recurring:</span>
                       <span className="font-mono-num">{fmtMoney(data.quotation.futureRecurringAmount, data.quotation.currency)}/mo</span>
                     </div>
@@ -367,10 +408,13 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
             </div>
 
             {/* Customer Response Section */}
-            <div className="border-t border-[#E8E8ED] pt-6 space-y-4 print:hidden">
+            <div
+              data-print-hide="true"
+              className="quote-print-hide border-t border-[#E8E8ED] pt-6 space-y-4 print:hidden"
+            >
               {data.quotation.status === 'ACCEPTED' || data.quotation.status === 'REJECTED' ? (
                 <div className="rounded-2xl bg-[#F5F5F7] p-4 flex items-start gap-3">
-                  <CheckCircle2 className="w-5 h-5 text-[#0071E3] shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-5 h-5 text-[#1D1D1F] shrink-0 mt-0.5" />
                   <div className="text-xs space-y-1">
                     <p className="font-bold text-[#1D1D1F]">
                       Quotation {data.quotation.status} on{' '}
@@ -416,10 +460,10 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
 
               {/* Linked Invoice Payment */}
               {data.invoice && (
-                <div className="rounded-2xl border border-[#0071E3]/25 bg-[#F5F5F7] p-5 space-y-3">
+                <div className="rounded-2xl border border-[#1D1D1F]/20 bg-[#F5F5F7] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="font-mono-num text-xs font-bold text-[#0071E3]">
+                      <p className="font-mono-num text-xs font-bold text-[#1D1D1F]">
                         Invoice {data.invoice.invoiceNumber} · {data.invoice.status}
                       </p>
                       <p className="text-sm font-bold text-[#1D1D1F]">
@@ -456,17 +500,22 @@ export function QuotePortalPage({ onNavigate }: QuotePortalPageProps) {
                   )}
 
                   {paymentMessage && (
-                    <p className="text-xs font-semibold text-[#0071E3]">{paymentMessage}</p>
+                    <p className="text-xs font-semibold text-[#1D1D1F]">{paymentMessage}</p>
                   )}
                 </div>
               )}
+            </div>
+
+            <div className="hidden pitch-deck-footer">
+              <span>AKYIN MARKETINGS · Official Client Proposal Presentation</span>
+              <span>{data.quotation.quoteNumber} · {OFFICIAL_CONTACT.email} · {OFFICIAL_CONTACT.websiteLabel}</span>
             </div>
           </GlassPanel>
         )}
 
         {token && data && showCompareDrawer && (
-          <div className="space-y-3 print:hidden">
-            <div className="rounded-2xl border border-[#0071E3]/25 bg-white px-5 py-3 text-xs text-[#6E6E73]">
+          <div data-print-hide="true" className="quote-print-hide space-y-3 print:hidden">
+            <div className="rounded-2xl border border-[#E8E8ED] bg-white px-5 py-3 text-xs text-[#6E6E73]">
               <span className="font-semibold text-[#1D1D1F]">Optional Comparison Simulator:</span>{' '}
               Use this interactive builder to compare One-Time Project vs. Monthly Subscription rates or request an amended quotation. Your official issued quotation above remains unchanged until re-issued.
             </div>

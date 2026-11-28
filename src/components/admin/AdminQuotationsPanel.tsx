@@ -548,7 +548,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
   };
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]';
+    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]';
 
   return (
     <div className="space-y-6">
@@ -658,7 +658,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                         <button
                           type="button"
                           onClick={() => void copyPortalLink(qt)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8E8ED] bg-white hover:border-[#0071E3] text-[11px] font-semibold cursor-pointer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8E8ED] bg-white hover:border-[#1D1D1F] text-[11px] font-semibold cursor-pointer"
                         >
                           {copiedId === qt.id ? (
                             <>
@@ -682,7 +682,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                             type="button"
                             disabled={saving}
                             onClick={() => void handleConvertToInvoice(qt, 'full')}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1D1D1F] text-white hover:bg-[#0071E3] text-[11px] font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1D1D1F] text-white hover:bg-[#3A3A3F] text-[11px] font-semibold cursor-pointer"
                           >
                             <FilePlus2 className="w-3 h-3" /> Invoice
                           </button>
@@ -836,8 +836,8 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                   onClick={() => setBuilderComparePlans((v) => !v)}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     builderComparePlans
-                      ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                      : 'border-[#E8E8ED] bg-white text-[#1D1D1F] hover:border-[#0071E3]'
+                      ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                      : 'border-[#E8E8ED] bg-white text-[#1D1D1F] hover:border-[#1D1D1F]'
                   }`}
                 >
                   <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
@@ -873,7 +873,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
             </div>
 
             {builderComparePlans && (
-              <div className="rounded-2xl border border-[#0071E3]/25 bg-white p-3 space-y-2.5 text-[11px]">
+              <div className="rounded-2xl border border-[#E8E8ED] bg-white p-3 space-y-2.5 text-[11px]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-bold text-[#1D1D1F]">
                     Compare Plans — Dual-Option Services ({dualPlanServices.length})
@@ -896,7 +896,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                       <span className="font-sans text-[#6E6E73] block text-[10px]">
                         If Dual-Plan Items Are Monthly Subscription
                       </span>
-                      <span className="font-bold text-[#0071E3]">
+                      <span className="font-bold text-[#1D1D1F]">
                         {currency} {dualPlanComparisonTotals.monthlyIfAllMonthly.toLocaleString('en-IN')}/mo
                         {dualPlanComparisonTotals.oneTimeIfAllMonthly > 0
                           ? ` + ${currency} ${dualPlanComparisonTotals.oneTimeIfAllMonthly.toLocaleString('en-IN')} one-time`
@@ -925,7 +925,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                             className={`px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
                               builderPlanMode === 'one-time'
                                 ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
-                                : 'border-[#E8E8ED] bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#0071E3]'
+                                : 'border-[#E8E8ED] bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#1D1D1F]'
                             }`}
                           >
                             + {currency} {oneTimeVal.toLocaleString('en-IN')} One-Time
@@ -935,8 +935,8 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                             onClick={() => handleAddServiceWithPlan(srv, 'monthly')}
                             className={`px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer ${
                               builderPlanMode === 'monthly'
-                                ? 'border-[#0071E3] bg-[#0071E3] text-white'
-                                : 'border-[#E8E8ED] bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#0071E3]'
+                                ? 'border-[#1D1D1F] bg-[#1D1D1F] text-white'
+                                : 'border-[#E8E8ED] bg-[#F5F5F7] text-[#1D1D1F] hover:border-[#1D1D1F]'
                             }`}
                           >
                             + {currency} {monthlyVal.toLocaleString('en-IN')}/mo
@@ -964,7 +964,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                 <button
                   type="button"
                   onClick={handleAddBulkSmsExtraRow}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-[#E8E8ED] hover:border-[#0071E3] font-semibold text-[#0071E3] cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-white border border-[#E8E8ED] hover:border-[#1D1D1F] font-semibold text-[#1D1D1F] cursor-pointer"
                 >
                   + Add SMS Credits
                 </button>
@@ -982,7 +982,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                 <button
                   type="button"
                   onClick={() => handleAddServiceLine('srv-whatsapp-messaging')}
-                  className="px-2.5 py-1 rounded-lg bg-white border border-[#E8E8ED] hover:border-[#0071E3] font-semibold text-[#0071E3] cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-white border border-[#E8E8ED] hover:border-[#1D1D1F] font-semibold text-[#1D1D1F] cursor-pointer"
                 >
                   + Add WA Setup + Usage
                 </button>
@@ -1018,7 +1018,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                         <button
                           type="button"
                           onClick={() => handleToggleRowPlan(idx)}
-                          className="inline-flex items-center gap-1 text-[#0071E3] font-semibold hover:underline cursor-pointer"
+                          className="inline-flex items-center gap-1 text-[#1D1D1F] font-semibold hover:underline cursor-pointer"
                         >
                           <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
                           <span>
@@ -1083,7 +1083,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                   },
                 ])
               }
-              className="text-[11px] font-semibold text-[#0071E3] hover:underline cursor-pointer"
+              className="text-[11px] font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
             >
               + Add Custom Row
             </button>
@@ -1118,7 +1118,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
                   type="checkbox"
                   checked={gstEnabled}
                   onChange={(e) => setGstEnabled(e.target.checked)}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Include GST</span>
               </label>
@@ -1139,7 +1139,7 @@ export function AdminQuotationsPanel({ onChanged }: AdminQuotationsPanelProps) {
               </span>
             </div>
             {calcPreview.monthlySubtotal > 0 && (
-              <p className="text-[11px] text-[#0071E3] font-semibold pt-1 border-t border-[#E8E8ED]">
+              <p className="text-[11px] text-[#1D1D1F] font-semibold pt-1 border-t border-[#E8E8ED]">
                 Future Recurring Amount: {currency} {calcPreview.futureRecurringAmount.toLocaleString('en-IN')} / month (includes applicable taxes)
               </p>
             )}

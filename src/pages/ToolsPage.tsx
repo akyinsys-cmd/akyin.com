@@ -47,7 +47,7 @@ function CopyResetBar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#E8E8ED]">
       <span className="inline-flex items-center gap-1.5 text-[11px] text-[#6E6E73]">
-        <Info className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+        <Info className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
         Estimate · Planning benchmark only
       </span>
       <div className="flex items-center gap-2">
@@ -99,7 +99,7 @@ function FieldInput({
         step={step}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 font-mono-num text-sm text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]"
+        className="w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 font-mono-num text-sm text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]"
       />
     </div>
   );
@@ -318,7 +318,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
       <section className="pt-16 pb-12 bg-white border-b border-[#E8E8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
               AKYIN.COM · Interactive Business Suite
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.025em] text-[#1D1D1F]">
@@ -383,7 +383,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">ROI %</p>
-                    <p className="font-mono-num text-lg font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-lg font-bold text-[#1D1D1F]">
                       {roiVal.pct.toFixed(1)}%
                     </p>
                   </div>
@@ -409,7 +409,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                 </div>
                 <div className="rounded-2xl bg-[#F5F5F7] p-4">
                   <p className="text-[11px] text-[#6E6E73]">Return on Ad Spend</p>
-                  <p className="font-mono-num text-2xl font-bold text-[#0071E3]">
+                  <p className="font-mono-num text-2xl font-bold text-[#1D1D1F]">
                     {roasVal.toFixed(2)}x
                   </p>
                 </div>
@@ -486,7 +486,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                 </div>
                 <div className="rounded-2xl bg-[#F5F5F7] p-4">
                   <p className="text-[11px] text-[#6E6E73]">Conversion Rate</p>
-                  <p className="font-mono-num text-2xl font-bold text-[#0071E3]">
+                  <p className="font-mono-num text-2xl font-bold text-[#1D1D1F]">
                     {convVal.toFixed(2)}%
                   </p>
                 </div>
@@ -557,7 +557,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div>
                     <p className="text-xs text-[#6E6E73]">Net Contribution Margin</p>
-                    <p className="font-mono-num text-2xl font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-2xl font-bold text-[#1D1D1F]">
                       {campProfit.margin.toFixed(1)}%
                     </p>
                   </div>
@@ -596,7 +596,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">Qualified Leads Needed</p>
-                    <p className="font-mono-num text-xl font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-xl font-bold text-[#1D1D1F]">
                       {salesTargetCalc.leadsNeeded}
                     </p>
                   </div>
@@ -631,7 +631,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">Forecast Revenue</p>
-                    <p className="font-mono-num text-xl font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-xl font-bold text-[#1D1D1F]">
                       {fmtCurrency(revForecast.rev)}
                     </p>
                   </div>
@@ -667,7 +667,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                     <span>GST ({qtGst}%):</span>
                     <span>{fmtCurrency(quoteCalc.gst)}</span>
                   </div>
-                  <div className="flex justify-between font-bold text-sm text-[#0071E3] pt-1 border-t border-[#E8E8ED]">
+                  <div className="flex justify-between font-bold text-sm text-[#1D1D1F] pt-1 border-t border-[#E8E8ED]">
                     <span>Grand Total:</span>
                     <span>{fmtCurrency(quoteCalc.total)}</span>
                   </div>
@@ -700,7 +700,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">Final Price</p>
-                    <p className="font-mono-num text-lg font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-lg font-bold text-[#1D1D1F]">
                       {fmtCurrency(discCalc.finalPrice)}
                     </p>
                   </div>
@@ -744,7 +744,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                     <span>CGST + SGST ({gstRate}%):</span>
                     <span>{fmtCurrency(gstCalc.gst)}</span>
                   </div>
-                  <div className="flex justify-between font-bold text-sm text-[#0071E3]">
+                  <div className="flex justify-between font-bold text-sm text-[#1D1D1F]">
                     <span>Total Invoice:</span>
                     <span>{fmtCurrency(gstCalc.total)}</span>
                   </div>
@@ -776,7 +776,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">Margin</p>
-                    <p className="font-mono-num text-sm font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-sm font-bold text-[#1D1D1F]">
                       {marginCalc.marginPct.toFixed(1)}%
                     </p>
                   </div>
@@ -816,7 +816,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div>
                     <p className="text-xs text-[#6E6E73]">Break-Even Units</p>
-                    <p className="font-mono-num text-xl font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-xl font-bold text-[#1D1D1F]">
                       {breakEvenCalc.units} units
                     </p>
                   </div>
@@ -866,7 +866,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                           step={5}
                           value={row.val}
                           onChange={(e) => row.set(Number(e.target.value))}
-                          className="w-full accent-[#0071E3]"
+                          className="w-full accent-[#1D1D1F]"
                         />
                       </div>
                     ))}
@@ -874,7 +874,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   <div className="rounded-2xl bg-[#F5F5F7] p-4 flex items-center justify-between">
                     <div>
                       <p className="text-[11px] text-[#6E6E73]">Priority Tier</p>
-                      <p className="font-display font-bold text-base text-[#0071E3]">
+                      <p className="font-display font-bold text-base text-[#1D1D1F]">
                         {totalLeadScore >= 75
                           ? 'HOT — Immediate Proposal'
                           : totalLeadScore >= 50
@@ -928,7 +928,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                   </div>
                   <div className="rounded-2xl bg-[#F5F5F7] p-4 space-y-1 text-xs">
                     <p className="font-semibold text-[#1D1D1F]">Daily Pacing Plan</p>
-                    <p className="font-mono-num text-lg font-bold text-[#0071E3]">
+                    <p className="font-mono-num text-lg font-bold text-[#1D1D1F]">
                       {fmtCurrency(num(campDays) > 0 ? num(campBudget) / num(campDays) : 0)} / day
                     </p>
                     <p className="text-[#6E6E73]">
@@ -950,7 +950,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                 <GlassPanel className="p-6 space-y-4">
                   <div className="flex items-center justify-between">
                     <h2 className="font-display text-lg font-bold">17. Business Growth Checklist</h2>
-                    <span className="font-mono-num text-xs font-bold text-[#0071E3]">
+                    <span className="font-mono-num text-xs font-bold text-[#1D1D1F]">
                       {completedChecks}/6 Done
                     </span>
                   </div>
@@ -973,7 +973,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                           onChange={(e) =>
                             setChecklist((prev) => ({ ...prev, [item.k]: e.target.checked }))
                           }
-                          className="mt-0.5 accent-[#0071E3]"
+                          className="mt-0.5 accent-[#1D1D1F]"
                         />
                         <span className="text-[#1D1D1F]">{item.label}</span>
                       </label>
@@ -1035,7 +1035,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                       <div className="lg:col-span-7 rounded-3xl bg-[#F5F5F7] border border-[#E8E8ED] p-6 space-y-4">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
-                            <p className="text-xs font-semibold text-[#0071E3]">
+                            <p className="text-xs font-semibold text-[#1D1D1F]">
                               {activeService.category}
                             </p>
                             <h3 className="font-display text-xl font-bold">{activeService.name}</h3>
@@ -1063,7 +1063,7 @@ export function ToolsPage({ onNavigate }: ToolsPageProps) {
                         <ul className="space-y-1.5 text-xs text-[#1D1D1F]">
                           {activeService.deliverables.map((d) => (
                             <li key={d} className="flex items-start gap-2">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#0071E3] shrink-0 mt-0.5" />
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#1D1D1F] shrink-0 mt-0.5" />
                               <span>{d}</span>
                             </li>
                           ))}

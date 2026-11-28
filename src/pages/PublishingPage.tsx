@@ -48,7 +48,7 @@ export function PublishingPage({ onNavigate }: PublishingPageProps) {
       <section className="relative surface-silver-gradient text-[#1D1D1F] pt-12 pb-20 lg:pt-16 lg:pb-24 border-b border-[#E8E8ED] overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-20 right-1/4 w-[460px] h-[460px] rounded-full bg-[#0071E3]/[0.05] blur-3xl"
+          className="pointer-events-none absolute -top-20 right-1/4 w-[460px] h-[460px] rounded-full bg-[#1D1D1F]/[0.04] blur-3xl"
         />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -58,7 +58,7 @@ export function PublishingPage({ onNavigate }: PublishingPageProps) {
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 space-y-6"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
               AKYIN PUBLISHING · {PUBLISHING_BOOKS.length} Books · {GUMROAD_DIGITAL_PRODUCTS.length} Digital Guides
             </p>
             <h1 className="font-editorial text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.07] text-[#1D1D1F] text-balance">
@@ -85,7 +85,7 @@ export function PublishingPage({ onNavigate }: PublishingPageProps) {
                 size="lg"
               >
                 <span>Amazon Author Store</span>
-                <ArrowUpRight className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                <ArrowUpRight className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
               </GlassButton>
               <GlassButton
                 href={sanitizeHref(PUBLISHING_LINKS.googlePlayDisciplineCode)}
@@ -136,7 +136,7 @@ export function PublishingPage({ onNavigate }: PublishingPageProps) {
         <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <GlassPanel className="p-8 sm:p-10 lg:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl space-y-3">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#0071E3]">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#1D1D1F]">
                 <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 <span>Explore More</span>
                 <span aria-hidden="true" className="text-[#A1A1A6]">·</span>
@@ -171,7 +171,7 @@ export function PublishingPage({ onNavigate }: PublishingPageProps) {
         <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <GlassPanel className="p-8 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5 space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#E8E8ED] text-[#0071E3] flex items-center justify-center shadow-xs">
+              <div className="w-10 h-10 rounded-xl bg-[#FFFFFF] border border-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center shadow-xs">
                 <BookOpen className="w-5 h-5" aria-hidden="true" />
               </div>
               <h2 className="font-editorial text-3xl font-bold tracking-[-0.02em] text-[#1D1D1F]">
@@ -219,16 +219,16 @@ export function PublishingPage({ onNavigate }: PublishingPageProps) {
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href={`mailto:${OFFICIAL_CONTACT.email}`}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FFFFFF] border border-[#E8E8ED] text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3]/40 hover:text-[#0071E3] transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#FFFFFF] border border-[#E8E8ED] text-xs font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]/40 hover:text-[#3A3A3F] transition-colors shadow-2xs"
               >
-                <Mail className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                <Mail className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                 <span>{OFFICIAL_CONTACT.email}</span>
               </a>
 
               <a
                 href="/"
                 onClick={handleBackHome}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold hover:bg-[#0071E3] transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold hover:bg-[#3A3A3F] transition-colors shadow-2xs"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Back to AKYIN.com</span>

@@ -309,7 +309,7 @@ export function InteractiveBusinessWidgets({
         <EditorialReveal>
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="max-w-2xl space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
                 Interactive Business Toolkit · {OFFICIAL_CONTACT.regionIndicator}
               </p>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#1D1D1F] text-balance">
@@ -494,7 +494,7 @@ export function InteractiveBusinessWidgets({
                 <div className="rounded-2xl bg-white border border-[#E8E8ED] p-5 space-y-3">
                   <div className="flex items-center justify-between text-xs font-semibold text-[#1D1D1F]">
                     <span className="inline-flex items-center gap-1.5">
-                      <BarChart3 className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                      <BarChart3 className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                       <span>Spend vs. Estimated Revenue Ratio</span>
                     </span>
                     <span className="font-mono-num">{roiMetrics.roas.toFixed(2)}x ROAS</span>
@@ -533,7 +533,7 @@ export function InteractiveBusinessWidgets({
                       </div>
                       <div className="h-2.5 rounded-full bg-[#ECECF0] overflow-hidden">
                         <div
-                          className="h-full bg-[#0071E3] rounded-full transition-all duration-300"
+                          className="h-full bg-[#1D1D1F] rounded-full transition-all duration-300"
                           style={{
                             width: `${Math.min(
                               100,
@@ -632,7 +632,7 @@ export function InteractiveBusinessWidgets({
                             [ch.id]: Number(e.target.value),
                           }))
                         }
-                        className="w-full accent-[#0071E3] cursor-pointer"
+                        className="w-full accent-[#1D1D1F] cursor-pointer"
                       />
                     </div>
                   ))}
@@ -866,7 +866,7 @@ export function InteractiveBusinessWidgets({
               <div className="lg:col-span-5">
                 <div className="rounded-2xl bg-white border border-[#E8E8ED] p-6 space-y-4">
                   <div className="space-y-1">
-                    <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
                       {assessSubmitted ? 'Tailored Assessment Brief' : 'Live Diagnostic Preview'}
                     </p>
                     <h4 className="font-display text-xl font-bold text-[#1D1D1F]">
@@ -884,7 +884,7 @@ export function InteractiveBusinessWidgets({
                     <ul className="space-y-2 text-xs sm:text-sm text-[#1D1D1F]">
                       {assessmentSummary.recommendations.map((rec) => (
                         <li key={rec} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-[#0071E3] shrink-0 mt-0.5" aria-hidden="true" />
+                          <CheckCircle2 className="w-4 h-4 text-[#1D1D1F] shrink-0 mt-0.5" aria-hidden="true" />
                           <span>{rec}</span>
                         </li>
                       ))}
@@ -965,7 +965,7 @@ export function InteractiveBusinessWidgets({
               <div className="lg:col-span-6">
                 <div className="rounded-2xl bg-white border border-[#E8E8ED] p-6 sm:p-7 space-y-5">
                   <div className="space-y-1.5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
+                    <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
                       {selectedServiceFinder.recommendedDivision}
                     </p>
                     <h4 className="font-display text-2xl font-bold text-[#1D1D1F]">
@@ -1019,7 +1019,7 @@ export function InteractiveBusinessWidgets({
           {activeTab === 'enquiry' && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-5 space-y-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
+                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
                   Widget E · Server-Validated Direct Enquiry
                 </p>
                 <h3 className="font-display text-2xl sm:text-3xl font-bold text-[#1D1D1F]">
@@ -1037,7 +1037,7 @@ export function InteractiveBusinessWidgets({
                       href={OFFICIAL_CONTACT.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-semibold text-[#1D1D1F] hover:text-[#0071E3] underline"
+                      className="font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] underline"
                     >
                       WhatsApp Connect
                     </a>
@@ -1071,7 +1071,7 @@ export function InteractiveBusinessWidgets({
                       <button
                         type="button"
                         onClick={() => onTabChange('booking')}
-                        className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                        className="text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                       >
                         Schedule 1-on-1 Advisory Slot
                       </button>
@@ -1311,7 +1311,7 @@ export function InteractiveBusinessWidgets({
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E8E8ED] pb-5">
                 <div className="space-y-1">
-                  <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#0071E3]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
                     Widget F · Live IST Appointment Calendar
                   </p>
                   <h3 className="font-display text-2xl font-bold text-[#1D1D1F]">

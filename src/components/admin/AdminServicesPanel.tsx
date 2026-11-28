@@ -689,7 +689,7 @@ export function AdminServicesPanel({
   }, [historyRecords, historyFilterServiceId, historySearch]);
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]';
+    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]';
 
   const updateIntl = (
     cur: 'aed' | 'usd',
@@ -728,7 +728,7 @@ export function AdminServicesPanel({
             onClick={() => openPriceHistoryModal('ALL')}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E8E8ED] bg-white hover:border-[#1D1D1F] text-xs font-semibold text-[#1D1D1F] cursor-pointer whitespace-nowrap shrink-0"
           >
-            <History className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+            <History className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
             <span>Price Revision History</span>
           </button>
           <GlassButton variant="primary" size="sm" onClick={() => openModal()}>
@@ -743,7 +743,7 @@ export function AdminServicesPanel({
         <div className="rounded-2xl border border-[#E8E8ED] bg-white p-4 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-[#F5F5F7] border border-[#E8E8ED] flex items-center justify-center text-[#0071E3] shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-[#F5F5F7] border border-[#E8E8ED] flex items-center justify-center text-[#1D1D1F] shrink-0">
                 <Bell className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="space-y-0.5">
@@ -781,9 +781,9 @@ export function AdminServicesPanel({
                     type="button"
                     disabled={testingAlert}
                     onClick={() => void handleSendTestAlert()}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8E8ED] bg-white hover:border-[#0071E3] text-[11px] font-semibold text-[#1D1D1F] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8E8ED] bg-white hover:border-[#1D1D1F] text-[11px] font-semibold text-[#1D1D1F] whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
                   >
-                    <Send className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                    <Send className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                     <span>{testingAlert ? 'Sending Test...' : 'Send Test Alert'}</span>
                   </button>
                   <button
@@ -791,7 +791,7 @@ export function AdminServicesPanel({
                     onClick={() => setAlertPanelOpen((prev) => !prev)}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E8E8ED] bg-[#F5F5F7] hover:bg-white text-[11px] font-semibold text-[#1D1D1F] whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    <Mail className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                    <Mail className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                     <span>{alertPanelOpen ? 'Close Alert Settings' : 'Configure Email Alerts'}</span>
                   </button>
                 </>
@@ -835,7 +835,7 @@ export function AdminServicesPanel({
                         },
                       })
                     }
-                    className="accent-[#0071E3]"
+                    className="accent-[#1D1D1F]"
                   />
                   <span>Price Update Alerts</span>
                 </label>
@@ -852,7 +852,7 @@ export function AdminServicesPanel({
                         },
                       })
                     }
-                    className="accent-[#0071E3]"
+                    className="accent-[#1D1D1F]"
                   />
                   <span>New Service Alerts</span>
                 </label>
@@ -900,7 +900,7 @@ export function AdminServicesPanel({
           onClick={() => setActiveTab('catalogue')}
           className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'catalogue'
-              ? 'bg-[#0071E3] text-white shadow-sm'
+              ? 'bg-[#1D1D1F] text-white shadow-sm'
               : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
           }`}
         >
@@ -911,7 +911,7 @@ export function AdminServicesPanel({
           onClick={() => setActiveTab('categories')}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'categories'
-              ? 'bg-[#0071E3] text-white shadow-sm'
+              ? 'bg-[#1D1D1F] text-white shadow-sm'
               : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
           }`}
         >
@@ -923,7 +923,7 @@ export function AdminServicesPanel({
           onClick={() => setActiveTab('sms')}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'sms'
-              ? 'bg-[#0071E3] text-white shadow-sm'
+              ? 'bg-[#1D1D1F] text-white shadow-sm'
               : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
           }`}
         >
@@ -935,7 +935,7 @@ export function AdminServicesPanel({
           onClick={() => setActiveTab('whatsapp')}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'whatsapp'
-              ? 'bg-[#0071E3] text-white shadow-sm'
+              ? 'bg-[#1D1D1F] text-white shadow-sm'
               : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
           }`}
         >
@@ -947,7 +947,7 @@ export function AdminServicesPanel({
           onClick={() => setActiveTab('history')}
           className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer ${
             activeTab === 'history'
-              ? 'bg-[#0071E3] text-white shadow-sm'
+              ? 'bg-[#1D1D1F] text-white shadow-sm'
               : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED]'
           }`}
         >
@@ -1050,10 +1050,10 @@ export function AdminServicesPanel({
             <div
               role="region"
               aria-label="Bulk service actions"
-              className="rounded-2xl border border-[#0071E3]/30 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs"
+              className="rounded-2xl border border-[#1D1D1F]/25 bg-white px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs shadow-xs"
             >
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0071E3]/10 text-[#0071E3] font-bold font-mono-num tabular-nums">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F5F5F7] border border-[#E8E8ED] text-[#1D1D1F] font-bold font-mono-num tabular-nums">
                   <Check className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{selectedServiceIds.length} selected</span>
                 </span>
@@ -1086,7 +1086,7 @@ export function AdminServicesPanel({
                       type="checkbox"
                       checked={bulkGstEnabled}
                       onChange={(e) => setBulkGstEnabled(e.target.checked)}
-                      className="accent-[#0071E3]"
+                      className="accent-[#1D1D1F]"
                     />
                     <span>Apply GST</span>
                   </label>
@@ -1109,7 +1109,7 @@ export function AdminServicesPanel({
                     type="button"
                     disabled={bulkSaving}
                     onClick={() => void handleBulkAction('adjust_gst')}
-                    className="px-2.5 py-1 rounded-lg bg-[#0071E3] hover:bg-[#0062C4] text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
+                    className="px-2.5 py-1 rounded-lg bg-[#1D1D1F] hover:bg-[#3A3A3F] text-white font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap shrink-0"
                   >
                     {bulkSaving ? 'Updating...' : 'Apply GST Rate'}
                   </button>
@@ -1150,7 +1150,7 @@ export function AdminServicesPanel({
                             if (el) el.indeterminate = someFilteredSelected;
                           }}
                           onChange={toggleSelectAllFiltered}
-                          className="w-4 h-4 accent-[#0071E3] cursor-pointer rounded"
+                          className="w-4 h-4 accent-[#1D1D1F] cursor-pointer rounded"
                         />
                       </th>
                       <th className="py-3 px-3">Service &amp; Category</th>
@@ -1175,7 +1175,7 @@ export function AdminServicesPanel({
                           key={srv.id}
                           className={`transition-colors ${
                             isSelected
-                              ? 'bg-[#0071E3]/[0.04]'
+                              ? 'bg-[#1D1D1F]/[0.04]'
                               : !srv.active
                                 ? 'bg-[#F5F5F7]/45 opacity-75 hover:bg-[#F5F5F7]/80'
                                 : 'hover:bg-white/75'
@@ -1187,13 +1187,13 @@ export function AdminServicesPanel({
                               aria-label={`Select ${srv.name}`}
                               checked={isSelected}
                               onChange={() => toggleServiceSelection(srv.id)}
-                              className="w-4 h-4 accent-[#0071E3] cursor-pointer mt-0.5 rounded"
+                              className="w-4 h-4 accent-[#1D1D1F] cursor-pointer mt-0.5 rounded"
                             />
                           </td>
                           <td className="py-3 px-3 align-top">
                             <p className="font-bold text-[#1D1D1F]">{srv.name}</p>
                             <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                              <span className="text-[11px] font-semibold text-[#0071E3]">
+                              <span className="text-[11px] font-semibold text-[#6E6E73]">
                                 {srv.category}
                               </span>
                               {srv.slug && (
@@ -1323,7 +1323,7 @@ export function AdminServicesPanel({
                   <article
                     key={srv.id}
                     className={`liquid-glass-card rounded-3xl p-5 space-y-3 text-xs ${
-                      isSelected ? 'ring-2 ring-[#0071E3]/40' : ''
+                      isSelected ? 'ring-2 ring-[#1D1D1F]/35' : ''
                     } ${!srv.active ? 'opacity-65' : ''}`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -1333,11 +1333,11 @@ export function AdminServicesPanel({
                           aria-label={`Select ${srv.name}`}
                           checked={isSelected}
                           onChange={() => toggleServiceSelection(srv.id)}
-                          className="w-4 h-4 accent-[#0071E3] cursor-pointer mt-1 shrink-0 rounded"
+                          className="w-4 h-4 accent-[#1D1D1F] cursor-pointer mt-1 shrink-0 rounded"
                         />
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F5F5F7] border border-[#E8E8ED] text-[10px] font-semibold text-[#0071E3]">
+                            <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F5F5F7] border border-[#E8E8ED] text-[10px] font-semibold text-[#6E6E73]">
                               {srv.category}
                             </span>
                             {isMessaging && srv.integrationConfigured === false && (
@@ -1347,7 +1347,7 @@ export function AdminServicesPanel({
                               </span>
                             )}
                             {srv.priceHistory && srv.priceHistory.length > 0 && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-50 border border-violet-200 text-[10px] font-semibold text-violet-700">
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#F5F5F7] border border-[#E8E8ED] text-[10px] font-semibold text-[#1D1D1F]">
                                 <History className="w-2.5 h-2.5" />
                                 {srv.priceHistory.length} Revisions
                               </span>
@@ -1419,7 +1419,7 @@ export function AdminServicesPanel({
                       {(srv.internationalPricing?.aed || srv.internationalPricing?.usd) && (
                         <div className="pt-1 border-t border-[#E8E8ED] flex flex-wrap items-center gap-3 text-[11px] text-[#6E6E73] font-mono-num">
                           <span className="inline-flex items-center gap-1 font-sans font-semibold text-[#1D1D1F]">
-                            <Globe className="w-3 h-3 text-[#0071E3]" aria-hidden="true" />
+                            <Globe className="w-3 h-3 text-[#1D1D1F]" aria-hidden="true" />
                             Intl Tiers:
                           </span>
                           {srv.internationalPricing.aed && (
@@ -1659,7 +1659,7 @@ export function AdminServicesPanel({
         <div className="liquid-glass-card rounded-3xl p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-[#E8E8ED] pb-4">
             <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold text-xs border border-blue-200">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] font-semibold text-xs border border-[#E8E8ED]">
                 <Send className="w-3.5 h-3.5" />
                 <span>SMS Service Configuration Module</span>
               </div>
@@ -1739,13 +1739,13 @@ export function AdminServicesPanel({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4 space-y-3">
+              <div className="rounded-2xl border border-[#E8E8ED] bg-[#F5F5F7] p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="space-y-0.5">
-                    <label className="font-semibold text-blue-900 block text-xs">
+                    <label className="font-semibold text-[#1D1D1F] block text-xs">
                       Transactional SMS Route Status
                     </label>
-                    <p className="text-[11px] text-blue-700">
+                    <p className="text-[11px] text-[#6E6E73]">
                       Enable transactional templates (e.g. OTPs, order updates) where supported by the DLT provider.
                     </p>
                   </div>
@@ -1753,7 +1753,7 @@ export function AdminServicesPanel({
                     type="checkbox"
                     name="transactionalSmsEnabled"
                     defaultChecked={Boolean(bulkSmsItem.transactionalSmsEnabled)}
-                    className="w-5 h-5 accent-[#0071E3] cursor-pointer"
+                    className="w-5 h-5 accent-[#1D1D1F] cursor-pointer"
                   />
                 </div>
               </div>
@@ -1871,9 +1871,9 @@ export function AdminServicesPanel({
                   <div className="flex items-center justify-between">
                     <div>
                       <h4 className="font-bold text-[#1D1D1F] text-sm">{srv.name}</h4>
-                      <span className="text-[11px] text-[#0071E3] font-semibold">{srv.category}</span>
+                      <span className="text-[11px] text-[#6E6E73] font-semibold">{srv.category}</span>
                     </div>
-                    <span className="px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-200 text-xs font-mono-num font-semibold">
+                    <span className="px-2.5 py-1 rounded-full bg-[#F5F5F7] text-[#1D1D1F] border border-[#E8E8ED] text-xs font-mono-num font-semibold">
                       Current: ₹{(srv.oneTimePrice ?? srv.setupFee ?? srv.recurringFee ?? srv.packagePrice ?? 0).toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -2138,7 +2138,7 @@ export function AdminServicesPanel({
             {/* International AED / USD */}
             <div className="rounded-2xl border border-[#E8E8ED] bg-[#F5F5F7]/70 p-3 space-y-2.5">
               <div className="flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
-                <Globe className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                <Globe className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                 <span>Configurable International Pricing (AED / USD)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2276,7 +2276,7 @@ export function AdminServicesPanel({
                   type="checkbox"
                   checked={Boolean(editing.gstEnabled)}
                   onChange={(e) => setEditing({ ...editing, gstEnabled: e.target.checked })}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>GST Applicable</span>
               </label>
@@ -2285,7 +2285,7 @@ export function AdminServicesPanel({
                   type="checkbox"
                   checked={Boolean(editing.active)}
                   onChange={(e) => setEditing({ ...editing, active: e.target.checked })}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Active / Visible</span>
               </label>
@@ -2294,7 +2294,7 @@ export function AdminServicesPanel({
                   type="checkbox"
                   checked={editing.showInMenu !== false}
                   onChange={(e) => setEditing({ ...editing, showInMenu: e.target.checked })}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Show in Mega-Menu</span>
               </label>
@@ -2303,7 +2303,7 @@ export function AdminServicesPanel({
                   type="checkbox"
                   checked={Boolean(editing.transactionalSmsEnabled)}
                   onChange={(e) => setEditing({ ...editing, transactionalSmsEnabled: e.target.checked })}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Transactional SMS Route Enabled</span>
               </label>
@@ -2384,7 +2384,7 @@ export function AdminServicesPanel({
                 onChange={(e) =>
                   setEditingCategory({ ...editingCategory, active: e.target.checked })
                 }
-                className="accent-[#0071E3]"
+                className="accent-[#1D1D1F]"
               />
               <span>Active in Navigation &amp; Catalogue</span>
             </label>

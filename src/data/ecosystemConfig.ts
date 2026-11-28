@@ -45,7 +45,7 @@ export const CLIENT_ECOSYSTEM_RECORDS: ClientEcosystemRecord[] = [
     industryCategory: 'AI & Technology',
     summary:
       'AI-assisted and natural-language calculation suite for business, finance, and daily math.',
-    externalUrl: 'https://ais-dev-iwemnrdjpbl2zz7yzoxiyv-71845396109.asia-east1.run.app/ventures/aicalc',
+    externalUrl: EXTERNAL_VERTICAL_URLS.aicalc,
     externalLabel: 'Visit Website',
     internalRoute: '/ventures/aicalc',
     wordmarkStyle: 'mono',

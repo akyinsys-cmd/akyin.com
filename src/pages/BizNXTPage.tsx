@@ -30,7 +30,7 @@ export function BizNXTPage({ onNavigate }: BizNXTPageProps) {
             className="lg:col-span-6 space-y-6"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-[#1D1D1F]/10 text-xs font-semibold text-[#1D1D1F] shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#0071E3]" />
+              <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
               <span className="uppercase tracking-[0.08em] text-[#6E6E73]">AKYIN Client Showcase · Business Guidance &amp; Consulting</span>
             </div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold tracking-[-0.025em] leading-[1.06] text-[#1D1D1F] text-balance">

@@ -42,7 +42,7 @@ export function FloatingContactWidget({
     };
   }, []);
 
-  if (currentRoute === '/admin') {
+  if (currentRoute === '/admin' || currentRoute === '/pricing') {
     return null;
   }
 
@@ -104,7 +104,7 @@ export function FloatingContactWidget({
                 className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-2xl bg-white/85 hover:bg-white border border-[#E8E8ED]/80 text-[#1D1D1F] transition-colors"
               >
                 <span className="inline-flex items-center gap-2.5 font-semibold">
-                  <Mail className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                  <Mail className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Email AKYIN</span>
                 </span>
                 <span className="text-[11px] text-[#6E6E73] truncate max-w-[125px]">
@@ -182,9 +182,9 @@ export function FloatingContactWidget({
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? 'Close quick contact widget' : 'Open quick contact widget'}
-        className="h-11 px-4 rounded-full liquid-glass-cta border border-white/95 text-[#1D1D1F] text-xs font-semibold inline-flex items-center gap-2 shadow-[0_14px_34px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+        className="h-11 px-4 rounded-full liquid-glass-cta border border-white/95 text-[#1D1D1F] text-xs font-semibold inline-flex items-center gap-2 shadow-[0_14px_34px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
       >
-        <MessageCircle className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+        <MessageCircle className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
         <span>Connect</span>
       </button>
     </div>

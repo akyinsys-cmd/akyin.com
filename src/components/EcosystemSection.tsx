@@ -110,7 +110,7 @@ function ClientBrandTickerCard({
 
   const relationshipColor =
     record.relationshipType === 'Client'
-      ? 'text-[#0071E3]'
+      ? 'text-[#3A3A3F]'
       : record.relationshipType === 'AKYIN Venture'
         ? 'text-[#1D1D1F]'
         : 'text-[#6E6E73]';
@@ -145,7 +145,7 @@ function ClientBrandTickerCard({
         type="button"
         onClick={() => onNavigate(record.internalRoute!)}
         aria-label={`${record.name} — ${record.relationshipType} (${record.industryCategory})`}
-        className="group shrink-0 pr-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-2xl"
+        className="group shrink-0 pr-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-2xl"
       >
         {cardBody}
       </button>
@@ -161,7 +161,7 @@ function ClientBrandTickerCard({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${record.name} — ${record.relationshipType}`}
-          className="group shrink-0 pr-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-2xl"
+          className="group shrink-0 pr-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-2xl"
         >
           {cardBody}
         </a>
@@ -195,7 +195,7 @@ function GenericBrandTickerCard({
 
   const badgeColor =
     entry.category === 'client'
-      ? 'text-[#0071E3] bg-[#0071E3]/10'
+      ? 'text-[#3A3A3F] bg-[#3A3A3F]/10'
       : entry.category === 'venture'
         ? 'text-[#1D1D1F] bg-[#1D1D1F]/8'
         : 'text-[#6E6E73] bg-[#F5F5F7]';
@@ -234,7 +234,7 @@ function GenericBrandTickerCard({
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${entry.name} — ${entry.relationshipLabel}`}
-        className="group shrink-0 pr-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-2xl"
+        className="group shrink-0 pr-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-2xl"
       >
         {cardBody}
       </a>
@@ -247,7 +247,7 @@ function GenericBrandTickerCard({
         type="button"
         onClick={() => onNavigate(entry.internalRoute!)}
         aria-label={`${entry.name} — ${entry.relationshipLabel}`}
-        className="group shrink-0 pr-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-2xl"
+        className="group shrink-0 pr-4 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-2xl"
       >
         {cardBody}
       </button>
@@ -265,7 +265,7 @@ function PlatformTickerCard({ entry }: { entry: EcosystemBrandEntry }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${entry.name} — ${entry.relationshipLabel}`}
-      className="group shrink-0 pr-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-2xl"
+      className="group shrink-0 pr-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-2xl"
     >
       <div className="liquid-glass-card rounded-2xl px-5 py-3.5 min-w-[220px] sm:min-w-[244px] border border-[#E8E8ED] transition-transform duration-200 hover:-translate-y-0.5">
         <div className="flex items-center justify-between gap-3">
@@ -397,7 +397,7 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
                   <span className="font-mono-num text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">
                     {reportedClientsCount} Clients Currently Handled
                   </span>
-                  <span className="text-xs font-semibold text-[#0071E3] whitespace-nowrap">
+                  <span className="text-xs font-semibold text-[#1D1D1F] whitespace-nowrap">
                     Verified Portfolio
                   </span>
                 </div>
@@ -471,11 +471,11 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
             {/* CATEGORY B: OUR CLIENTS */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-[#6E6E73] px-1">
-                <span className="font-semibold uppercase tracking-[0.06em] text-[#0071E3] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#0071E3]" />
+                <span className="font-semibold uppercase tracking-[0.06em] text-[#3A3A3F] flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#3A3A3F]" />
                   Category B · OUR CLIENTS (Independent Businesses Supported for Growth)
                 </span>
-                <span className="text-[11px] font-semibold text-[#0071E3]">
+                <span className="text-[11px] font-semibold text-[#3A3A3F]">
                   {reportedClientsCount} Clients Currently Handled · {liveTickerClients.length} Shown
                 </span>
               </div>
@@ -665,7 +665,7 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
                         <span
                           className={`font-semibold ${
                             record.relationshipType === 'Client'
-                              ? 'text-[#0071E3]'
+                              ? 'text-[#3A3A3F]'
                               : 'text-[#1D1D1F]'
                           }`}
                         >
@@ -680,7 +680,7 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
                           {record.relationshipType === 'AKYIN Venture' ? (
                             <Layers className="w-4 h-4" aria-hidden="true" />
                           ) : record.relationshipType === 'Client' ? (
-                            <Briefcase className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                            <Briefcase className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                           ) : (
                             <Building2 className="w-4 h-4" aria-hidden="true" />
                           )}
@@ -718,7 +718,7 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
                           href={sanitizeHref(record.externalUrl)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[#0071E3] hover:underline"
+                          className="inline-flex items-center gap-1 font-semibold text-[#1D1D1F] hover:underline"
                         >
                           <span>{record.externalLabel || 'Visit Website'}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />

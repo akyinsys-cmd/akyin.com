@@ -8,12 +8,26 @@ import {
 } from '../src/data/paymentCatalog';
 import {
   AuthenticatedRequest,
+  canAccessAppointmentRecord,
+  canAccessClientRecord,
+  canAccessLeadRecord,
+  canManageScheduleSettings,
+  canModifyClientRecord,
+  checkLoginThrottle,
+  clearLoginFailures,
   createSessionForUser,
+  extractBearerToken,
   hashPassword,
+  hashSessionToken,
+  hasPermission,
+  isLeadSupervisorRole,
   makeAuthMiddleware,
+  recordLoginFailure,
   requirePermission,
   requireRole,
+  revokeUserSessions,
   toPublicUser,
+  validatePasswordStrength,
   verifyPassword,
 } from './auth';
 import {
@@ -55,6 +69,65 @@ import {
 
 function stripControls(value: string): string {
   return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim();
+}
+
+export function isSafeHttpUrl(rawUrl: string): boolean {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('//')) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) return false;
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+const optionalSafeUrlSchema = z
+  .string()
+  .trim()
+  .max(240)
+  .refine((v) => !v || isSafeHttpUrl(v), 'URL must use http:// or https:// without credentials.');
+
+const abuseAlertCooldowns = new Map<string, number>();
+
+async function recordSecurityEvent(params: {
+  actorId: string;
+  actorName: string;
+  actorRole: UserRole | 'Public' | 'System' | 'Webhook';
+  action: string;
+  targetId: string;
+  summary: string;
+  alertSubject?: string;
+}): Promise<void> {
+  try {
+    await withDbMutation(async (db) => {
+      appendAuditLog(db, {
+        actorId: params.actorId,
+        actorName: params.actorName,
+        actorRole: params.actorRole,
+        action: params.action,
+        targetId: params.targetId,
+        summary: stripControls(params.summary).slice(0, 300),
+      });
+      if (params.alertSubject) {
+        const now = Date.now();
+        const cooldownKey = `${params.action}:${params.targetId}`;
+        const lastAlert = abuseAlertCooldowns.get(cooldownKey) ?? 0;
+        if (now - lastAlert > 5 * 60 * 1000) {
+          abuseAlertCooldowns.set(cooldownKey, now);
+          await dispatchNotification(db, {
+            event: 'enquiry_received',
+            subject: `[AKYIN Security Alert] ${stripControls(params.alertSubject).slice(0, 120)}`,
+            body: `${stripControls(params.summary)}\nAction: ${params.action}\nTarget: ${params.targetId}`,
+          });
+        }
+      }
+    });
+  } catch {
+    // Non-blocking audit logging failure guard
+  }
 }
 
 export function sanitizeCsvCell(raw: unknown): string {
@@ -286,6 +359,15 @@ export async function handleRazorpayWebhook(req: Request, res: Response): Promis
   const signature = String(req.headers['x-razorpay-signature'] || '').trim();
   const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
   if (!verifyRazorpayWebhookSignature(rawBody, signature, webhookSecret)) {
+    void recordSecurityEvent({
+      actorId: req.ip || 'unknown',
+      actorName: 'Razorpay Webhook Caller',
+      actorRole: 'Webhook',
+      action: 'INVALID_WEBHOOK_SIGNATURE',
+      targetId: '/api/razorpay/webhook',
+      summary: 'Rejected Razorpay webhook with invalid HMAC-SHA256 signature.',
+      alertSubject: 'Invalid Razorpay Webhook Signature Detected',
+    });
     res.status(400).json({ error: 'Invalid webhook signature.', code: 'INVALID_WEBHOOK_SIGNATURE' });
     return;
   }
@@ -413,8 +495,18 @@ export async function handleRazorpayWebhook(req: Request, res: Response): Promis
 
 export function createSimpleRateLimiter(windowMs: number, max: number, code: string, message: string) {
   const buckets = new Map<string, { count: number; resetAt: number }>();
+  let lastPrune = Date.now();
   return (req: Request, res: Response, next: NextFunction) => {
     const now = Date.now();
+    if (now - lastPrune > windowMs || buckets.size > 2000) {
+      for (const [k, v] of buckets.entries()) {
+        if (v.resetAt <= now) {
+          buckets.delete(k);
+        }
+      }
+      lastPrune = now;
+    }
+
     const key = req.ip || req.socket.remoteAddress || 'unknown';
     const cur = buckets.get(key);
     if (!cur || cur.resetAt <= now) {
@@ -423,6 +515,19 @@ export function createSimpleRateLimiter(windowMs: number, max: number, code: str
       return;
     }
     if (cur.count >= max) {
+      const retryAfterSec = Math.max(1, Math.ceil((cur.resetAt - now) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      if (cur.count === max) {
+        void recordSecurityEvent({
+          actorId: key,
+          actorName: 'Rate Limit Guard',
+          actorRole: 'Public',
+          action: 'RATE_LIMIT_EXCEEDED',
+          targetId: req.path,
+          summary: `Triggered ${code} limit on ${req.method} ${req.path} from IP ${key}.`,
+        });
+      }
+      cur.count += 1;
       res.status(429).json({ error: message, code });
       return;
     }
@@ -451,6 +556,18 @@ export function registerSuiteRoutes(app: Express): void {
     'BOOKING_RATE_LIMITED',
     'Too many booking requests. Please wait a minute and retry.'
   );
+  const quoteLimiter = createSimpleRateLimiter(
+    60_000,
+    30,
+    'QUOTE_RATE_LIMITED',
+    'Too many quotation requests. Wait 60 seconds and retry.'
+  );
+  const paymentLimiter = createSimpleRateLimiter(
+    60_000,
+    20,
+    'PAYMENT_RATE_LIMITED',
+    'Too many payment requests. Wait 60 seconds and retry.'
+  );
 
   // =========================================================================
   // 1. AUTHENTICATION & SESSION MANAGEMENT (No public signup!)
@@ -475,6 +592,11 @@ export function registerSuiteRoutes(app: Express): void {
       res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid setup data.' });
       return;
     }
+    const strength = validatePasswordStrength(parsed.data.password, parsed.data.email);
+    if (!strength.valid) {
+      res.status(400).json({ error: strength.message, code: 'WEAK_PASSWORD' });
+      return;
+    }
 
     try {
       const result = await withDbMutation((db) => {
@@ -494,6 +616,7 @@ export function registerSuiteRoutes(app: Express): void {
           createdAt: nowIso,
           updatedAt: nowIso,
           lastLoginAt: nowIso,
+          passwordChangedAt: nowIso,
         };
         db.users.push(user);
         const { rawToken, session } = createSessionForUser(db, user);
@@ -519,41 +642,61 @@ export function registerSuiteRoutes(app: Express): void {
 
   app.post('/api/auth/login', authRateLimiter, async (req: Request, res: Response) => {
     const schema = z.object({
-      email: z.string().trim().max(160).optional().default(''),
+      email: z.string().trim().email().max(160),
       password: z.string().min(1).max(128),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'Provide email and password.' });
+      res.status(400).json({ error: 'Provide a valid administrator email and password.' });
+      return;
+    }
+
+    const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const cleanEmail = stripControls(parsed.data.email).toLowerCase();
+    const throttle = checkLoginThrottle(clientIp, cleanEmail);
+    if (!throttle.allowed) {
+      res.setHeader('Retry-After', String(throttle.retryAfterSec));
+      res.status(429).json({
+        error: throttle.reason,
+        code: throttle.locked ? 'ACCOUNT_LOCKED' : 'LOGIN_THROTTLED',
+      });
       return;
     }
 
     try {
-      const result = await withDbMutation((db) => {
+      const result = await withDbMutation(async (db) => {
         if (db.users.length === 0) {
           const err = new Error('No admin user configured yet. Complete initial owner setup.');
           (err as any).statusCode = 400;
           throw err;
         }
-        const cleanEmail = parsed.data.email.trim().toLowerCase();
-        const user = cleanEmail
-          ? db.users.find((u) => u.email.toLowerCase() === cleanEmail)
-          : db.users.find((u) => u.role === 'Super Admin');
+        const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
 
         if (!user || !user.active || !verifyPassword(parsed.data.password, user.passwordHash)) {
+          const failState = recordLoginFailure(clientIp, cleanEmail);
           appendAuditLog(db, {
-            actorId: 'unknown',
+            actorId: clientIp,
             actorName: cleanEmail || 'Anonymous',
             actorRole: 'Public',
-            action: 'FAILED_LOGIN',
+            action: failState.lockedNow ? 'ACCOUNT_LOCKED' : 'FAILED_LOGIN',
             targetId: cleanEmail || 'admin',
-            summary: 'Rejected invalid admin login attempt.',
+            summary: failState.lockedNow
+              ? `Locked login temporarily after ${failState.failures} failed attempts from ${clientIp}.`
+              : `Rejected invalid admin login attempt (${failState.failures}/5).`,
           });
+          if (failState.lockedNow) {
+            await dispatchNotification(db, {
+              event: 'enquiry_received',
+              subject: `[AKYIN Security Alert] Repeated Failed Logins Locked (${cleanEmail})`,
+              body: `Email: ${cleanEmail}\nIP: ${clientIp}\nFailures: ${failState.failures}\nLocked for 15 minutes.`,
+            });
+          }
           const err = new Error('Invalid credentials or inactive account.');
           (err as any).statusCode = 401;
           throw err;
         }
 
+        clearLoginFailures(clientIp, cleanEmail);
         const { rawToken, session } = createSessionForUser(db, user);
         appendAuditLog(db, {
           actorId: user.id,
@@ -598,34 +741,56 @@ export function registerSuiteRoutes(app: Express): void {
 
   app.post('/api/auth/change-password', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
     const schema = z.object({
-      currentPassword: z.string().min(1),
+      currentPassword: z.string().min(1).max(128),
       newPassword: z.string().min(8).max(128),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: 'New password must be at least 8 characters.' });
+      res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid password payload.' });
       return;
     }
+    const strength = validatePasswordStrength(parsed.data.newPassword, req.suiteUser?.email);
+    if (!strength.valid) {
+      res.status(400).json({ error: strength.message, code: 'WEAK_PASSWORD' });
+      return;
+    }
+
     try {
-      await withDbMutation((db) => {
+      const rotation = await withDbMutation((db) => {
         const user = db.users.find((u) => u.id === req.suiteUser?.id);
         if (!user || !verifyPassword(parsed.data.currentPassword, user.passwordHash)) {
           const err = new Error('Current password does not match.');
           (err as any).statusCode = 400;
           throw err;
         }
+        if (verifyPassword(parsed.data.newPassword, user.passwordHash)) {
+          const err = new Error('New password must be different from your current password.');
+          (err as any).statusCode = 400;
+          throw err;
+        }
+        const nowIso = new Date().toISOString();
         user.passwordHash = hashPassword(parsed.data.newPassword);
-        user.updatedAt = new Date().toISOString();
+        user.passwordChangedAt = nowIso;
+        user.updatedAt = nowIso;
+        // Revoke ALL existing sessions for this user and issue a fresh token
+        revokeUserSessions(db, user.id);
+        const { rawToken, session } = createSessionForUser(db, user);
         appendAuditLog(db, {
           actorId: user.id,
           actorName: user.name,
           actorRole: user.role,
           action: 'PASSWORD_ROTATED',
           targetId: user.id,
-          summary: 'Updated account password.',
+          summary: 'Updated account password and revoked all prior active sessions.',
         });
+        return {
+          ok: true,
+          token: rawToken,
+          expiresAt: session.expiresAt,
+          user: toPublicUser(user),
+        };
       });
-      res.json({ ok: true });
+      res.json(rotation);
     } catch (err: any) {
       res.status(err?.statusCode || 400).json({ error: err?.message || 'Unable to update password.' });
     }
@@ -719,7 +884,7 @@ export function registerSuiteRoutes(app: Express): void {
       city: z.string().trim().min(2).max(80),
       country: z.string().trim().min(2).max(80),
       businessName: z.string().trim().max(120).optional().default(''),
-      website: z.string().trim().max(240).optional().default(''),
+      website: optionalSafeUrlSchema.optional().default(''),
       businessStage: z.string().trim().min(2).max(80),
       consultationTopic: z.string().trim().min(2).max(140),
       businessChallenge: z.string().trim().min(8).max(1500),
@@ -820,7 +985,7 @@ export function registerSuiteRoutes(app: Express): void {
         .max(28)
         .refine((v) => /^[+\d\s\-()]{7,28}$/.test(v), 'Enter a valid mobile number.'),
       email: z.string().trim().email().max(160),
-      website: z.string().trim().max(240).optional().default(''),
+      website: optionalSafeUrlSchema.optional().default(''),
       city: z.string().trim().min(2).max(80),
       country: z.string().trim().min(2).max(80),
       businessCategory: z.string().trim().max(120).optional().default(''),
@@ -932,8 +1097,12 @@ export function registerSuiteRoutes(app: Express): void {
   });
 
   // Public Quotation Review Portal (Tokenized; never auto-accepts on view!)
-  app.get('/api/public/quote/:token', (req: Request, res: Response) => {
+  app.get('/api/public/quote/:token', quoteLimiter, (req: Request, res: Response) => {
     const token = String(req.params.token || '').trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(token)) {
+      res.status(400).json({ error: 'Invalid quotation token format.' });
+      return;
+    }
     const db = readDb();
     const quote = db.quotations.find((q) => q.shareToken === token);
     if (!quote) {
@@ -986,8 +1155,12 @@ export function registerSuiteRoutes(app: Express): void {
     });
   });
 
-  app.post('/api/public/quote/:token/respond', async (req: Request, res: Response) => {
+  app.post('/api/public/quote/:token/respond', quoteLimiter, async (req: Request, res: Response) => {
     const token = String(req.params.token || '').trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(token)) {
+      res.status(400).json({ error: 'Invalid quotation token format.' });
+      return;
+    }
     const schema = z.object({
       decision: z.enum(['ACCEPTED', 'REJECTED']),
       note: z.string().trim().max(600).optional().default(''),
@@ -1004,6 +1177,13 @@ export function registerSuiteRoutes(app: Express): void {
         if (!quote) {
           const err = new Error('Quotation not found.');
           (err as any).statusCode = 404;
+          throw err;
+        }
+        const todayIso = getIstDateParts().isoDate;
+        if (quote.status === 'EXPIRED' || (quote.expiryDate && quote.expiryDate < todayIso)) {
+          quote.status = 'EXPIRED';
+          const err = new Error('This quotation has expired and can no longer be accepted.');
+          (err as any).statusCode = 410;
           throw err;
         }
         if (quote.status === 'ACCEPTED' || quote.status === 'REJECTED') {
@@ -1058,7 +1238,7 @@ export function registerSuiteRoutes(app: Express): void {
     });
   });
 
-  app.post('/api/razorpay/create-order', async (req: Request, res: Response) => {
+  app.post('/api/razorpay/create-order', paymentLimiter, async (req: Request, res: Response) => {
     const creds = getRazorpayCredentials();
     if (!creds) {
       res.status(503).json({
@@ -1111,9 +1291,56 @@ export function registerSuiteRoutes(app: Express): void {
     let leadSource: LeadSource = 'Website';
 
     if (parsed.data.invoiceId) {
+      // Authorize invoice order creation: require either matching quotationToken OR authenticated payments/quotations user
+      const rawToken = extractBearerToken(req);
+      let isAuthorizedAdmin = false;
+      if (rawToken && rawToken.startsWith('aky_') && rawToken.length >= 36) {
+        const tokenHash = hashSessionToken(rawToken);
+        const now = Date.now();
+        const sess = (dbSnapshot.sessions || []).find(
+          (s) => s.tokenHash === tokenHash && Date.parse(s.expiresAt) > now
+        );
+        const authUser = sess
+          ? (dbSnapshot.users || []).find((u) => u.id === sess.userId && u.active)
+          : undefined;
+        if (authUser && (hasPermission(authUser.role, 'payments') || hasPermission(authUser.role, 'quotations'))) {
+          isAuthorizedAdmin = true;
+        }
+      }
+
       const inv = dbSnapshot.invoices.find((i) => i.id === parsed.data.invoiceId);
+      if (!isAuthorizedAdmin) {
+        const providedQtToken = String(parsed.data.quotationToken || '').trim();
+        const linkedQuote = inv
+          ? dbSnapshot.quotations.find(
+              (q) =>
+                (inv.quotationId && q.id === inv.quotationId) ||
+                q.convertedInvoiceId === inv.id
+            )
+          : undefined;
+        if (!providedQtToken || !linkedQuote || linkedQuote.shareToken !== providedQtToken) {
+          void recordSecurityEvent({
+            actorId: req.ip || 'unknown',
+            actorName: 'Payment Caller',
+            actorRole: 'Public',
+            action: 'ACCESS_DENIED_IDOR',
+            targetId: parsed.data.invoiceId,
+            summary: `Blocked unauthorized invoice order initiation for ${parsed.data.invoiceId}.`,
+          });
+          res.status(403).json({
+            error: 'Authorization or valid quotation token required to pay this invoice.',
+            code: 'INVOICE_AUTH_REQUIRED',
+          });
+          return;
+        }
+      }
+
       if (!inv) {
         res.status(404).json({ error: 'Invoice not found.' });
+        return;
+      }
+      if (inv.status === 'CANCELLED' || inv.status === 'REFUNDED' || inv.status === 'PAID') {
+        res.status(409).json({ error: `Invoice cannot be paid (status: ${inv.status}).` });
         return;
       }
       if (inv.currency !== 'INR') {
@@ -1245,7 +1472,7 @@ export function registerSuiteRoutes(app: Express): void {
     }
   });
 
-  app.post('/api/razorpay/verify-payment', async (req: Request, res: Response) => {
+  app.post('/api/razorpay/verify-payment', paymentLimiter, async (req: Request, res: Response) => {
     const creds = getRazorpayCredentials();
     if (!creds) {
       res.status(503).json({ verified: false, error: 'Razorpay not configured.' });
@@ -1282,6 +1509,15 @@ export function registerSuiteRoutes(app: Express): void {
         creds.keySecret
       )
     ) {
+      void recordSecurityEvent({
+        actorId: req.ip || 'unknown',
+        actorName: 'Payment Verification Caller',
+        actorRole: 'Public',
+        action: 'INVALID_PAYMENT_SIGNATURE',
+        targetId: razorpay_order_id,
+        summary: `Rejected HMAC-SHA256 verification mismatch for order ${razorpay_order_id}.`,
+        alertSubject: `Razorpay Signature Tampering Attempt (${razorpay_order_id})`,
+      });
       res.status(400).json({
         verified: false,
         error: 'Payment signature mismatch.',
@@ -1350,15 +1586,39 @@ export function registerSuiteRoutes(app: Express): void {
     '/api/suite/overview',
     requireAuth,
     requirePermission('overview'),
-    (_req: Request, res: Response) => {
+    (req: AuthenticatedRequest, res: Response) => {
       const db = readDb();
-      const kpis = computeDashboardKpis(db);
+      const user = req.suiteUser!;
+      const canSeeFinance = hasPermission(user.role, 'payments') || hasPermission(user.role, 'reports');
+      const canSeeQuotes = hasPermission(user.role, 'quotations');
+
+      const scopedLeads = (db.leads || []).filter((l) => canAccessLeadRecord(user, l));
+      const scopedAppts = (db.appointments || []).filter((a) => canAccessAppointmentRecord(user, a));
+      const scopedDb = isLeadSupervisorRole(user.role) && canSeeFinance && canSeeQuotes
+        ? db
+        : {
+            ...db,
+            leads: scopedLeads,
+            appointments: scopedAppts,
+            quotations: canSeeQuotes ? db.quotations : [],
+            invoices: canSeeFinance ? db.invoices : [],
+            payments: canSeeFinance ? db.payments : [],
+          };
+
+      const kpis = computeDashboardKpis(scopedDb);
+      if (!canSeeFinance) {
+        kpis.paymentsPending = 0;
+        kpis.paymentsReceived = 0;
+        kpis.monthlyRevenueCollected = 0;
+        kpis.outstandingReceivables = 0;
+      }
+
       res.json({
         kpis,
-        recentLeads: db.leads.slice(0, 8),
-        recentAppointments: db.appointments.slice(0, 8),
-        recentPayments: db.payments.slice(0, 8),
-        recentQuotations: db.quotations.slice(0, 8),
+        recentLeads: scopedLeads.slice(0, 8),
+        recentAppointments: scopedAppts.slice(0, 8),
+        recentPayments: hasPermission(user.role, 'payments') ? db.payments.slice(0, 8) : [],
+        recentQuotations: canSeeQuotes ? db.quotations.slice(0, 8) : [],
         razorpayMode: getRazorpayCredentials()?.mode || 'test',
         razorpayConfigured: Boolean(getRazorpayCredentials()),
         smtpConfigured: Boolean(getSmtpConfig()),
@@ -1371,13 +1631,13 @@ export function registerSuiteRoutes(app: Express): void {
     '/api/suite/leads',
     requireAuth,
     requirePermission('leads'),
-    (req: Request, res: Response) => {
+    (req: AuthenticatedRequest, res: Response) => {
       const db = readDb();
-      const q = String(req.query.q || '').trim().toLowerCase();
+      const q = String(req.query.q || '').trim().toLowerCase().slice(0, 120);
       const stage = String(req.query.stage || '').trim();
       const source = String(req.query.source || '').trim();
 
-      let list = db.leads || [];
+      let list = (db.leads || []).filter((l) => canAccessLeadRecord(req.suiteUser!, l));
       if (stage && stage !== 'ALL') {
         list = list.filter((l) => l.stage === stage);
       }
@@ -1403,8 +1663,9 @@ export function registerSuiteRoutes(app: Express): void {
     '/api/suite/leads/export.csv',
     requireAuth,
     requirePermission('leads'),
-    (_req: Request, res: Response) => {
+    (req: AuthenticatedRequest, res: Response) => {
       const db = readDb();
+      const scopedLeads = (db.leads || []).filter((l) => canAccessLeadRecord(req.suiteUser!, l));
       const header = [
         'Lead ID',
         'Received At',
@@ -1422,7 +1683,7 @@ export function registerSuiteRoutes(app: Express): void {
       ]
         .map(sanitizeCsvCell)
         .join(',');
-      const rows = (db.leads || []).map((l) =>
+      const rows = scopedLeads.map((l) =>
         [
           l.leadId,
           l.receivedAt,
@@ -1495,8 +1756,9 @@ export function registerSuiteRoutes(app: Express): void {
           consentAccepted: true,
           stage: 'NEW',
           secondaryTag: '',
-          assignedToUserId: req.suiteUser?.id || '',
-          assignedToName: req.suiteUser?.name || '',
+          assignedToUserId: req.suiteUser!.id,
+          assignedToName: req.suiteUser!.name,
+          createdByUserId: req.suiteUser!.id,
           followUpAt: '',
           campaignSource: LEAD_SOURCES.includes(srcCandidate) ? srcCandidate : 'Direct contact',
           expectedDealValue: round2(parsed.data.expectedDealValue),
@@ -1537,6 +1799,22 @@ export function registerSuiteRoutes(app: Express): void {
     requirePermission('leads'),
     async (req: AuthenticatedRequest, res: Response) => {
       const leadId = String(req.params.leadId || '');
+      const patchSchema = z.object({
+        stage: z.enum(['NEW', 'CONTACTED', 'QUALIFIED', 'PROPOSAL SENT', 'NEGOTIATION', 'WON', 'LOST']).optional(),
+        secondaryTag: z.enum(['', 'Follow-up required', 'On hold', 'Not interested']).optional(),
+        assignedToUserId: z.string().trim().max(80).optional(),
+        followUpAt: z.string().trim().max(40).optional(),
+        campaignSource: z.string().trim().max(40).optional(),
+        expectedDealValue: z.number().finite().min(0).max(100_000_000).optional(),
+        lostReason: z.string().trim().max(400).optional(),
+        privateNotes: z.string().trim().max(2000).optional(),
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || 'Invalid lead update payload.' });
+        return;
+      }
+
       try {
         const updated = await withDbMutation(async (db) => {
           const lead = db.leads.find((l) => l.leadId === leadId);
@@ -1545,31 +1823,60 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
-          const body = req.body || {};
+          if (!canAccessLeadRecord(req.suiteUser!, lead)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser!.id,
+              actorName: req.suiteUser!.name,
+              actorRole: req.suiteUser!.role,
+              action: 'ACCESS_DENIED_IDOR',
+              targetId: lead.leadId,
+              summary: `Blocked horizontal IDOR lead update attempt on ${lead.leadId}.`,
+            });
+            const err = new Error('You do not have permission to modify this lead.');
+            (err as any).statusCode = 403;
+            throw err;
+          }
+
+          const body = parsedPatch.data;
           const prevStage = lead.stage;
           const prevAssignee = lead.assignedToUserId;
           const nowIso = new Date().toISOString();
 
-          if (typeof body.stage === 'string' && CRM_STAGES.includes(body.stage as any)) {
-            lead.stage = body.stage as any;
+          if (body.stage !== undefined) {
+            lead.stage = body.stage;
           }
-          if (typeof body.secondaryTag === 'string') {
-            lead.secondaryTag = body.secondaryTag as any;
+          if (body.secondaryTag !== undefined) {
+            lead.secondaryTag = body.secondaryTag;
           }
-          if (typeof body.assignedToUserId === 'string') {
-            lead.assignedToUserId = body.assignedToUserId;
-            const targetUser = db.users.find((u) => u.id === body.assignedToUserId);
-            lead.assignedToName = targetUser ? targetUser.name : body.assignedToName || '';
+          if (body.assignedToUserId !== undefined && body.assignedToUserId !== lead.assignedToUserId) {
+            if (!isLeadSupervisorRole(req.suiteUser!.role)) {
+              const err = new Error('Only Super Admin or Sales Manager can reassign leads.');
+              (err as any).statusCode = 403;
+              throw err;
+            }
+            if (body.assignedToUserId === '') {
+              lead.assignedToUserId = '';
+              lead.assignedToName = '';
+            } else {
+              const targetUser = db.users.find((u) => u.id === body.assignedToUserId && u.active);
+              if (!targetUser) {
+                const err = new Error('Selected assignee user not found or inactive.');
+                (err as any).statusCode = 400;
+                throw err;
+              }
+              lead.assignedToUserId = targetUser.id;
+              lead.assignedToName = targetUser.name;
+            }
           }
-          if (typeof body.followUpAt === 'string') lead.followUpAt = body.followUpAt;
-          if (typeof body.campaignSource === 'string' && LEAD_SOURCES.includes(body.campaignSource as any)) {
+          if (body.followUpAt !== undefined) lead.followUpAt = stripControls(body.followUpAt);
+          if (body.campaignSource !== undefined && LEAD_SOURCES.includes(body.campaignSource as any)) {
             lead.campaignSource = body.campaignSource as LeadSource;
           }
-          if (typeof body.expectedDealValue === 'number' && Number.isFinite(body.expectedDealValue)) {
+          if (body.expectedDealValue !== undefined) {
             lead.expectedDealValue = round2(Math.max(0, body.expectedDealValue));
           }
-          if (typeof body.lostReason === 'string') lead.lostReason = stripControls(body.lostReason);
-          if (typeof body.privateNotes === 'string') lead.privateNotes = stripControls(body.privateNotes);
+          if (body.lostReason !== undefined) lead.lostReason = stripControls(body.lostReason);
+          if (body.privateNotes !== undefined) lead.privateNotes = stripControls(body.privateNotes);
           lead.updatedAt = nowIso;
 
           if (prevStage !== lead.stage) {
@@ -1629,6 +1936,19 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
+          if (!canAccessLeadRecord(req.suiteUser!, lead)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser!.id,
+              actorName: req.suiteUser!.name,
+              actorRole: req.suiteUser!.role,
+              action: 'ACCESS_DENIED_IDOR',
+              targetId: lead.leadId,
+              summary: `Blocked unauthorized activity post on lead ${lead.leadId}.`,
+            });
+            const err = new Error('You do not have permission to update this lead.');
+            (err as any).statusCode = 403;
+            throw err;
+          }
           const nowIso = new Date().toISOString();
           lead.activities.unshift({
             id: `act_${crypto.randomBytes(4).toString('hex')}`,
@@ -1661,6 +1981,19 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
+          if (!canAccessLeadRecord(req.suiteUser!, lead)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser!.id,
+              actorName: req.suiteUser!.name,
+              actorRole: req.suiteUser!.role,
+              action: 'ACCESS_DENIED_IDOR',
+              targetId: lead.leadId,
+              summary: `Blocked unauthorized lead-to-client conversion attempt on ${lead.leadId}.`,
+            });
+            const err = new Error('You do not have permission to convert this lead.');
+            (err as any).statusCode = 403;
+            throw err;
+          }
           if (lead.convertedClientId) {
             const existing = db.clients.find((c) => c.id === lead.convertedClientId);
             if (existing) return { client: existing, lead };
@@ -1685,6 +2018,7 @@ export function registerSuiteRoutes(app: Express): void {
             showInTicker: false,
             wordmarkStyle: 'sans' as const,
             sourceLeadId: lead.leadId,
+            createdByUserId: req.suiteUser!.id,
             createdAt: nowIso,
             updatedAt: nowIso,
           };
@@ -1721,10 +2055,11 @@ export function registerSuiteRoutes(app: Express): void {
     '/api/suite/clients',
     requireAuth,
     requirePermission('clients'),
-    (_req: Request, res: Response) => {
+    (req: AuthenticatedRequest, res: Response) => {
       const db = readDb();
+      const visible = (db.clients || []).filter((c) => canAccessClientRecord(req.suiteUser!, c));
       res.json({
-        clients: db.clients,
+        clients: visible,
         reportedClientsHandled: db.websiteSettings?.reportedClientsCount || 58,
       });
     }
@@ -1734,8 +2069,9 @@ export function registerSuiteRoutes(app: Express): void {
     '/api/suite/clients/export.csv',
     requireAuth,
     requirePermission('clients'),
-    (_req: Request, res: Response) => {
+    (req: AuthenticatedRequest, res: Response) => {
       const db = readDb();
+      const visible = (db.clients || []).filter((c) => canAccessClientRecord(req.suiteUser!, c));
       const header = [
         'Client ID',
         'Name',
@@ -1752,7 +2088,7 @@ export function registerSuiteRoutes(app: Express): void {
       ]
         .map(sanitizeCsvCell)
         .join(',');
-      const rows = (db.clients || []).map((c) =>
+      const rows = visible.map((c) =>
         [
           c.id,
           c.name,
@@ -1786,11 +2122,11 @@ export function registerSuiteRoutes(app: Express): void {
         companyName: z.string().trim().max(120).optional().default(''),
         category: z.string().trim().min(2).max(100),
         contactPerson: z.string().trim().max(100).optional().default(''),
-        email: z.string().trim().max(160).optional().default(''),
+        email: z.union([z.string().trim().email().max(160), z.literal('')]).optional().default(''),
         phone: z.string().trim().max(30).optional().default(''),
         city: z.string().trim().max(80).optional().default(''),
         country: z.string().trim().max(80).optional().default('India'),
-        websiteUrl: z.string().trim().max(240).optional().default(''),
+        websiteUrl: optionalSafeUrlSchema.optional().default(''),
         supportScope: z.string().trim().max(200).optional().default(''),
         summary: z.string().trim().max(500).optional().default(''),
         verified: z.boolean().optional().default(true),
@@ -1821,8 +2157,9 @@ export function registerSuiteRoutes(app: Express): void {
           summary: stripControls(parsed.data.summary),
           status: 'Active' as const,
           verified: parsed.data.verified,
-          showInTicker: parsed.data.showInTicker,
+          showInTicker: isLeadSupervisorRole(req.suiteUser!.role) ? parsed.data.showInTicker : false,
           wordmarkStyle: parsed.data.wordmarkStyle,
+          createdByUserId: req.suiteUser!.id,
           createdAt: nowIso,
           updatedAt: nowIso,
         };
@@ -1847,6 +2184,28 @@ export function registerSuiteRoutes(app: Express): void {
     requirePermission('clients'),
     async (req: AuthenticatedRequest, res: Response) => {
       const clientId = String(req.params.clientId || '');
+      const patchSchema = z.object({
+        name: z.string().trim().min(2).max(120).optional(),
+        companyName: z.string().trim().max(120).optional(),
+        category: z.string().trim().min(1).max(100).optional(),
+        contactPerson: z.string().trim().max(100).optional(),
+        email: z.union([z.string().trim().email().max(160), z.literal('')]).optional(),
+        phone: z.string().trim().max(30).optional(),
+        city: z.string().trim().max(80).optional(),
+        country: z.string().trim().max(80).optional(),
+        websiteUrl: optionalSafeUrlSchema.optional(),
+        supportScope: z.string().trim().max(200).optional(),
+        summary: z.string().trim().max(500).optional(),
+        verified: z.boolean().optional(),
+        showInTicker: z.boolean().optional(),
+        status: z.enum(['Active', 'Paused', 'Completed']).optional(),
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || 'Invalid client update payload.' });
+        return;
+      }
+
       try {
         const updated = await withDbMutation((db) => {
           const client = db.clients.find((c) => c.id === clientId);
@@ -1855,21 +2214,36 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
-          if (typeof b.name === 'string' && b.name.trim()) client.name = stripControls(b.name);
-          if (typeof b.companyName === 'string') client.companyName = stripControls(b.companyName);
-          if (typeof b.category === 'string') client.category = stripControls(b.category);
-          if (typeof b.contactPerson === 'string') client.contactPerson = stripControls(b.contactPerson);
-          if (typeof b.email === 'string') client.email = stripControls(b.email);
-          if (typeof b.phone === 'string') client.phone = stripControls(b.phone);
-          if (typeof b.city === 'string') client.city = stripControls(b.city);
-          if (typeof b.country === 'string') client.country = stripControls(b.country);
-          if (typeof b.websiteUrl === 'string') client.websiteUrl = stripControls(b.websiteUrl);
-          if (typeof b.supportScope === 'string') client.supportScope = stripControls(b.supportScope);
-          if (typeof b.summary === 'string') client.summary = stripControls(b.summary);
-          if (typeof b.verified === 'boolean') client.verified = b.verified;
-          if (typeof b.showInTicker === 'boolean') client.showInTicker = b.showInTicker;
-          if (b.status === 'Active' || b.status === 'Paused' || b.status === 'Completed') {
+          if (!canModifyClientRecord(req.suiteUser!, client)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser!.id,
+              actorName: req.suiteUser!.name,
+              actorRole: req.suiteUser!.role,
+              action: 'ACCESS_DENIED_IDOR',
+              targetId: client.id,
+              summary: `Blocked unauthorized modification of client ${client.id}.`,
+            });
+            const err = new Error('You do not have permission to edit this client record.');
+            (err as any).statusCode = 403;
+            throw err;
+          }
+          const b = parsedPatch.data;
+          if (b.name !== undefined) client.name = stripControls(b.name);
+          if (b.companyName !== undefined) client.companyName = stripControls(b.companyName);
+          if (b.category !== undefined) client.category = stripControls(b.category);
+          if (b.contactPerson !== undefined) client.contactPerson = stripControls(b.contactPerson);
+          if (b.email !== undefined) client.email = stripControls(b.email);
+          if (b.phone !== undefined) client.phone = stripControls(b.phone);
+          if (b.city !== undefined) client.city = stripControls(b.city);
+          if (b.country !== undefined) client.country = stripControls(b.country);
+          if (b.websiteUrl !== undefined) client.websiteUrl = stripControls(b.websiteUrl);
+          if (b.supportScope !== undefined) client.supportScope = stripControls(b.supportScope);
+          if (b.summary !== undefined) client.summary = stripControls(b.summary);
+          if (b.verified !== undefined) client.verified = b.verified;
+          if (b.showInTicker !== undefined && req.suiteUser!.role !== 'Staff') {
+            client.showInTicker = b.showInTicker;
+          }
+          if (b.status !== undefined) {
             client.status = b.status;
           }
           client.updatedAt = new Date().toISOString();
@@ -1896,10 +2270,24 @@ export function registerSuiteRoutes(app: Express): void {
     requirePermission('clients'),
     async (req: AuthenticatedRequest, res: Response) => {
       const clientId = String(req.params.clientId || '');
-      await withDbMutation((db) => {
-        const before = db.clients.length;
-        db.clients = db.clients.filter((c) => c.id !== clientId);
-        if (db.clients.length !== before) {
+      try {
+        await withDbMutation((db) => {
+          const client = db.clients.find((c) => c.id === clientId);
+          if (!client) return;
+          if (!canModifyClientRecord(req.suiteUser!, client)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser!.id,
+              actorName: req.suiteUser!.name,
+              actorRole: req.suiteUser!.role,
+              action: 'ACCESS_DENIED_IDOR',
+              targetId: clientId,
+              summary: `Blocked unauthorized deletion of client ${clientId}.`,
+            });
+            const err = new Error('You do not have permission to delete this client record.');
+            (err as any).statusCode = 403;
+            throw err;
+          }
+          db.clients = db.clients.filter((c) => c.id !== clientId);
           appendAuditLog(db, {
             actorId: req.suiteUser!.id,
             actorName: req.suiteUser!.name,
@@ -1908,9 +2296,11 @@ export function registerSuiteRoutes(app: Express): void {
             targetId: clientId,
             summary: `Removed client entry ${clientId}.`,
           });
-        }
-      });
-      res.json({ ok: true });
+        });
+        res.json({ ok: true });
+      } catch (err: any) {
+        res.status(err?.statusCode || 400).json({ error: err?.message || 'Delete failed.' });
+      }
     }
   );
 
@@ -2037,6 +2427,19 @@ export function registerSuiteRoutes(app: Express): void {
     requirePermission('services'),
     async (req: AuthenticatedRequest, res: Response) => {
       const catId = String(req.params.catId || '').trim();
+      const patchSchema = z.object({
+        name: z.string().trim().min(2).max(80).optional(),
+        slug: z.string().trim().min(1).max(100).optional(),
+        description: z.string().trim().max(400).optional(),
+        menuOrder: z.number().finite().int().min(1).max(1000).optional(),
+        active: z.boolean().optional(),
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || 'Invalid category update payload.' });
+        return;
+      }
+
       try {
         const updated = await withDbMutation((db) => {
           const cat = (db.serviceCategories || []).find((c) => c.id === catId);
@@ -2045,9 +2448,9 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
+          const b = parsedPatch.data;
           const prevName = cat.name;
-          if (typeof b.name === 'string' && b.name.trim()) {
+          if (b.name !== undefined) {
             const cleanName = stripControls(b.name);
             const dup = db.serviceCategories.find(
               (c) => c.id !== catId && c.name.trim().toLowerCase() === cleanName.toLowerCase()
@@ -2059,7 +2462,7 @@ export function registerSuiteRoutes(app: Express): void {
             }
             cat.name = cleanName;
           }
-          if (typeof b.slug === 'string' && b.slug.trim()) {
+          if (b.slug !== undefined) {
             const cleanSlug = slugifyServiceName(b.slug);
             const dupSlug = db.serviceCategories.find(
               (c) => c.id !== catId && c.slug.toLowerCase() === cleanSlug
@@ -2071,12 +2474,12 @@ export function registerSuiteRoutes(app: Express): void {
             }
             cat.slug = cleanSlug;
           }
-          if (typeof b.description === 'string') cat.description = stripControls(b.description);
-          if (typeof b.menuOrder === 'number' && Number.isFinite(b.menuOrder)) {
+          if (b.description !== undefined) cat.description = stripControls(b.description);
+          if (b.menuOrder !== undefined) {
             cat.menuOrder = Math.max(1, Math.floor(b.menuOrder));
             cat.sortOrder = cat.menuOrder;
           }
-          if (typeof b.active === 'boolean') cat.active = b.active;
+          if (b.active !== undefined) cat.active = b.active;
           cat.updatedAt = new Date().toISOString();
 
           if (cat.name !== prevName) {
@@ -2473,6 +2876,62 @@ export function registerSuiteRoutes(app: Express): void {
     requirePermission('services'),
     async (req: AuthenticatedRequest, res: Response) => {
       const serviceId = String(req.params.serviceId || '');
+      const tierPatchSchema = z
+        .object({
+          setupFee: z.number().finite().min(0).optional(),
+          packagePrice: z.number().finite().min(0).optional(),
+          unitRate: z.number().finite().min(0).optional(),
+          additionalUnitRate: z.number().finite().min(0).optional(),
+        })
+        .optional();
+      const servicePatchSchema = z.object({
+        name: z.string().trim().min(2).max(140).optional(),
+        slug: z.string().trim().min(1).max(140).optional(),
+        category: z.string().trim().min(2).max(80).optional(),
+        description: z.string().trim().max(1200).optional(),
+        benefits: z.array(z.string().trim().max(220)).max(30).optional(),
+        deliverables: z.array(z.string().trim().max(220)).max(30).optional(),
+        workProcess: z.array(z.string().trim().max(220)).max(30).optional(),
+        menuOrder: z.number().finite().int().min(1).max(2000).optional(),
+        showInMenu: z.boolean().optional(),
+        pricingModel: z.enum(['fixed', 'custom']).optional(),
+        setupFee: z.number().finite().min(0).max(100_000_000).optional(),
+        recurringFee: z.number().finite().min(0).max(100_000_000).optional(),
+        oneTimePrice: z.number().finite().min(0).max(100_000_000).optional(),
+        monthlyPrice: z.number().finite().min(0).max(100_000_000).optional(),
+        revisionLimit: z.union([z.string().trim().max(120), z.number().finite().min(0).max(1000)]).optional(),
+        additionalDeliverableCharge: z.number().finite().min(0).max(100_000_000).optional(),
+        subscriptionDuration: z.string().trim().max(120).optional(),
+        renewalTerms: z.string().trim().max(240).optional(),
+        cancellationPolicy: z.string().trim().max(240).optional(),
+        transactionalSmsEnabled: z.boolean().optional(),
+        billingCycle: z.enum(['one-time', 'monthly', 'quarterly', 'custom']).optional(),
+        packagePrice: z.number().finite().min(0).max(100_000_000).optional(),
+        includedUnits: z.number().finite().min(0).max(100_000_000).optional(),
+        unitLabel: z.string().trim().max(40).optional(),
+        unitRate: z.number().finite().min(0).max(100_000_000).optional(),
+        additionalUnitRate: z.number().finite().min(0).max(100_000_000).optional(),
+        internationalPricing: z
+          .object({
+            aed: tierPatchSchema,
+            usd: tierPatchSchema,
+            notes: z.string().trim().max(300).optional(),
+          })
+          .optional(),
+        disclaimer: z.string().trim().max(600).optional(),
+        integrationConfigured: z.boolean().optional(),
+        gstEnabled: z.boolean().optional(),
+        gstRate: z.number().finite().min(0).max(100).optional(),
+        deliveryPeriod: z.string().trim().max(120).optional(),
+        active: z.boolean().optional(),
+        priceChangeNote: z.string().trim().max(300).optional(),
+      });
+      const parsedPatch = servicePatchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || 'Invalid service update payload.' });
+        return;
+      }
+
       try {
         const result = await withDbMutation(async (db) => {
           const srv = db.services.find((s) => s.id === serviceId);
@@ -2481,7 +2940,7 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
+          const b = parsedPatch.data;
           const oldPrimaryPrice = srv.oneTimePrice ?? srv.setupFee ?? srv.recurringFee ?? srv.packagePrice ?? 0;
           const beforePrices = {
             oneTime: srv.oneTimePrice ?? srv.setupFee ?? 0,
@@ -3097,6 +3556,23 @@ export function registerSuiteRoutes(app: Express): void {
     requirePermission('quotations'),
     async (req: AuthenticatedRequest, res: Response) => {
       const id = String(req.params.id || '');
+      const patchSchema = z.object({
+        items: z.array(quotationLineItemSchema).min(1).optional(),
+        discountAmount: z.number().finite().min(0).max(100_000_000).optional(),
+        gstEnabled: z.boolean().optional(),
+        gstRate: z.number().finite().min(0).max(100).optional(),
+        status: z.enum(['DRAFT', 'SENT', 'ACCEPTED', 'REJECTED', 'EXPIRED']).optional(),
+        notes: z.string().trim().max(2000).optional(),
+        paymentTerms: z.string().trim().max(500).optional(),
+        expiryDate: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal('')]).optional(),
+        revisionNote: z.string().trim().max(300).optional(),
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || 'Invalid quotation update.' });
+        return;
+      }
+
       try {
         const updated = await withDbMutation((db) => {
           const qt = db.quotations.find((q) => q.id === id);
@@ -3105,14 +3581,14 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
+          const b = parsedPatch.data;
           const nowIso = new Date().toISOString();
           if (Array.isArray(b.items) && b.items.length > 0) {
             const totals = calculateQuotationTotals(
               b.items,
-              typeof b.discountAmount === 'number' ? b.discountAmount : qt.discountAmount,
-              typeof b.gstEnabled === 'boolean' ? b.gstEnabled : qt.gstEnabled,
-              typeof b.gstRate === 'number' ? b.gstRate : qt.gstRate
+              b.discountAmount !== undefined ? b.discountAmount : qt.discountAmount,
+              b.gstEnabled !== undefined ? b.gstEnabled : qt.gstEnabled,
+              b.gstRate !== undefined ? b.gstRate : qt.gstRate
             );
             qt.items = totals.items;
             qt.subtotal = totals.subtotal;
@@ -3126,13 +3602,13 @@ export function registerSuiteRoutes(app: Express): void {
               savedAt: nowIso,
               savedBy: req.suiteUser!.name,
               grandTotal: qt.grandTotal,
-              note: stripControls(String(b.revisionNote || `Updated v${qt.version}`)),
+              note: stripControls(b.revisionNote || `Updated v${qt.version}`),
             });
           }
-          if (typeof b.status === 'string') qt.status = b.status;
-          if (typeof b.notes === 'string') qt.notes = stripControls(b.notes);
-          if (typeof b.paymentTerms === 'string') qt.paymentTerms = stripControls(b.paymentTerms);
-          if (typeof b.expiryDate === 'string') qt.expiryDate = b.expiryDate;
+          if (b.status !== undefined) qt.status = b.status;
+          if (b.notes !== undefined) qt.notes = stripControls(b.notes);
+          if (b.paymentTerms !== undefined) qt.paymentTerms = stripControls(b.paymentTerms);
+          if (b.expiryDate !== undefined) qt.expiryDate = b.expiryDate;
           qt.updatedAt = nowIso;
           appendAuditLog(db, {
             actorId: req.suiteUser!.id,
@@ -3260,10 +3736,13 @@ export function registerSuiteRoutes(app: Express): void {
     '/api/suite/appointments',
     requireAuth,
     requirePermission('appointments'),
-    (_req: Request, res: Response) => {
+    (req: AuthenticatedRequest, res: Response) => {
       const db = readDb();
+      const visibleAppts = (db.appointments || []).filter((a) =>
+        canAccessAppointmentRecord(req.suiteUser!, a)
+      );
       res.json({
-        appointments: db.appointments,
+        appointments: visibleAppts,
         availability: db.availability,
         blockedDates: db.blockedDates,
       });
@@ -3275,66 +3754,146 @@ export function registerSuiteRoutes(app: Express): void {
     requireAuth,
     requirePermission('appointments'),
     async (req: AuthenticatedRequest, res: Response) => {
-      const b = req.body || {};
-      const resData = await withDbMutation((db) => {
-        const nowIso = new Date().toISOString();
-        const existingIdx = b.bookingId
-          ? db.appointments.findIndex((a) => a.bookingId === b.bookingId)
-          : -1;
-        if (existingIdx === -1) {
-          const bookingId = `AKY-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
-          const rec: SuiteAppointmentRecord = {
-            bookingId,
-            createdAt: nowIso,
-            updatedAt: nowIso,
-            customerName: stripControls(String(b.customerName || 'Client')),
-            phone: stripControls(String(b.phone || '')),
-            email: stripControls(String(b.email || '')),
-            city: stripControls(String(b.city || '')),
-            country: stripControls(String(b.country || 'India')),
-            businessName: stripControls(String(b.businessName || '')),
-            website: stripControls(String(b.website || '')),
-            businessStage: stripControls(String(b.businessStage || 'Early Stage (0–2 Years)')),
-            consultationTopic: stripControls(
-              String(b.consultationTopic || 'Business Clarity & Strategic Direction')
-            ),
-            businessChallenge: stripControls(String(b.businessChallenge || '')),
-            appointmentDate: String(b.appointmentDate || getIstDateParts().isoDate),
-            startTime: String(b.startTime || '18:00'),
-            endTime: String(b.endTime || '18:30'),
-            paymentStatus: b.paymentStatus || 'Payment Awaited',
-            bookingStatus: b.bookingStatus || 'Pending',
-            adminNotes: stripControls(String(b.adminNotes || '')),
-            calendarEventId: stripControls(String(b.calendarEventId || '')),
-          };
-          db.appointments.unshift(rec);
+      const schema = z.object({
+        bookingId: z.string().trim().max(60).optional(),
+        customerName: z.string().trim().min(2).max(120).optional(),
+        phone: z.string().trim().max(30).optional(),
+        email: z.union([z.string().trim().email().max(160), z.literal('')]).optional(),
+        city: z.string().trim().max(80).optional(),
+        country: z.string().trim().max(80).optional(),
+        businessName: z.string().trim().max(120).optional(),
+        website: optionalSafeUrlSchema.optional(),
+        businessStage: z.string().trim().max(80).optional(),
+        consultationTopic: z.string().trim().max(140).optional(),
+        businessChallenge: z.string().trim().max(1500).optional(),
+        appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        startTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+        endTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+        paymentStatus: z
+          .enum(['Payment Awaited', 'Payment Received', 'Not Required', 'Refunded'])
+          .optional(),
+        bookingStatus: z
+          .enum([
+            'Pending',
+            'Contact Required',
+            'Payment Awaited',
+            'Payment Received',
+            'Confirmed',
+            'Completed',
+            'Cancelled',
+            'Rescheduled',
+          ])
+          .optional(),
+        adminNotes: z.string().trim().max(1000).optional(),
+        calendarEventId: z.string().trim().max(160).optional(),
+      });
+
+      const parsed = schema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid appointment data.' });
+        return;
+      }
+      const b = parsed.data;
+
+      try {
+        const resData = await withDbMutation((db) => {
+          const nowIso = new Date().toISOString();
+          const existingIdx = b.bookingId
+            ? db.appointments.findIndex((a) => a.bookingId === b.bookingId)
+            : -1;
+          if (existingIdx === -1) {
+            if (b.bookingId) {
+              const err = new Error('Appointment not found.');
+              (err as any).statusCode = 404;
+              throw err;
+            }
+            const bookingId = `AKY-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+            const rec: SuiteAppointmentRecord = {
+              bookingId,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              customerName: stripControls(b.customerName || 'Client'),
+              phone: stripControls(b.phone || ''),
+              email: stripControls(b.email || ''),
+              city: stripControls(b.city || ''),
+              country: stripControls(b.country || 'India'),
+              businessName: stripControls(b.businessName || ''),
+              website: stripControls(b.website || ''),
+              businessStage: stripControls(b.businessStage || 'Early Stage (0–2 Years)'),
+              consultationTopic: stripControls(
+                b.consultationTopic || 'Business Clarity & Strategic Direction'
+              ),
+              businessChallenge: stripControls(b.businessChallenge || ''),
+              appointmentDate: b.appointmentDate || getIstDateParts().isoDate,
+              startTime: b.startTime || '18:00',
+              endTime: b.endTime || '18:30',
+              paymentStatus: b.paymentStatus || 'Payment Awaited',
+              bookingStatus: b.bookingStatus || 'Pending',
+              adminNotes: stripControls(b.adminNotes || ''),
+              calendarEventId: stripControls(b.calendarEventId || ''),
+              createdByUserId: req.suiteUser!.id,
+            };
+            db.appointments.unshift(rec);
+            appendAuditLog(db, {
+              actorId: req.suiteUser!.id,
+              actorName: req.suiteUser!.name,
+              actorRole: req.suiteUser!.role,
+              action: 'CREATE_APPOINTMENT',
+              targetId: bookingId,
+              summary: `Created appointment ${bookingId}.`,
+            });
+            return { appointment: rec };
+          }
+
+          const cur = db.appointments[existingIdx];
+          if (!canAccessAppointmentRecord(req.suiteUser!, cur)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser!.id,
+              actorName: req.suiteUser!.name,
+              actorRole: req.suiteUser!.role,
+              action: 'ACCESS_DENIED_IDOR',
+              targetId: cur.bookingId,
+              summary: `Blocked unauthorized modification attempt on appointment ${cur.bookingId}.`,
+            });
+            const err = new Error('You do not have permission to edit this appointment.');
+            (err as any).statusCode = 403;
+            throw err;
+          }
+
+          // Strict explicit allowlist field update — prevents mass assignment / prototype injection
+          if (b.customerName !== undefined) cur.customerName = stripControls(b.customerName);
+          if (b.phone !== undefined) cur.phone = stripControls(b.phone);
+          if (b.email !== undefined) cur.email = stripControls(b.email);
+          if (b.city !== undefined) cur.city = stripControls(b.city);
+          if (b.country !== undefined) cur.country = stripControls(b.country);
+          if (b.businessName !== undefined) cur.businessName = stripControls(b.businessName);
+          if (b.website !== undefined) cur.website = stripControls(b.website);
+          if (b.businessStage !== undefined) cur.businessStage = stripControls(b.businessStage);
+          if (b.consultationTopic !== undefined) cur.consultationTopic = stripControls(b.consultationTopic);
+          if (b.businessChallenge !== undefined) cur.businessChallenge = stripControls(b.businessChallenge);
+          if (b.appointmentDate !== undefined) cur.appointmentDate = b.appointmentDate;
+          if (b.startTime !== undefined) cur.startTime = b.startTime;
+          if (b.endTime !== undefined) cur.endTime = b.endTime;
+          if (b.paymentStatus !== undefined) cur.paymentStatus = b.paymentStatus;
+          if (b.bookingStatus !== undefined) cur.bookingStatus = b.bookingStatus;
+          if (b.adminNotes !== undefined) cur.adminNotes = stripControls(b.adminNotes);
+          if (b.calendarEventId !== undefined) cur.calendarEventId = stripControls(b.calendarEventId);
+          cur.updatedAt = nowIso;
+
           appendAuditLog(db, {
             actorId: req.suiteUser!.id,
             actorName: req.suiteUser!.name,
             actorRole: req.suiteUser!.role,
-            action: 'CREATE_APPOINTMENT',
-            targetId: bookingId,
-            summary: `Created appointment ${bookingId}.`,
+            action: 'UPDATE_APPOINTMENT',
+            targetId: cur.bookingId,
+            summary: `Status=${cur.bookingStatus}, Payment=${cur.paymentStatus}.`,
           });
-          return { appointment: rec };
-        }
-        const cur = db.appointments[existingIdx];
-        db.appointments[existingIdx] = {
-          ...cur,
-          ...b,
-          updatedAt: nowIso,
-        };
-        appendAuditLog(db, {
-          actorId: req.suiteUser!.id,
-          actorName: req.suiteUser!.name,
-          actorRole: req.suiteUser!.role,
-          action: 'UPDATE_APPOINTMENT',
-          targetId: cur.bookingId,
-          summary: `Status=${b.bookingStatus || cur.bookingStatus}, Payment=${b.paymentStatus || cur.paymentStatus}.`,
+          return { appointment: cur };
         });
-        return { appointment: db.appointments[existingIdx] };
-      });
-      res.json(resData);
+        res.json(resData);
+      } catch (err: any) {
+        res.status(err?.statusCode || 400).json({ error: err?.message || 'Appointment update failed.' });
+      }
     }
   );
 
@@ -3343,7 +3902,27 @@ export function registerSuiteRoutes(app: Express): void {
     requireAuth,
     requirePermission('appointments'),
     async (req: AuthenticatedRequest, res: Response) => {
-      const rules = Array.isArray(req.body?.rules) ? req.body.rules : [];
+      if (!canManageScheduleSettings(req.suiteUser!.role)) {
+        res.status(403).json({ error: 'Only Super Admin or Sales Manager can update global availability rules.' });
+        return;
+      }
+      const ruleSchema = z.object({
+        day: z.enum(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']),
+        enabled: z.boolean(),
+        startTime: z.string().regex(/^\d{2}:\d{2}$/),
+        endTime: z.string().regex(/^\d{2}:\d{2}$/),
+        slotDuration: z.number().finite().int().min(15).max(120),
+        maximumBookings: z.number().finite().int().min(1).max(50),
+      });
+      const bodySchema = z.object({
+        rules: z.array(ruleSchema).min(1).max(7),
+      });
+      const parsed = bodySchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid availability schedule rules.' });
+        return;
+      }
+      const rules = parsed.data.rules;
       const activeCount = await withDbMutation((db) => {
         db.availability = rules;
         appendAuditLog(db, {
@@ -3367,8 +3946,12 @@ export function registerSuiteRoutes(app: Express): void {
     requireAuth,
     requirePermission('appointments'),
     async (req: AuthenticatedRequest, res: Response) => {
+      if (!canManageScheduleSettings(req.suiteUser!.role)) {
+        res.status(403).json({ error: 'Only Super Admin or Sales Manager can block company dates.' });
+        return;
+      }
       const date = String(req.body?.date || '');
-      const reason = stripControls(String(req.body?.reason || 'Unavailable'));
+      const reason = stripControls(String(req.body?.reason || 'Unavailable')).slice(0, 200);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         res.status(400).json({ error: 'Valid YYYY-MM-DD date required.' });
         return;
@@ -3405,7 +3988,15 @@ export function registerSuiteRoutes(app: Express): void {
     requireAuth,
     requirePermission('appointments'),
     async (req: AuthenticatedRequest, res: Response) => {
+      if (!canManageScheduleSettings(req.suiteUser!.role)) {
+        res.status(403).json({ error: 'Only Super Admin or Sales Manager can unblock company dates.' });
+        return;
+      }
       const date = String(req.params.date || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        res.status(400).json({ error: 'Valid YYYY-MM-DD date required.' });
+        return;
+      }
       await withDbMutation((db) => {
         db.blockedDates = db.blockedDates.filter((b) => b.date !== date);
         appendAuditLog(db, {
@@ -4076,23 +4667,47 @@ export function registerSuiteRoutes(app: Express): void {
   );
 
   // --- Revenue Reports ---
+  const revenueQuerySchema = z.object({
+    preset: z
+      .enum(['today', 'this_week', 'this_month', 'previous_month', 'financial_year', 'all_time', 'custom'])
+      .default('this_month'),
+    startDate: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal('')]).optional(),
+    endDate: z.union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/), z.literal('')]).optional(),
+    clientId: z.string().trim().max(80).optional(),
+    serviceCategory: z.string().trim().max(100).optional(),
+    leadSource: z.string().trim().max(40).optional(),
+    paymentMethod: z.string().trim().max(60).optional(),
+  });
+
   app.get(
     '/api/suite/reports/revenue',
     requireAuth,
     requirePermission('reports'),
     (req: Request, res: Response) => {
-      const db = readDb();
-      const preset = String(req.query.preset || 'this_month') as RevenuePeriodPreset;
-      const report = computeRevenueReport(db, {
-        preset,
-        startDate: typeof req.query.startDate === 'string' ? req.query.startDate : undefined,
-        endDate: typeof req.query.endDate === 'string' ? req.query.endDate : undefined,
-        clientId: typeof req.query.clientId === 'string' ? req.query.clientId : undefined,
+      const parsed = revenueQuerySchema.safeParse({
+        preset: req.query.preset || 'this_month',
+        startDate: typeof req.query.startDate === 'string' ? req.query.startDate.trim() : undefined,
+        endDate: typeof req.query.endDate === 'string' ? req.query.endDate.trim() : undefined,
+        clientId: typeof req.query.clientId === 'string' ? req.query.clientId.trim() : undefined,
         serviceCategory:
-          typeof req.query.serviceCategory === 'string' ? req.query.serviceCategory : undefined,
-        leadSource: typeof req.query.leadSource === 'string' ? req.query.leadSource : undefined,
+          typeof req.query.serviceCategory === 'string' ? req.query.serviceCategory.trim() : undefined,
+        leadSource: typeof req.query.leadSource === 'string' ? req.query.leadSource.trim() : undefined,
         paymentMethod:
-          typeof req.query.paymentMethod === 'string' ? req.query.paymentMethod : undefined,
+          typeof req.query.paymentMethod === 'string' ? req.query.paymentMethod.trim() : undefined,
+      });
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid report filter parameters.' });
+        return;
+      }
+      const db = readDb();
+      const report = computeRevenueReport(db, {
+        preset: parsed.data.preset as RevenuePeriodPreset,
+        startDate: parsed.data.startDate || undefined,
+        endDate: parsed.data.endDate || undefined,
+        clientId: parsed.data.clientId || undefined,
+        serviceCategory: parsed.data.serviceCategory || undefined,
+        leadSource: parsed.data.leadSource || undefined,
+        paymentMethod: parsed.data.paymentMethod || undefined,
       });
       res.json(report);
     }
@@ -4103,12 +4718,21 @@ export function registerSuiteRoutes(app: Express): void {
     requireAuth,
     requirePermission('reports'),
     (req: Request, res: Response) => {
+      const parsed = revenueQuerySchema.safeParse({
+        preset: req.query.preset || 'this_month',
+        startDate: typeof req.query.startDate === 'string' ? req.query.startDate.trim() : undefined,
+        endDate: typeof req.query.endDate === 'string' ? req.query.endDate.trim() : undefined,
+      });
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid export parameters.' });
+        return;
+      }
       const db = readDb();
-      const preset = String(req.query.preset || 'this_month') as RevenuePeriodPreset;
+      const preset = parsed.data.preset as RevenuePeriodPreset;
       const report = computeRevenueReport(db, {
         preset,
-        startDate: typeof req.query.startDate === 'string' ? req.query.startDate : undefined,
-        endDate: typeof req.query.endDate === 'string' ? req.query.endDate : undefined,
+        startDate: parsed.data.startDate || undefined,
+        endDate: parsed.data.endDate || undefined,
       });
       const header = [
         'Payment ID',
@@ -4150,8 +4774,9 @@ export function registerSuiteRoutes(app: Express): void {
           .map(sanitizeCsvCell)
           .join(',')
       );
+      const safePresetSlug = preset.replace(/[^a-z0-9_-]/gi, '');
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-      res.setHeader('Content-Disposition', `attachment; filename="akyin-revenue-${preset}.csv"`);
+      res.setHeader('Content-Disposition', `attachment; filename="akyin-revenue-${safePresetSlug}.csv"`);
       res.send([header, ...rows].join('\n'));
     }
   );
@@ -4196,16 +4821,47 @@ export function registerSuiteRoutes(app: Express): void {
         res.status(403).json({ error: 'Insufficient permission to edit website settings.' });
         return;
       }
-      const patch = (req.body || {}) as Record<string, unknown>;
+
+      const settingsSchema = z.object({
+        reportedClientsCount: z.number().finite().int().min(0).max(1_000_000).optional(),
+        advisoryHeadline: z.string().trim().max(240).optional(),
+        advisorySubheadline: z.string().trim().max(500).optional(),
+        consultationFee: z.string().trim().max(120).optional(),
+        advisorySlotDuration: z.string().trim().max(10).optional(),
+        advisoryMaxBookings: z.string().trim().max(10).optional(),
+        notificationEmail: z.union([z.string().trim().email().max(160), z.literal('')]).optional(),
+        contactEmail: z.union([z.string().trim().email().max(160), z.literal('')]).optional(),
+        contactPhone: z.string().trim().max(40).optional(),
+        whatsappNumber: z.string().trim().max(40).optional(),
+        heroHeadline: z.string().trim().max(240).optional(),
+        heroSubheadline: z.string().trim().max(600).optional(),
+        footerTagline: z.string().trim().max(600).optional(),
+        brandWordmark: z.string().trim().max(40).optional(),
+        logoUrl: optionalSafeUrlSchema.optional(),
+        instagramUrl: optionalSafeUrlSchema.optional(),
+        facebookUrl: optionalSafeUrlSchema.optional(),
+        xUrl: optionalSafeUrlSchema.optional(),
+        youtubeUrl: optionalSafeUrlSchema.optional(),
+        amazonUrl: optionalSafeUrlSchema.optional(),
+        googlePlayBooksUrl: optionalSafeUrlSchema.optional(),
+        uaeGatewayEnabled: z.boolean().optional(),
+        uaeGatewayNote: z.string().trim().max(500).optional(),
+      });
+
+      const parsed = settingsSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid website settings payload.' });
+        return;
+      }
+
+      const patch = parsed.data;
       const updated = await withDbMutation((db) => {
         for (const [k, v] of Object.entries(patch)) {
-          if (k === 'reportedClientsCount') {
-            const num = Number(v);
-            if (Number.isFinite(num) && num >= 0) {
-              db.websiteSettings.reportedClientsCount = Math.round(num);
-            }
-          } else if (k === 'uaeGatewayEnabled') {
-            db.websiteSettings.uaeGatewayEnabled = Boolean(v);
+          if (v === undefined) continue;
+          if (k === 'reportedClientsCount' && typeof v === 'number') {
+            db.websiteSettings.reportedClientsCount = Math.round(v);
+          } else if (k === 'uaeGatewayEnabled' && typeof v === 'boolean') {
+            db.websiteSettings.uaeGatewayEnabled = v;
           } else if (typeof v === 'string') {
             db.websiteSettings[k] = stripControls(v);
           }
@@ -4254,6 +4910,12 @@ export function registerSuiteRoutes(app: Express): void {
         res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid user payload.' });
         return;
       }
+      const strength = validatePasswordStrength(parsed.data.password, parsed.data.email);
+      if (!strength.valid) {
+        res.status(400).json({ error: strength.message, code: 'WEAK_PASSWORD' });
+        return;
+      }
+
       try {
         const user = await withDbMutation((db) => {
           const cleanEmail = parsed.data.email.toLowerCase();
@@ -4273,6 +4935,7 @@ export function registerSuiteRoutes(app: Express): void {
             createdAt: nowIso,
             updatedAt: nowIso,
             lastLoginAt: '',
+            passwordChangedAt: nowIso,
           };
           db.users.push(created);
           appendAuditLog(db, {
@@ -4298,6 +4961,17 @@ export function registerSuiteRoutes(app: Express): void {
     requireRole(['Super Admin']),
     async (req: AuthenticatedRequest, res: Response) => {
       const userId = String(req.params.userId || '');
+      const patchSchema = z.object({
+        active: z.boolean().optional(),
+        role: z.enum(['Super Admin', 'Sales Manager', 'Finance Manager', 'Staff']).optional(),
+        resetPassword: z.string().min(8).max(128).optional(),
+      });
+      const parsed = patchSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid user update payload.' });
+        return;
+      }
+
       try {
         const updated = await withDbMutation((db) => {
           const user = db.users.find((u) => u.id === userId);
@@ -4306,22 +4980,47 @@ export function registerSuiteRoutes(app: Express): void {
             (err as any).statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
-          if (typeof b.active === 'boolean') {
+          const b = parsed.data;
+          let shouldRevokeSessions = false;
+
+          if (b.resetPassword !== undefined) {
+            const strength = validatePasswordStrength(b.resetPassword, user.email);
+            if (!strength.valid) {
+              const err = new Error(strength.message || 'Weak reset password.');
+              (err as any).statusCode = 400;
+              throw err;
+            }
+          }
+
+          if (b.active !== undefined) {
             if (!b.active && user.id === req.suiteUser!.id) {
               const err = new Error('You cannot deactivate your own active session.');
               (err as any).statusCode = 400;
               throw err;
             }
             user.active = b.active;
+            if (!b.active) shouldRevokeSessions = true;
           }
-          if (typeof b.role === 'string' && USER_ROLES.includes(b.role as UserRole)) {
-            user.role = b.role as UserRole;
+          if (b.role !== undefined && USER_ROLES.includes(b.role as UserRole)) {
+            if (user.id === req.suiteUser!.id && b.role !== 'Super Admin') {
+              const err = new Error('You cannot downgrade your own Super Admin role.');
+              (err as any).statusCode = 400;
+              throw err;
+            }
+            if (user.role !== b.role) {
+              user.role = b.role as UserRole;
+              shouldRevokeSessions = true;
+            }
           }
-          if (typeof b.resetPassword === 'string' && b.resetPassword.length >= 8) {
+          if (b.resetPassword !== undefined) {
             user.passwordHash = hashPassword(b.resetPassword);
+            user.passwordChangedAt = new Date().toISOString();
+            shouldRevokeSessions = true;
           }
           user.updatedAt = new Date().toISOString();
+          if (shouldRevokeSessions) {
+            revokeUserSessions(db, user.id);
+          }
           appendAuditLog(db, {
             actorId: req.suiteUser!.id,
             actorName: req.suiteUser!.name,

@@ -20,7 +20,7 @@ export function InternationalAvailabilitySection({
       <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <GlassPanel className="p-8 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-7 space-y-4">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.08em] uppercase text-[#0071E3]">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.08em] uppercase text-[#6E6E73]">
               <Globe2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{OFFICIAL_CONTACT.regionIndicator}</span>
               <span aria-hidden="true" className="text-[#A1A1A6]">·</span>

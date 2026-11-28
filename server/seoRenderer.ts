@@ -252,10 +252,53 @@ export const ROUTE_SEO_META: Record<string, ServerRouteSeoMeta> = {
     ],
     structuredData: {
       '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: 'AKYIN Publishing',
-      url: 'https://akyin.com/ventures/publishing',
-      parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+      '@graph': [
+        {
+          '@type': 'Organization',
+          name: 'AKYIN Publishing',
+          url: 'https://akyin.com/ventures/publishing',
+          parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': 'https://akyin.com/ventures/publishing#publishing-faq',
+          name: 'AKYIN Publishing — Books & Digital Assets FAQ',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'What books are published by AKYIN Publishing?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'AKYIN Publishing features eight published books by Akyin S., including The Discipline Code, Biopic of Loser, The Scroll Recovery Plan, The Wealth Trap, The Reset Code, The Discipline Reset, The Overthinking Reset, and The Dopamine Reset Code.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What digital assets and toolkits does AKYIN Publishing offer?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'AKYIN Publishing offers three downloadable digital assets on Gumroad: India ATS Resume & Job Search Kit, The Scroll Recovery Plan (digital edition), and The Money OS personal finance planner and budgeting system.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Where can I purchase AKYIN Publishing books and digital toolkits?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Published books are available on Amazon and Google Play Books, while digital productivity systems, career templates, and finance planners are available for instant download through AKYIN Publishing on Gumroad.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Does AKYIN Publishing support bulk book orders or distribution enquiries?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. Institutional bulk book requests, licensing, and distribution discussions can be submitted directly via the Publishing Enquiries form on the page or by emailing connect@akyin.com.',
+              },
+            },
+          ],
+        },
+      ],
     },
   },
   '/ventures/marketing': {

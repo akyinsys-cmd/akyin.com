@@ -8,6 +8,7 @@ import {
   Layers,
   Mail,
   MessageCircle,
+  Presentation,
   RefreshCw,
   Send,
   ShieldCheck,
@@ -17,6 +18,8 @@ import { AppRoute, OFFICIAL_CONTACT } from '../data/akyinData';
 import { PaymentSku } from '../data/paymentCatalog';
 import { ServiceCategoryRecord, SuiteServiceItem, suiteApi } from '../services/suiteApi';
 import { sanitizeHref } from '../utils/security';
+import { triggerClientPitchDeckPrint } from '../utils/pitchDeckPrint';
+import { AkyinLogo } from '../components/AkyinLogo';
 import { RazorpayCheckoutButton } from '../components/RazorpayCheckoutButton';
 import { ServiceBillingDisclaimer } from '../components/ServiceBillingDisclaimer';
 import { GlassButton, GlassCard } from '../components/liquid-glass';
@@ -218,53 +221,82 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
   }
 
   return (
-    <div className="py-12 lg:py-16">
+    <div className="pitch-deck-service-page pitch-deck-surface py-12 lg:py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        {/* Print-Only Client Pitch Deck Masthead */}
+        <div className="hidden pitch-deck-masthead">
+          <div className="pitch-deck-brand">
+            <AkyinLogo size="sm" />
+            <div>
+              <p className="pitch-deck-kicker">CLIENT PITCH DECK · STANDALONE SERVICE BRIEF</p>
+              <p className="pitch-deck-subkicker">{service.category}</p>
+            </div>
+          </div>
+          <div className="pitch-deck-meta">
+            <span>akyin.com/services/{service.slug}</span>
+            <span>·</span>
+            <span>{new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+          </div>
+        </div>
+
         {/* Hero Header */}
         <motion.header
           initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-4 max-w-4xl"
+          className="pitch-deck-hero space-y-4"
         >
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6E6E73]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#6E6E73]">
+              <button
+                type="button"
+                data-pitch-hide="true"
+                onClick={() => onNavigate('/ventures/marketing')}
+                className="pitch-print-hide inline-flex items-center gap-1.5 text-[#1D1D1F] hover:underline cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>All Services</span>
+              </button>
+              <span data-pitch-hide="true" className="pitch-print-hide" aria-hidden="true">·</span>
+              <span>{service.category}</span>
+              <span aria-hidden="true">·</span>
+              <span>Standalone Service</span>
+            </div>
+
             <button
               type="button"
-              onClick={() => onNavigate('/ventures/marketing')}
-              className="inline-flex items-center gap-1.5 text-[#0071E3] hover:underline cursor-pointer"
+              data-pitch-hide="true"
+              onClick={() => triggerClientPitchDeckPrint('service')}
+              className="pitch-print-hide self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E8E8ED] bg-white hover:border-[#1D1D1F] text-xs font-semibold text-[#1D1D1F] shadow-2xs transition-colors whitespace-nowrap shrink-0 cursor-pointer print:hidden"
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>All Services</span>
+              <Presentation className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Client Pitch Deck</span>
             </button>
-            <span aria-hidden="true">·</span>
-            <span>{service.category}</span>
-            <span aria-hidden="true">·</span>
-            <span>Standalone Service</span>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight text-[#1D1D1F] leading-[1.1]">
+          <h1 className="font-display text-3xl sm:text-4xl lg:text-[46px] font-bold tracking-tight text-[#1D1D1F] leading-[1.1] max-w-4xl">
             {service.name}
           </h1>
 
-          <p className="text-base sm:text-lg text-[#4A4A4F] leading-relaxed">
+          <p className="text-base sm:text-lg text-[#4A4A4F] leading-relaxed max-w-4xl">
             {service.description}
           </p>
 
           {categoryRecord?.description && (
-            <p className="text-xs text-[#6E6E73]">
+            <p className="text-xs text-[#6E6E73] max-w-4xl">
               Category scope: {categoryRecord.description}
             </p>
           )}
         </motion.header>
 
         {/* Main 2-Column Workspace */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="pitch-deck-grid grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Benefits, Deliverables, Process */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="pitch-deck-col-main lg:col-span-7 space-y-6">
             {service.benefits && service.benefits.length > 0 && (
               <GlassCard className="p-6 sm:p-7 space-y-4">
                 <div className="flex items-center gap-2.5">
-                  <ShieldCheck className="w-5 h-5 text-[#0071E3]" aria-hidden="true" />
+                  <ShieldCheck className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
                   <h2 className="font-display text-xl font-bold text-[#1D1D1F]">
                     Key Business Benefits
                   </h2>
@@ -272,7 +304,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                 <ul className="space-y-3">
                   {service.benefits.map((benefit, idx) => (
                     <li key={idx} className="flex items-start gap-3 text-sm text-[#3A3A3F] leading-relaxed">
-                      <CheckCircle2 className="w-4 h-4 text-[#0071E3] shrink-0 mt-0.5" aria-hidden="true" />
+                      <CheckCircle2 className="w-4 h-4 text-[#1D1D1F] shrink-0 mt-0.5" aria-hidden="true" />
                       <span>{benefit}</span>
                     </li>
                   ))}
@@ -334,8 +366,8 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
           </div>
 
           {/* Right Column: Pricing Card + Checkout + Inline Enquiry */}
-          <div className="lg:col-span-5 space-y-6">
-            <GlassCard className="p-6 sm:p-7 space-y-5 border-[#1D1D1F]/15">
+          <div className="pitch-deck-col-side lg:col-span-5 space-y-6">
+            <GlassCard className="pitch-deck-rate-card p-6 sm:p-7 space-y-5 border-[#1D1D1F]/15">
               <div className="space-y-1">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6E6E73]">
                   Standalone Commercial Rate
@@ -448,7 +480,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                 <ServiceBillingDisclaimer variant="full" showSeparationNote />
               )}
 
-              <div className="space-y-3 pt-1">
+              <div data-pitch-hide="true" className="pitch-print-hide space-y-3 pt-1 print:hidden">
                 {paymentSku && (
                   <RazorpayCheckoutButton
                     sku={paymentSku}
@@ -480,7 +512,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl border border-[#E8E8ED] bg-white hover:bg-[#F5F5F7] font-semibold text-[#1D1D1F] transition-colors"
                   >
-                    <MessageCircle className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                    <MessageCircle className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                     <span>WhatsApp</span>
                   </a>
                   <a
@@ -495,6 +527,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
             </GlassCard>
 
             {/* Inline Service Enquiry Form */}
+            <div data-pitch-hide="true" className="pitch-print-hide print:hidden">
             <GlassCard className="p-6 sm:p-7 space-y-4">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6E6E73]">
@@ -530,7 +563,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Your full name"
-                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -544,7 +577,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                         value={mobileNumber}
                         onChange={(e) => setMobileNumber(e.target.value)}
                         placeholder="+91 98..."
-                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -561,7 +594,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@company.com"
-                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -574,7 +607,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                         value={businessName}
                         onChange={(e) => setBusinessName(e.target.value)}
                         placeholder="Company name"
-                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                       />
                     </div>
                   </div>
@@ -591,7 +624,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                         value={city}
                         onChange={(e) => setCity(e.target.value)}
                         placeholder="Hyderabad / Dubai / ..."
-                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                       />
                     </div>
                     <div>
@@ -602,7 +635,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                         id="sd-country"
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                        className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                       >
                         <option value="India">India</option>
                         <option value="UAE">UAE</option>
@@ -621,7 +654,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                       id="sd-budget"
                       value={monthlyMarketingBudget}
                       onChange={(e) => setMonthlyMarketingBudget(e.target.value)}
-                      className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                      className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                     >
                       <option value="Custom Quote / Standalone">Standalone One-Time / Custom Quote</option>
                       <option value="Under ₹25,000 / month">Monthly Retainer · Under ₹25,000</option>
@@ -640,7 +673,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                       required
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                      className="w-full rounded-xl border border-[#D2D2D7] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                     />
                   </div>
 
@@ -663,12 +696,19 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                 </form>
               )}
             </GlassCard>
+            </div>
           </div>
+        </div>
+
+        {/* Print-Only Client Pitch Deck Footer */}
+        <div className="hidden pitch-deck-footer">
+          <span>AKYIN MARKETINGS · Prepared for Client Discussion</span>
+          <span>100% Standalone Engagement · {OFFICIAL_CONTACT.email} · {OFFICIAL_CONTACT.websiteLabel}</span>
         </div>
 
         {/* Related Services in Same Category */}
         {relatedServices.length > 0 && (
-          <section className="pt-8 border-t border-[#E8E8ED] space-y-5">
+          <section data-pitch-hide="true" className="pitch-print-hide pt-8 border-t border-[#E8E8ED] space-y-5 print:hidden">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
               <div>
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6E6E73]">
@@ -681,7 +721,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
               <button
                 type="button"
                 onClick={() => onNavigate('/ventures/marketing')}
-                className="text-xs font-semibold text-[#0071E3] hover:underline self-start sm:self-auto cursor-pointer"
+                className="text-xs font-semibold text-[#1D1D1F] hover:underline self-start sm:self-auto cursor-pointer"
               >
                 Explore All 10 Categories &rarr;
               </button>
@@ -720,7 +760,7 @@ export function ServiceDetailPage({ slug, onNavigate }: ServiceDetailPageProps) 
                       <button
                         type="button"
                         onClick={() => onNavigate(`/services/${rel.slug}` as AppRoute)}
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                       >
                         <span>View Service Details</span>
                         <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

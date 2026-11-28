@@ -49,7 +49,7 @@ export function DownloadablePresentationsSection({
   const [activeModalDoc, setActiveModalDoc] =
     useState<DownloadablePdfDocument | null>(null);
   const [activePage, setActivePage] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(19);
+  const [totalPages, setTotalPages] = useState<number>(11);
   const [zoomLevel, setZoomLevel] = useState<number>(1);
   const [viewerMode, setViewerMode] = useState<'canvas' | 'frame'>('canvas');
   const [loadingDoc, setLoadingDoc] = useState<boolean>(false);
@@ -74,12 +74,21 @@ export function DownloadablePresentationsSection({
     };
   }, []);
 
+  const cancelModalRender = useCallback(async () => {
+    const task = renderTaskRef.current;
+    if (!task) return;
+    renderTaskRef.current = null;
+    try {
+      task.cancel();
+      await task.promise.catch(() => {});
+    } catch {
+      // Ignore expected cancellation
+    }
+  }, []);
+
   // Load PDF when preview modal opens
   useEffect(() => {
     if (!activeModalDoc) {
-      if (pdfDoc) {
-        void pdfDoc.cleanup();
-      }
       setPdfDoc(null);
       setRenderError('');
       setActivePage(1);
@@ -88,7 +97,6 @@ export function DownloadablePresentationsSection({
     }
 
     let cancelled = false;
-    let loaded: pdfjsLib.PDFDocumentProxy | null = null;
     setLoadingDoc(true);
     setRenderError('');
 
@@ -99,7 +107,7 @@ export function DownloadablePresentationsSection({
 
     const loadTimeoutId = window.setTimeout(() => {
       if (cancelled) return;
-      void task.destroy();
+      void task.destroy().catch(() => {});
       setRenderError(
         'PDF preview timed out. Switch to PDF Frame or use the direct download button.'
       );
@@ -110,10 +118,9 @@ export function DownloadablePresentationsSection({
       .then((doc) => {
         window.clearTimeout(loadTimeoutId);
         if (cancelled) {
-          void doc.cleanup();
+          void task.destroy().catch(() => {});
           return;
         }
-        loaded = doc;
         setPdfDoc(doc);
         setTotalPages(doc.numPages);
         setActivePage(1);
@@ -132,13 +139,11 @@ export function DownloadablePresentationsSection({
     return () => {
       cancelled = true;
       window.clearTimeout(loadTimeoutId);
-      if (loaded) {
-        void loaded.cleanup();
-      } else {
-        void task.destroy();
-      }
+      void cancelModalRender().then(() => {
+        void task.destroy().catch(() => {});
+      });
     };
-  }, [activeModalDoc]);
+  }, [activeModalDoc, cancelModalRender]);
 
   // Render modal canvas page
   const paintModalPage = useCallback(
@@ -148,13 +153,7 @@ export function DownloadablePresentationsSection({
       canvas: HTMLCanvasElement,
       zoom: number
     ) => {
-      if (renderTaskRef.current) {
-        try {
-          renderTaskRef.current.cancel();
-        } catch {
-          // Task cancellation expected
-        }
-      }
+      await cancelModalRender();
 
       try {
         const page = await doc.getPage(pageNum);
@@ -181,14 +180,20 @@ export function DownloadablePresentationsSection({
         });
         renderTaskRef.current = task;
         await task.promise;
+        if (renderTaskRef.current === task) {
+          renderTaskRef.current = null;
+        }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        if (!msg.includes('Rendering cancelled')) {
+        if (
+          !msg.includes('Rendering cancelled') &&
+          !msg.includes('worker was destroyed')
+        ) {
           console.error('PDF page render error:', err);
         }
       }
     },
-    []
+    [cancelModalRender]
   );
 
   useEffect(() => {
@@ -205,13 +210,18 @@ export function DownloadablePresentationsSection({
       canvas: HTMLCanvasElement | null
     ) => {
       if (!canvas) return;
+      const task = pdfjsLib.getDocument({ url: pdfPath });
       try {
-        const doc = await pdfjsLib.getDocument({ url: pdfPath }).promise;
+        const doc = await task.promise;
         if (cancelled) {
-          void doc.cleanup();
+          void task.destroy().catch(() => {});
           return;
         }
         const page = await doc.getPage(1);
+        if (cancelled) {
+          void task.destroy().catch(() => {});
+          return;
+        }
         const viewport = page.getViewport({ scale: 0.8 });
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -221,14 +231,15 @@ export function DownloadablePresentationsSection({
         canvas.style.height = 'auto';
 
         const ctx = canvas.getContext('2d');
-        if (ctx) {
-          await page.render({
+        if (ctx && !cancelled) {
+          const renderTask = page.render({
             canvasContext: ctx,
             viewport: page.getViewport({ scale: 0.8 * dpr }),
             canvas,
-          }).promise;
+          });
+          await renderTask.promise;
         }
-        void doc.cleanup();
+        await task.destroy().catch(() => {});
       } catch {
         // Fallback graphical cover will show
       }
@@ -318,7 +329,7 @@ export function DownloadablePresentationsSection({
         {/* Section Header */}
         <EditorialReveal className="text-center max-w-3xl mx-auto space-y-4 mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-[#FFFFFF] border border-[#E8E8ED] text-[#1D1D1F] shadow-xs">
-            <Sparkles className="w-3.5 h-3.5 text-[#0071E3]" />
+            <Sparkles className="w-3.5 h-3.5 text-[#1D1D1F]" />
             <span className="uppercase tracking-[0.08em] text-[#6E6E73]">{eyebrow}</span>
           </div>
 
@@ -332,7 +343,7 @@ export function DownloadablePresentationsSection({
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3 text-xs text-[#6E6E73]">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E8E8ED]">
-              <FileCheck2 className="w-3.5 h-3.5 text-[#0071E3]" />
+              <FileCheck2 className="w-3.5 h-3.5 text-[#1D1D1F]" />
               Official Company Presentations
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFFFF] border border-[#E8E8ED]">
@@ -389,7 +400,7 @@ export function DownloadablePresentationsSection({
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide bg-white/20 backdrop-blur-md text-[#FFFFFF] border border-white/20">
                             {doc.categoryBadge}
                           </span>
-                          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#0071E3] text-[#FFFFFF]">
+                          <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-[#1D1D1F]/90 text-[#FFFFFF] border border-white/25">
                             {doc.pageCountLabel}
                           </span>
                         </div>
@@ -405,9 +416,9 @@ export function DownloadablePresentationsSection({
                       </div>
 
                       {/* Hover Preview Badge */}
-                      <div className="absolute inset-0 bg-[#0071E3]/20 opacity-0 group-hover/cover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-xs">
+                      <div className="absolute inset-0 bg-black/25 opacity-0 group-hover/cover:opacity-100 transition-opacity duration-300 flex items-center justify-center backdrop-blur-xs">
                         <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1D1D1F]/90 text-[#FFFFFF] text-xs font-semibold shadow-lg border border-white/20 transform group-hover/cover:scale-105 transition-transform">
-                          <Eye className="w-4 h-4 text-[#0071E3]" />
+                          <Eye className="w-4 h-4 text-[#FFFFFF]" />
                           Click to Preview PDF (No Download Required)
                         </span>
                       </div>
@@ -452,7 +463,7 @@ export function DownloadablePresentationsSection({
                             key={highlight}
                             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-[#F5F5F7] text-[#333336] border border-[#E8E8ED]"
                           >
-                            <span className="w-1 h-1 rounded-full bg-[#0071E3]" />
+                            <span className="w-1 h-1 rounded-full bg-[#1D1D1F]" />
                             {highlight}
                           </span>
                         ))}
@@ -469,7 +480,7 @@ export function DownloadablePresentationsSection({
                         onClick={() => setActiveModalDoc(doc)}
                         className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] border border-[#E8E8ED] transition-all duration-200 active:scale-[0.98] shadow-xs cursor-pointer group/btn"
                       >
-                        <Eye className="w-4 h-4 text-[#0071E3] group-hover/btn:scale-110 transition-transform" />
+                        <Eye className="w-4 h-4 text-[#1D1D1F] group-hover/btn:scale-110 transition-transform" />
                         <span>Preview PDF</span>
                       </button>
 
@@ -481,7 +492,7 @@ export function DownloadablePresentationsSection({
                         className={`w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-200 active:scale-[0.98] shadow-sm cursor-pointer ${
                           isSuccess
                             ? 'bg-[#34C759] text-[#FFFFFF]'
-                            : 'bg-[#0071E3] hover:bg-[#0077ED] text-[#FFFFFF]'
+                            : 'bg-[#1D1D1F] hover:bg-[#3A3A3F] text-[#FFFFFF]'
                         }`}
                         title={`Download ${doc.filename}`}
                       >
@@ -538,7 +549,7 @@ export function DownloadablePresentationsSection({
             {/* Modal Header */}
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#E8E8ED] bg-[#F5F5F7]">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#0071E3]/10 flex items-center justify-center text-[#0071E3] shrink-0">
+                <div className="w-9 h-9 rounded-xl bg-[#1D1D1F]/8 flex items-center justify-center text-[#1D1D1F] shrink-0">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -546,7 +557,7 @@ export function DownloadablePresentationsSection({
                     {activeModalDoc.displayTitle}
                   </h3>
                   <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
-                    <span className="font-semibold text-[#0071E3]">
+                    <span className="font-semibold text-[#1D1D1F]">
                       Page {activePage} of {totalPages}
                     </span>
                     <span>•</span>
@@ -620,7 +631,7 @@ export function DownloadablePresentationsSection({
                 <button
                   type="button"
                   onClick={() => handleDownload(activeModalDoc)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#0071E3] hover:bg-[#0077ED] text-[#FFFFFF] shadow-sm transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-[#1D1D1F] hover:bg-[#3A3A3F] text-[#FFFFFF] shadow-sm transition-all cursor-pointer"
                   title="Download this PDF file"
                 >
                   <ArrowDownToLine className="w-3.5 h-3.5" />
@@ -643,7 +654,7 @@ export function DownloadablePresentationsSection({
             <div className="relative flex-1 overflow-auto bg-[#1C1C1E] flex flex-col items-center justify-center p-4">
               {loadingDoc && (
                 <div className="flex flex-col items-center gap-3 text-[#FFFFFF]">
-                  <div className="w-8 h-8 border-3 border-white/20 border-t-[#0071E3] rounded-full animate-spin" />
+                  <div className="w-8 h-8 border-3 border-white/20 border-t-white rounded-full animate-spin" />
                   <p className="text-sm">Loading presentation document...</p>
                 </div>
               )}
@@ -662,7 +673,7 @@ export function DownloadablePresentationsSection({
                     <button
                       type="button"
                       onClick={() => handleDownload(activeModalDoc)}
-                      className="px-4 py-2 rounded-xl bg-[#0071E3] text-xs font-semibold"
+                      className="px-4 py-2 rounded-xl bg-[#1D1D1F] text-white text-xs font-semibold"
                     >
                       Download Document
                     </button>

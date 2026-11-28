@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   FileText,
+  Printer,
   Sparkles,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -32,12 +33,13 @@ import {
   GlassImageFrame,
   GlassPanel,
 } from '../components/liquid-glass';
-import { PresentationDeckViewer } from '../components/PresentationDeckViewer';
+import { PresentationViewer } from '../components/PresentationViewer';
 import { ResilientImage } from '../components/ResilientImage';
 import { VerifiedAutomotiveBadge } from '../components/VerifiedAutomotiveBadge';
 import { VideoSuccessStories } from '../components/VideoSuccessStories';
 import { AppRoute, IMAGES } from '../data/akyinData';
 import { ALL_BUSINESSES_DECK, AUTOMOTIVE_DECK } from '../data/presentationDecks';
+import { triggerPerformanceRadarPrint } from '../utils/printPerformanceRadar';
 
 interface AutomotiveMarketingPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -386,25 +388,42 @@ export function AutomotiveMarketingPage({ onNavigate }: AutomotiveMarketingPageP
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[60px] font-bold tracking-[-0.025em] leading-[1.05] text-[#1D1D1F] text-balance">
-              Marketing That Moves Dealerships Forward.
+              AKYIN Automotive Marketing
             </h1>
 
-            <p className="text-lg sm:text-xl text-[#6E6E73] leading-relaxed max-w-2xl">
-              From customer enquiries to showroom performance, AKYIN helps automotive dealerships improve visibility, organise leads and strengthen their sales teams.
+            <p className="text-lg sm:text-xl text-[#1D1D1F] font-semibold leading-relaxed max-w-2xl">
+              &ldquo;More Enquiries. Better Follow-up. Stronger Dealership Sales.&rdquo;
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-4">
-              <GlassButton href="#service-catalogue" variant="primary" size="lg">
+            <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed max-w-2xl">
+              Marketing and digital support built around the way dealerships attract, serve and retain customers.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-4">
+              <GlassButton href="#presentation-viewer" variant="primary" size="lg">
+                <FileText className="w-4 h-4" aria-hidden="true" />
+                <span>View Automotive Presentation</span>
+              </GlassButton>
+              <GlassButton
+                href="/assets/akyin-automotive-marketing.pdf"
+                download="AKYIN_Automotive_Marketing_Compact_11_Slides.pdf"
+                variant="glass"
+                size="lg"
+              >
+                <span>Download PDF</span>
+              </GlassButton>
+              <GlassButton href="#service-catalogue" variant="subtle" size="lg">
                 <span>Explore Our Services</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </GlassButton>
               <GlassButton
-                href="#presentation-viewer"
-                variant="glass"
+                type="button"
+                variant="subtle"
                 size="lg"
+                onClick={triggerPerformanceRadarPrint}
               >
-                <span>View Company Presentation</span>
-                <FileText className="w-4 h-4 text-[#6E6E73]" aria-hidden="true" />
+                <Printer className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
+                <span>Print Performance Radar</span>
               </GlassButton>
             </div>
 
@@ -418,7 +437,7 @@ export function AutomotiveMarketingPage({ onNavigate }: AutomotiveMarketingPageP
                 <p className="text-xs text-[#6E6E73] font-medium mt-0.5">Automotive Expertise</p>
               </div>
               <div>
-                <p className="font-mono-num text-2xl sm:text-3xl font-bold text-[#1D1D1F]">19</p>
+                <p className="font-mono-num text-2xl sm:text-3xl font-bold text-[#1D1D1F]">11</p>
                 <p className="text-xs text-[#6E6E73] font-medium mt-0.5">Presentation Slides</p>
               </div>
             </div>
@@ -628,7 +647,7 @@ export function AutomotiveMarketingPage({ onNavigate }: AutomotiveMarketingPageP
                 className="p-8 flex flex-col justify-between space-y-7 bg-white"
               >
                 <div className="space-y-4">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-[#0071E3]">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
                     {track.category}
                   </span>
                   <h3 className="font-display text-2xl font-bold text-[#1D1D1F]">
@@ -660,7 +679,7 @@ export function AutomotiveMarketingPage({ onNavigate }: AutomotiveMarketingPageP
                   <button
                     type="button"
                     onClick={() => handleEnquire(track.name)}
-                    className="w-full text-center text-xs font-semibold text-[#1D1D1F] hover:text-[#0071E3] py-1.5 cursor-pointer"
+                    className="w-full text-center text-xs font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] hover:underline py-1.5 cursor-pointer"
                   >
                     Request Dealership Quotation
                   </button>
@@ -710,11 +729,11 @@ export function AutomotiveMarketingPage({ onNavigate }: AutomotiveMarketingPageP
       />
 
       {/* 5. Company Presentation Viewer Section */}
-      <PresentationDeckViewer
+      <PresentationViewer
         sectionId="presentation-viewer"
-        eyebrow="Official 19-Slide Presentation Viewer"
+        eyebrow="Official 11-Slide Presentation Viewer"
         heading="Explore Our Company Presentation"
-        subheading="Browse all 19 slides of the official AKYIN Automotive Marketing presentation, switch to the All Businesses overview deck, zoom in, view full-screen, or download either PDF directly."
+        subheading="Browse all 11 slides of the official AKYIN Automotive Marketing presentation, switch to the All Businesses overview deck, zoom in, view full-screen, or download either PDF directly."
         decks={[AUTOMOTIVE_DECK, ALL_BUSINESSES_DECK]}
         initialDeckId="automotive"
         backgroundClass="bg-[#F5F5F7]"

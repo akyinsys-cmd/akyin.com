@@ -7,7 +7,7 @@ export function PerformanceGrowthRoadmap() {
       phase: 'Stage 01',
       title: 'High-Intent Lead Generation',
       icon: Target,
-      color: 'text-blue-600 bg-blue-50 border-blue-200',
+      color: 'text-[#1D1D1F] bg-[#F5F5F7] border-[#E8E8ED]',
       description:
         'Geo-fenced Meta & Google performance ad campaigns targeting active car buyers within your dealership catchment area.',
       metrics: ['Avg CPL: ₹280 - ₹450', 'Geo-Targeted Radius', 'Dynamic Creative A/B Testing'],
@@ -44,7 +44,7 @@ export function PerformanceGrowthRoadmap() {
   return (
     <div className="rounded-3xl border border-[#E8E8ED] bg-white/90 backdrop-blur-2xl p-6 sm:p-10 shadow-[0_20px_50px_rgba(0,0,0,0.06)] space-y-10">
       <div className="text-center max-w-3xl mx-auto space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0071E3] text-xs font-semibold">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E8E8ED] text-[#1D1D1F] text-xs font-semibold">
           <MapPin className="w-3.5 h-3.5" />
           <span>Dealership Growth Blueprint</span>
         </div>
@@ -62,11 +62,11 @@ export function PerformanceGrowthRoadmap() {
           return (
             <div
               key={step.phase}
-              className="rounded-2xl border border-[#E8E8ED] bg-[#F5F5F7]/70 p-6 flex flex-col justify-between space-y-6 relative hover:border-[#0071E3]/40 transition-all group"
+              className="rounded-2xl border border-[#E8E8ED] bg-[#F5F5F7]/70 p-6 flex flex-col justify-between space-y-6 relative hover:border-[#1D1D1F]/35 transition-all group"
             >
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#0071E3]">
+                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#6E6E73]">
                     {step.phase}
                   </span>
                   <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${step.color} shadow-xs`}>
@@ -75,7 +75,7 @@ export function PerformanceGrowthRoadmap() {
                 </div>
 
                 <div className="space-y-2">
-                  <h4 className="text-base font-bold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+                  <h4 className="text-base font-bold text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors">
                     {step.title}
                   </h4>
                   <p className="text-xs text-[#6E6E73] leading-relaxed">
@@ -87,7 +87,7 @@ export function PerformanceGrowthRoadmap() {
               <div className="space-y-2 pt-4 border-t border-[#E8E8ED]">
                 {step.metrics.map((m, mIdx) => (
                   <div key={mIdx} className="flex items-center gap-2 text-[11px] text-[#4A4A4F] font-medium">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0071E3] shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#1D1D1F] shrink-0" />
                     <span className="truncate">{m}</span>
                   </div>
                 ))}

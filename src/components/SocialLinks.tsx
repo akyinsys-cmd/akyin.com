@@ -75,16 +75,16 @@ export function SocialLinks({ variant = 'compact', className = '' }: SocialLinks
             rel="noopener noreferrer"
             title={social.displayLabel}
             aria-label={`${social.displayLabel} (opens in a new tab)`}
-            className="liquid-glass-card flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl hover:border-[#0071E3]/30 text-[#1D1D1F] transition-all duration-200 hover:-translate-y-0.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="liquid-glass-card flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl hover:border-[#1D1D1F]/30 text-[#1D1D1F] transition-all duration-200 hover:-translate-y-0.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
           >
             <span className="flex items-center gap-2.5 text-sm font-semibold min-w-0">
-              <span className="w-8 h-8 rounded-xl bg-[#F5F5F7] border border-[#E8E8ED] flex items-center justify-center text-[#1D1D1F] group-hover:text-[#0071E3] group-hover:border-[#0071E3]/25 transition-colors shrink-0">
+              <span className="w-8 h-8 rounded-xl bg-[#F5F5F7] border border-[#E8E8ED] flex items-center justify-center text-[#1D1D1F] group-hover:text-[#3A3A3F] group-hover:border-[#1D1D1F]/25 transition-colors shrink-0">
                 <PlatformIcon id={social.id} />
               </span>
               <span className="truncate">{social.displayLabel}</span>
             </span>
             <ArrowUpRight
-              className="w-3.5 h-3.5 text-[#6E6E73] group-hover:text-[#0071E3] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              className="w-3.5 h-3.5 text-[#6E6E73] group-hover:text-[#1D1D1F] shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             />
           </a>
@@ -104,9 +104,9 @@ export function SocialLinks({ variant = 'compact', className = '' }: SocialLinks
             rel="noopener noreferrer"
             title={social.displayLabel}
             aria-label={`${social.displayLabel} (opens in a new tab)`}
-            className="liquid-glass-cta group inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold text-[#1D1D1F] hover:border-[#0071E3]/35 hover:text-[#0071E3] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="liquid-glass-cta group inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold text-[#1D1D1F] hover:border-[#1D1D1F]/35 hover:text-[#3A3A3F] transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
           >
-            <span className="text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors">
+            <span className="text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors">
               <PlatformIcon id={social.id} />
             </span>
             <span>{social.displayLabel}</span>
@@ -127,7 +127,7 @@ export function SocialLinks({ variant = 'compact', className = '' }: SocialLinks
             rel="noopener noreferrer"
             title={social.displayLabel}
             aria-label={`${social.displayLabel} (opens in a new tab)`}
-            className="group relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E8E8ED] text-[#1D1D1F] hover:text-[#0071E3] hover:border-[#0071E3]/35 hover:-translate-y-0.5 shadow-2xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+            className="group relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#FFFFFF] border border-[#E8E8ED] text-[#1D1D1F] hover:text-[#3A3A3F] hover:border-[#1D1D1F]/35 hover:-translate-y-0.5 shadow-2xs transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
           >
             <PlatformIcon id={social.id} />
           </a>
@@ -146,14 +146,14 @@ export function SocialLinks({ variant = 'compact', className = '' }: SocialLinks
             rel="noopener noreferrer"
             title={social.displayLabel}
             aria-label={`${social.displayLabel} (opens in a new tab)`}
-            className="group inline-flex items-center gap-2.5 text-[#1D1D1F] hover:text-[#0071E3] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-md"
+            className="group inline-flex items-center gap-2.5 text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-md"
           >
-            <span className="w-7 h-7 rounded-lg bg-[#FFFFFF] border border-[#E8E8ED] flex items-center justify-center text-[#6E6E73] group-hover:text-[#0071E3] group-hover:border-[#0071E3]/30 transition-colors shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-[#FFFFFF] border border-[#E8E8ED] flex items-center justify-center text-[#6E6E73] group-hover:text-[#1D1D1F] group-hover:border-[#1D1D1F]/30 transition-colors shrink-0">
               <PlatformIcon id={social.id} />
             </span>
             <span className="text-xs font-medium">{social.displayLabel}</span>
             <ArrowUpRight
-              className="w-3.5 h-3.5 text-[#A1A1A6] group-hover:text-[#0071E3] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0"
+              className="w-3.5 h-3.5 text-[#A1A1A6] group-hover:text-[#1D1D1F] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 shrink-0"
               aria-hidden="true"
             />
           </a>

@@ -7,6 +7,7 @@ export interface ServiceSearchItem {
   category: string;
   url: string;
   slug: string;
+  kind?: 'service' | 'venture' | 'tool' | 'page';
   keywords?: string[];
   oneTimePrice?: number;
   monthlyPrice?: number;
@@ -486,6 +487,10 @@ export function generateServiceSearchIndex(
     return DEFAULT_SERVICE_SEARCH_ITEMS;
   }
 
+  const defaultBySlug = new Map(
+    DEFAULT_SERVICE_SEARCH_ITEMS.map((item) => [item.slug.toLowerCase(), item])
+  );
+
   return services.map((s) => {
     const slug = (s.slug || s.name || 'service')
       .toLowerCase()
@@ -495,6 +500,7 @@ export function generateServiceSearchIndex(
       .replace(/^-+|-+$/g, '');
 
     const url = `/services/${encodeURIComponent(slug)}`;
+    const fallbackItem = defaultBySlug.get(slug);
 
     return {
       id: s.id || `srv-${slug}`,
@@ -503,6 +509,8 @@ export function generateServiceSearchIndex(
       category: s.category || 'General',
       description: s.description || '',
       url,
+      kind: 'service' as const,
+      keywords: fallbackItem?.keywords,
       oneTimePrice: s.oneTimePrice,
       monthlyPrice: s.monthlyPrice,
       packagePrice: s.packagePrice,
@@ -510,6 +518,202 @@ export function generateServiceSearchIndex(
       recurringFee: s.recurringFee,
     };
   });
+}
+
+export const PORTAL_VENTURE_SEARCH_ITEMS: ServiceSearchItem[] = [
+  {
+    id: 'venture-publishing',
+    slug: 'publishing',
+    name: 'AKYIN Publishing',
+    category: 'AKYIN Venture · Books & Digital Guides',
+    description:
+      'Eight published books on Amazon, Google Play Books editions, and digital productivity kits including The Discipline Code and The Money OS.',
+    url: '/ventures/publishing',
+    kind: 'venture',
+    keywords: ['books', 'amazon', 'google play books', 'gumroad', 'discipline code', 'reset code', 'publishing'],
+  },
+  {
+    id: 'venture-marketing',
+    slug: 'marketing',
+    name: 'AKYIN Marketing Agency',
+    category: 'AKYIN Venture · Growth Marketing & Digital Solutions',
+    description:
+      'Full-service performance marketing, 26 standalone services, 11-slide company deck, lead qualification, creative design, and sales training.',
+    url: '/marketing',
+    kind: 'venture',
+    keywords: ['marketing agency', 'akyin marketings', 'presentation', 'campaigns', 'growth agency'],
+  },
+  {
+    id: 'venture-automotive',
+    slug: 'automotive-division',
+    name: 'AKYIN Automotive Marketing',
+    category: 'AKYIN Division · Dealership Specialists',
+    description:
+      'Specialized showroom marketing, qualified test-drive leads, dealership ROI calculators, and 11-slide automotive presentation.',
+    url: '/marketing/automotive',
+    kind: 'venture',
+    keywords: ['car dealership', 'test drive', 'automotive division', 'showroom growth', 'auto ads'],
+  },
+  {
+    id: 'venture-store',
+    slug: 'store-thrift',
+    name: 'AKYIN Store · AKYIN Thrift',
+    category: 'AKYIN Venture · Value Fashion Retail',
+    description:
+      'Curated men’s and women’s everyday fashion and seasonal apparel collections at accessible discounted prices.',
+    url: '/ventures/store',
+    kind: 'venture',
+    keywords: ['thrift', 'fashion', 'clothing', 'apparel', 'retail store', 'akyin store'],
+  },
+  {
+    id: 'venture-aicalc',
+    slug: 'aicalc',
+    name: 'AICalc.in',
+    category: 'Client Platform · AI & Financial Calculators',
+    description:
+      'Natural-language AI calculation queries paired with manual financial, business, and everyday online calculators.',
+    url: '/ventures/aicalc',
+    kind: 'venture',
+    keywords: ['ai calculator', 'aicalc.in', 'smart calculator', 'financial tool'],
+  },
+  {
+    id: 'venture-kartigo',
+    slug: 'kartigo',
+    name: 'Kartigo.online',
+    category: 'Client Platform · B2B Stock & Wholesale',
+    description:
+      'Wholesale commercial inventory lots and B2B stock trade distribution across retail categories.',
+    url: '/ventures/kartigo',
+    kind: 'venture',
+    keywords: ['wholesale', 'b2b trade', 'bulk stock', 'kartigo.online', 'inventory'],
+  },
+  {
+    id: 'venture-biznxt',
+    slug: 'biznxt',
+    name: 'BizNXT.online',
+    category: 'Client Platform · Business Clarity & Consulting',
+    description:
+      'Structured business clarity, commercial feasibility guidance, and opportunity consulting for founders and SMEs.',
+    url: '/ventures/biznxt',
+    kind: 'venture',
+    keywords: ['biznxt.online', 'startup consulting', 'feasibility', 'sme consulting'],
+  },
+  {
+    id: 'venture-budget-bazaar',
+    slug: 'budget-bazaar',
+    name: 'Budget Bazaar',
+    category: 'Client Platform · Everyday Value Retail',
+    description:
+      'Affordable household goods, everyday essentials, and value-first consumer retail selections.',
+    url: '/ventures/budget-bazaar',
+    kind: 'venture',
+    keywords: ['budget bazaar', 'household goods', 'value retail', 'everyday essentials'],
+  },
+  {
+    id: 'venture-directory',
+    slug: 'our-ventures',
+    name: 'Our Ventures & Client Ecosystem Directory',
+    category: 'Corporate Directory',
+    description:
+      'Compare all AKYIN Ventures divisions and partner platforms in one unified overview.',
+    url: '/ventures',
+    kind: 'venture',
+    keywords: ['directory', 'portfolio', 'verticals', 'all ventures'],
+  },
+];
+
+export const PORTAL_TOOL_SEARCH_ITEMS: ServiceSearchItem[] = [
+  {
+    id: 'tool-suite',
+    slug: 'tools-suite',
+    name: 'Business, Marketing & Sales Tools Suite (20 Calculators)',
+    category: 'Business Tools · Free Interactive Suite',
+    description:
+      'All 20 interactive calculators for marketing ROI, ROAS, CPL, CAC, break-even, GST, profit margins, and campaign planning.',
+    url: '/tools',
+    kind: 'tool',
+    keywords: ['business tools', 'calculators', '20 tools', 'marketing tools', 'sales calculators'],
+  },
+  {
+    id: 'tool-roi-roas',
+    slug: 'roi-roas-calculators',
+    name: 'Marketing ROI & ROAS Calculators',
+    category: 'Business Tools · Marketing Calculators',
+    description:
+      'Calculate campaign return on investment (ROI %), return on ad spend (ROAS), and net campaign profitability.',
+    url: '/tools',
+    kind: 'tool',
+    keywords: ['roi', 'roas', 'return on ad spend', 'marketing return', 'campaign profit'],
+  },
+  {
+    id: 'tool-cpl-cac',
+    slug: 'cpl-cac-conversion',
+    name: 'CPL, CAC & Conversion Rate Calculators',
+    category: 'Business Tools · Funnel Metrics',
+    description:
+      'Measure Cost Per Lead (CPL), Customer Acquisition Cost (CAC), funnel conversion rate, and ad budget allocation.',
+    url: '/tools',
+    kind: 'tool',
+    keywords: ['cpl', 'cost per lead', 'cac', 'customer acquisition cost', 'conversion rate', 'ad budget planner'],
+  },
+  {
+    id: 'tool-gst-margin',
+    slug: 'gst-margin-breakeven',
+    name: 'India GST, Profit Margin & Break-Even Calculators',
+    category: 'Business Tools · Finance & Pricing',
+    description:
+      'Compute inclusive/exclusive India GST, discount pricing, profit margin vs. markup, and break-even unit volume.',
+    url: '/tools',
+    kind: 'tool',
+    keywords: ['gst calculator', 'india gst', 'profit margin', 'markup', 'discount calculator', 'break even'],
+  },
+  {
+    id: 'tool-forecast-scorecard',
+    slug: 'forecast-scorecard-planner',
+    name: 'Sales Target Reverse Planner, Revenue Forecast & Lead Scorecard',
+    category: 'Business Tools · Revenue & Planning',
+    description:
+      'Reverse-plan monthly sales targets, forecast revenue, score inbound lead quality, and run the business growth checklist.',
+    url: '/tools',
+    kind: 'tool',
+    keywords: ['sales target', 'revenue forecast', 'lead scorecard', 'campaign planner', 'growth checklist'],
+  },
+  {
+    id: 'tool-quotation-builder',
+    slug: 'quotation-builder',
+    name: 'Interactive Quotation Builder & Rate Card',
+    category: 'Business Tools · Commercial Pricing',
+    description:
+      'Build custom standalone INR quotations with itemized setup, monthly retainer, and SMS/WhatsApp usage estimates.',
+    url: '/pricing#quotation-builder',
+    kind: 'tool',
+    keywords: ['quotation builder', 'pricing calculator', 'quote estimator', 'rate card', 'inr pricing'],
+  },
+  {
+    id: 'tool-advisory-booking',
+    slug: 'advisory-booking',
+    name: '1-on-1 Business Advisory Slot Booking (IST)',
+    category: 'Business Tools · Consultation',
+    description:
+      'Book a 30-minute private commercial strategy consultation directly on India Standard Time (₹3,998).',
+    url: '/advisory',
+    kind: 'tool',
+    keywords: ['advisory', 'consultation', 'book slot', 'ist calendar', 'strategy session'],
+  },
+];
+
+export function generatePortalSearchIndex(
+  services?: Parameters<typeof generateServiceSearchIndex>[0]
+): ServiceSearchItem[] {
+  const serviceItems = generateServiceSearchIndex(services).map((item) => ({
+    ...item,
+    kind: 'service' as const,
+  }));
+  return [
+    ...PORTAL_VENTURE_SEARCH_ITEMS,
+    ...serviceItems,
+    ...PORTAL_TOOL_SEARCH_ITEMS,
+  ];
 }
 
 /**

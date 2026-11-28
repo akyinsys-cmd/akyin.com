@@ -52,6 +52,14 @@ function loadPersistedRouteMeta(
             typeof patch.ogDescription === 'string'
               ? patch.ogDescription
               : base.ogDescription,
+          ogSiteName:
+            typeof patch.ogSiteName === 'string'
+              ? patch.ogSiteName
+              : base.ogSiteName,
+          twitterCard:
+            typeof patch.twitterCard === 'string'
+              ? (patch.twitterCard as RouteMetadata['twitterCard'])
+              : base.twitterCard,
           structuredData:
             patch.structuredData && typeof patch.structuredData === 'object'
               ? patch.structuredData
@@ -90,6 +98,8 @@ export function RouteMetaProvider({
             cur.description !== def.description ||
             (cur.ogTitle || '') !== (def.ogTitle || '') ||
             (cur.ogDescription || '') !== (def.ogDescription || '') ||
+            (cur.ogSiteName || '') !== (def.ogSiteName || '') ||
+            (cur.twitterCard || '') !== (def.twitterCard || '') ||
             JSON.stringify(cur.structuredData) !==
               JSON.stringify(def.structuredData);
           if (changed) {

@@ -20,13 +20,13 @@ export function DigitalProductsSection({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-1/4 w-[520px] h-[280px] rounded-full bg-[#0071E3]/[0.04] blur-3xl"
+        className="pointer-events-none absolute -bottom-24 right-1/4 w-[520px] h-[280px] rounded-full bg-[#1D1D1F]/[0.03] blur-3xl"
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header */}
         <div className="max-w-2xl space-y-3">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#0071E3]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#6E6E73]">
             <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>AKYIN DIGITAL PRODUCTS</span>
             <span aria-hidden="true" className="text-[#A1A1A6]">·</span>
@@ -65,7 +65,7 @@ export function DigitalProductsSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Get ${product.shortTitle} on Gumroad (opens in a new tab)`}
-                  className="group h-full liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[#0071E3]/35 hover:shadow-[0_24px_56px_rgba(0,113,227,0.11),0_4px_16px_rgba(0,0,0,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2"
+                  className="group h-full liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[#1D1D1F]/30 hover:shadow-[0_24px_56px_rgba(29,29,31,0.08),0_4px_16px_rgba(0,0,0,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-2"
                 >
                   <div>
                     {/* 16:9 Studio Cover Thumbnail matching verified 1005x566 Gumroad art */}
@@ -84,7 +84,7 @@ export function DigitalProductsSection({
 
                     <div className="p-5 sm:p-6 space-y-2.5">
                       <div className="flex items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
-                        <span className="font-semibold text-[#0071E3]">
+                        <span className="font-semibold text-[#3A3A3F]">
                           {product.platformLabel}
                         </span>
                         <span className="font-mono-num tabular-nums text-[#6E6E73]">
@@ -92,7 +92,7 @@ export function DigitalProductsSection({
                         </span>
                       </div>
 
-                      <h3 className="font-editorial text-lg font-bold tracking-[-0.015em] leading-snug text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors min-h-[1.75rem]">
+                      <h3 className="font-editorial text-lg font-bold tracking-[-0.015em] leading-snug text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors min-h-[1.75rem]">
                         {product.shortTitle}
                       </h3>
 
@@ -110,7 +110,7 @@ export function DigitalProductsSection({
 
                   {/* Unified Glassmorphism Gumroad Checkout CTA */}
                   <div className="px-5 sm:px-6 pb-5 sm:pb-6 pt-3 border-t border-[#1D1D1F]/8">
-                    <span className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold liquid-glass-cta text-[#1D1D1F] group-hover:bg-[#0071E3] group-hover:text-white group-hover:border-[#0071E3] group-hover:shadow-[0_12px_26px_rgba(0,113,227,0.22)] transition-all duration-200 whitespace-nowrap shrink-0">
+                    <span className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold liquid-glass-cta text-[#1D1D1F] group-hover:bg-[#1D1D1F] group-hover:text-white group-hover:border-[#1D1D1F] group-hover:shadow-[0_12px_26px_rgba(29,29,31,0.16)] transition-all duration-200 whitespace-nowrap shrink-0">
                       <span>Get This Product</span>
                       <ArrowUpRight
                         className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

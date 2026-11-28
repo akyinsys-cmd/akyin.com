@@ -30,7 +30,7 @@ export function DirectContactSection({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Heading & International Context */}
             <div className="lg:col-span-6 space-y-4">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
                 <span>Direct Contact</span>
                 <span aria-hidden="true" className="text-[#A1A1A6]">·</span>
                 <span className="text-[#6E6E73]">{OFFICIAL_CONTACT.regionIndicator}</span>
@@ -66,7 +66,7 @@ export function DirectContactSection({
                   size="md"
                   href={mailHref}
                 >
-                  <Mail className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                  <Mail className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Email Us</span>
                 </GlassButton>
 
@@ -89,7 +89,7 @@ export function DirectContactSection({
             <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E8ED] p-4 shadow-2xs space-y-1">
                 <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
-                  <UserCheck className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <UserCheck className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Contact Lead</span>
                 </div>
                 <p className="text-base font-semibold text-[#1D1D1F]">
@@ -99,14 +99,14 @@ export function DirectContactSection({
 
               <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E8ED] p-4 shadow-2xs space-y-1">
                 <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
-                  <MessageCircle className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <MessageCircle className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                   <span>WhatsApp Connect</span>
                 </div>
                 <a
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block text-base font-semibold text-[#1D1D1F] hover:text-[#0071E3] transition-colors"
+                  className="block text-base font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors"
                 >
                   Official AKYIN Channel
                 </a>
@@ -114,12 +114,12 @@ export function DirectContactSection({
 
               <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E8ED] p-4 shadow-2xs space-y-1">
                 <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
-                  <Mail className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <Mail className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Email</span>
                 </div>
                 <a
                   href={mailHref}
-                  className="block text-base font-semibold text-[#1D1D1F] hover:text-[#0071E3] transition-colors break-all"
+                  className="block text-base font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors break-all"
                 >
                   {displayEmail}
                 </a>
@@ -127,14 +127,14 @@ export function DirectContactSection({
 
               <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E8ED] p-4 shadow-2xs space-y-1">
                 <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
-                  <Globe className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <Globe className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Website</span>
                 </div>
                 <a
                   href={OFFICIAL_CONTACT.domain}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block text-base font-semibold text-[#1D1D1F] hover:text-[#0071E3] transition-colors"
+                  className="block text-base font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors"
                 >
                   {OFFICIAL_CONTACT.websiteLabel}
                 </a>

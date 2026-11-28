@@ -31,9 +31,30 @@ export function slugifyServiceName(value: string): string {
 }
 
 export function getDataDir(): string {
-  return process.env.AKYIN_DATA_DIR
+  const resolved = process.env.AKYIN_DATA_DIR
     ? path.resolve(process.env.AKYIN_DATA_DIR)
     : path.resolve(process.cwd(), '.akyin-data');
+  const cwd = process.cwd();
+  const forbiddenDirs = [
+    path.resolve(cwd, 'public'),
+    path.resolve(cwd, 'dist'),
+    path.resolve(cwd, 'src'),
+  ];
+  for (const forbidden of forbiddenDirs) {
+    if (resolved === forbidden || resolved.startsWith(forbidden + path.sep)) {
+      throw new Error(`Unsafe AKYIN_DATA_DIR location inside web root: ${resolved}`);
+    }
+  }
+  return resolved;
+}
+
+function ensurePrivateDir(dirPath: string): void {
+  fs.mkdirSync(dirPath, { recursive: true, mode: 0o700 });
+  try {
+    fs.chmodSync(dirPath, 0o700);
+  } catch {
+    // Ignore on filesystems that do not support POSIX chmod
+  }
 }
 
 function getDbFilePath(): string {
@@ -2095,10 +2116,16 @@ function buildEmptyDatabase(): SuiteDatabase {
 function backupDatabaseFile(filePath: string, reasonTag: string): void {
   if (!fs.existsSync(filePath)) return;
   const backupsDir = path.join(getDataDir(), 'backups');
-  fs.mkdirSync(backupsDir, { recursive: true });
+  ensurePrivateDir(backupsDir);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const backupPath = path.join(backupsDir, `suite-db-${reasonTag}-${stamp}.json`);
+  const safeTag = reasonTag.replace(/[^a-zA-Z0-9_-]/g, '');
+  const backupPath = path.join(backupsDir, `suite-db-${safeTag}-${stamp}.json`);
   fs.copyFileSync(filePath, backupPath);
+  try {
+    fs.chmodSync(backupPath, 0o600);
+  } catch {
+    // Ignore on non-POSIX FS
+  }
 }
 
 function migrateDatabaseIfNeeded(raw: Partial<SuiteDatabase>, dbFilePath: string): SuiteDatabase {
@@ -2309,7 +2336,7 @@ let writeQueue: Promise<unknown> = Promise.resolve();
 export function readDb(): SuiteDatabase {
   const dataDir = getDataDir();
   const dbPath = getDbFilePath();
-  fs.mkdirSync(dataDir, { recursive: true });
+  ensurePrivateDir(dataDir);
 
   if (!fs.existsSync(dbPath)) {
     const fresh = buildEmptyDatabase();
@@ -2337,13 +2364,18 @@ export function readDb(): SuiteDatabase {
 export function writeDbAtomic(db: SuiteDatabase): void {
   const dataDir = getDataDir();
   const dbPath = getDbFilePath();
-  fs.mkdirSync(dataDir, { recursive: true });
+  ensurePrivateDir(dataDir);
   const tempPath = path.join(
     dataDir,
     `suite-db.${process.pid}.${Date.now()}.${crypto.randomBytes(3).toString('hex')}.tmp`
   );
-  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), 'utf8');
+  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), { encoding: 'utf8', mode: 0o600 });
   fs.renameSync(tempPath, dbPath);
+  try {
+    fs.chmodSync(dbPath, 0o600);
+  } catch {
+    // Ignore on non-POSIX FS
+  }
 }
 
 /**

@@ -21,8 +21,7 @@ export interface ClientItem {
  * with official production domains in this central configuration.
  */
 export const CLIENT_PREVIEW_URLS = {
-  aicalc:
-    'https://ais-dev-iwemnrdjpbl2zz7yzoxiyv-71845396109.asia-east1.run.app/ventures/aicalc',
+  aicalc: 'https://aicalc.in',
 } as const;
 
 export const CLIENT_STATS = {
@@ -93,7 +92,7 @@ export const AKYIN_CLIENTS: ClientItem[] = [
     category: 'AI & Technology',
     websiteUrl: CLIENT_PREVIEW_URLS.aicalc,
     websiteLabel: 'Visit Website',
-    isPreviewUrl: true,
+    isPreviewUrl: false,
     featured: true,
     summary:
       'AI-assisted and natural-language calculation platform solving complex business and daily calculations.',

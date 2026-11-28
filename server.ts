@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import type { GoogleGenAI } from '@google/genai';
+import { z } from 'zod';
 import { buildMarkdownForRoute } from './src/utils/agentMarkdown';
 import {
   OFFICIAL_CONTACT,
@@ -45,8 +46,18 @@ const TOPIC_PROMPTS: Record<string, string> = {
 };
 
 type GeminiClientResult =
-  | { client: GoogleGenAI; ThinkingLevel: typeof import('@google/genai').ThinkingLevel; reason: null }
-  | { client: null; ThinkingLevel: null; reason: 'API_KEY_MISSING' | 'API_KEY_INVALID_FORMAT' };
+  | {
+      client: GoogleGenAI;
+      ThinkingLevel: typeof import('@google/genai').ThinkingLevel;
+      Type: typeof import('@google/genai').Type;
+      reason: null;
+    }
+  | {
+      client: null;
+      ThinkingLevel: null;
+      Type: null;
+      reason: 'API_KEY_MISSING' | 'API_KEY_INVALID_FORMAT';
+    };
 
 async function createGeminiClient(): Promise<GeminiClientResult> {
   let apiKey = (process.env.GEMINI_API_KEY ?? '')
@@ -61,15 +72,15 @@ async function createGeminiClient(): Promise<GeminiClientResult> {
     apiKey === 'MY_GEMINI_API_KEY' ||
     /^(your_|replace_|test_|changeme|<.*>)/i.test(apiKey)
   ) {
-    return { client: null, ThinkingLevel: null, reason: 'API_KEY_MISSING' };
+    return { client: null, ThinkingLevel: null, Type: null, reason: 'API_KEY_MISSING' };
   }
 
   // OAuth access tokens (ya29.*) or tokens with whitespace are rejected by x-goog-api-key
   if (/\s/.test(apiKey) || apiKey.startsWith('ya29.')) {
-    return { client: null, ThinkingLevel: null, reason: 'API_KEY_INVALID_FORMAT' };
+    return { client: null, ThinkingLevel: null, Type: null, reason: 'API_KEY_INVALID_FORMAT' };
   }
 
-  const { GoogleGenAI: GenAIClient, ThinkingLevel } = await import('@google/genai');
+  const { GoogleGenAI: GenAIClient, ThinkingLevel, Type } = await import('@google/genai');
   return {
     client: new GenAIClient({
       apiKey,
@@ -80,6 +91,7 @@ async function createGeminiClient(): Promise<GeminiClientResult> {
       },
     }),
     ThinkingLevel,
+    Type,
     reason: null,
   };
 }
@@ -92,7 +104,10 @@ interface ClassifiedGeminiError {
   isAuthError: boolean;
 }
 
-function classifyGeminiError(err: unknown): ClassifiedGeminiError {
+function classifyGeminiError(
+  err: unknown,
+  featureLabel = 'Live Google Search headlines'
+): ClassifiedGeminiError {
   const rawMessage = err instanceof Error ? err.message : String(err ?? '');
   const statusProp =
     typeof err === 'object' && err !== null && 'status' in err
@@ -111,8 +126,7 @@ function classifyGeminiError(err: unknown): ClassifiedGeminiError {
     return {
       httpStatus: 401,
       code: 'API_KEY_INVALID',
-      clientMessage:
-        'Live Google Search headlines require a valid Gemini API key in Settings > Secrets.',
+      clientMessage: `${featureLabel} require a valid Gemini API key in Settings > Secrets.`,
       retryable: false,
       isAuthError: true,
     };
@@ -127,8 +141,7 @@ function classifyGeminiError(err: unknown): ClassifiedGeminiError {
     return {
       httpStatus: 429,
       code: 'QUOTA_EXCEEDED',
-      clientMessage:
-        'Live Google Search headline quota is temporarily exhausted. Please check your Gemini API plan or retry shortly.',
+      clientMessage: `${featureLabel} quota is temporarily exhausted. Please check your Gemini API plan or retry shortly.`,
       retryable: true,
       isAuthError: false,
     };
@@ -143,7 +156,7 @@ function classifyGeminiError(err: unknown): ClassifiedGeminiError {
     return {
       httpStatus: 502,
       code: 'MODEL_NOT_FOUND',
-      clientMessage: 'The configured headline search model is currently unavailable.',
+      clientMessage: `The configured ${featureLabel} model is currently unavailable.`,
       retryable: false,
       isAuthError: false,
     };
@@ -154,7 +167,7 @@ function classifyGeminiError(err: unknown): ClassifiedGeminiError {
     return {
       httpStatus: 502,
       code: 'INVALID_UPSTREAM_REQUEST',
-      clientMessage: 'Unable to complete live Google Search headline lookup right now.',
+      clientMessage: `Unable to complete ${featureLabel} lookup right now.`,
       retryable: false,
       isAuthError: false,
     };
@@ -163,7 +176,7 @@ function classifyGeminiError(err: unknown): ClassifiedGeminiError {
   return {
     httpStatus: 502,
     code: 'UPSTREAM_ERROR',
-    clientMessage: 'Live Google Search headlines are temporarily unavailable. Please try again shortly.',
+    clientMessage: `${featureLabel} is temporarily unavailable. Please try again shortly.`,
     retryable: true,
     isAuthError: false,
   };
@@ -819,6 +832,254 @@ Return ONLY a valid JSON array (no extra commentary) where each object contains:
         const message =
           err instanceof Error ? err.message : 'Unable to fetch grounded automotive headlines.';
         console.warn(`[/api/automotive-news] ${classified.code}:`, message);
+      }
+      res.status(classified.httpStatus).json({
+        error: classified.clientMessage,
+        code: classified.code,
+      });
+    }
+  });
+
+  const consultantAiRateLimiter = createRateLimiter({
+    windowMs: 60 * 1000,
+    max: 25,
+    code: 'CONSULTANT_RATE_LIMITED',
+    message: 'Too many Consultant AI questions in a short window. Please wait a minute and retry.',
+  });
+
+  const consultantRequestSchema = z.object({
+    message: z.string().trim().min(1, 'Please enter a question.').max(800),
+    currentRoute: z.string().trim().max(120).optional(),
+    history: z
+      .array(
+        z.object({
+          role: z.enum(['user', 'assistant']),
+          text: z.string().trim().max(1200),
+        })
+      )
+      .max(8)
+      .optional(),
+  });
+
+  const ALLOWED_STATIC_ROUTES = new Set<string>([
+    '/',
+    '/about',
+    '/ventures',
+    '/ventures/publishing',
+    '/marketing',
+    '/ventures/marketing',
+    '/marketing/automotive',
+    '/ventures/store',
+    '/ventures/aicalc',
+    '/ventures/kartigo',
+    '/ventures/biznxt',
+    '/ventures/budget-bazaar',
+    '/pricing',
+    '/tools',
+    '/quote',
+    '/advisory',
+    '/insights',
+    '/contact',
+    '/sitemap',
+  ]);
+
+  const AKYIN_PORTAL_CATALOG_GUIDE = `
+OFFICIAL AKYIN PORTAL MAP & TOOLS:
+- "/" : AKYIN Ventures Group Home (overview across India & UAE)
+- "/ventures" : Complete AKYIN Ventures Portfolio
+- "/ventures/marketing" : AKYIN Marketing Agency (all 10 service categories, standalone deliverables, 11-slide marketing presentation deck)
+- "/marketing/automotive" : AKYIN Automotive Marketing (car dealerships, EV & two-wheeler showrooms, test-drive lead systems, showroom sales training, 11-slide automotive presentation)
+- "/pricing" : Transparent Rate Card & Standalone Pricing + Interactive Multi-Currency Quotation Builder (INR/AED/USD, GST toggle, Compare Plans One-Time vs Monthly, Last-Quarter Rate comparison)
+- "/quote" : Official Quotation & Invoice Portal + Interactive Quotation Builder (lookup share token or build self-serve itemized estimate & export Client Pitch Deck)
+- "/tools" : 20 Free Interactive Business Calculators across 3 groups:
+  * Marketing (7): Marketing ROI Calculator, ROAS Calculator, Cost Per Lead (CPL), Customer Acquisition Cost (CAC), Conversion Rate Calculator, Ad Budget Planner, Campaign Net Profit Calculator
+  * Sales (7): Sales Target Reverse Planner, Monthly Revenue Forecast, Quotation Estimator, Discount Calculator, India GST Calculator (18% inclusive/exclusive), Profit Margin & Markup, Break-Even Calculator
+  * Business Operations (6): Lead Qualification Scorecard, Marketing Campaign Planner, Business Growth Checklist, Service Selection Tool, Appointment Booking Widget (6:00 PM - 7:00 PM IST), Enquiry Submission Tool
+- "/advisory" : 1-on-1 Business Advisory & Growth Clarity Sessions (₹3,998 standalone consultation)
+- "/ventures/publishing" : AKYIN Publishing (books on Amazon & Google Play + Gumroad digital kits like India ATS Resume Kit, The Money OS, The Scroll Recovery Plan)
+- "/ventures/store" : AKYIN Store & AKYIN Thrift
+- "/ventures/aicalc" : AICalc.in · "/ventures/kartigo" : Kartigo.online · "/ventures/biznxt" : BizNXT.online · "/ventures/budget-bazaar" : Budget Bazaar
+- "/contact" : Direct Enquiry Desk (${OFFICIAL_CONTACT.email}, WhatsApp Connect, Serving India & UAE)
+`;
+
+  app.post('/api/consultant-ai', consultantAiRateLimiter, async (req: Request, res: Response) => {
+    const parsed = consultantRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || 'Invalid Consultant AI request.',
+        code: 'INVALID_REQUEST',
+      });
+      return;
+    }
+
+    const { client: ai, ThinkingLevel, Type, reason } = await createGeminiClient();
+    if (!ai || !ThinkingLevel || !Type) {
+      res.status(503).json({
+        error:
+          reason === 'API_KEY_INVALID_FORMAT'
+            ? 'Configured GEMINI_API_KEY is not a valid API key format. Please update GEMINI_API_KEY in Settings > Secrets.'
+            : 'Consultant AI requires GEMINI_API_KEY to be configured in Settings > Secrets.',
+        code: reason,
+      });
+      return;
+    }
+
+    const db = readDb();
+    const activeServices = db.services.filter((s) => s.active !== false);
+    const validServiceSlugs = new Set(activeServices.map((s) => `/services/${s.slug}`));
+
+    const servicesSummary = activeServices
+      .map((s) => {
+        const oneTime = s.oneTimePrice || s.setupFee || s.packagePrice || 0;
+        const monthly = s.monthlyPrice || s.recurringFee || 0;
+        const rateParts: string[] = [];
+        if (s.id === 'srv-bulk-sms') {
+          rateParts.push(`₹3,000 for 10,000 SMS (₹0.30/SMS)`);
+        } else if (s.id === 'srv-whatsapp-messaging') {
+          rateParts.push(`₹4,999 one-time setup + ₹1.50/message usage strictly separate`);
+        } else {
+          if (oneTime > 0) rateParts.push(`One-Time: ₹${oneTime.toLocaleString('en-IN')}`);
+          if (monthly > 0) rateParts.push(`Monthly: ₹${monthly.toLocaleString('en-IN')}/mo`);
+          if (oneTime === 0 && monthly === 0) rateParts.push('Custom Quote on Request');
+        }
+        if (s.deliveryPeriod) rateParts.push(`Turnaround: ${s.deliveryPeriod}`);
+        return `- ${s.name} [/services/${s.slug}] | Category: ${s.category} | ${rateParts.join(' · ')} | ${s.description.slice(0, 140)}`;
+      })
+      .join('\n');
+
+    const venturesSummary = VENTURES_PORTFOLIO.map(
+      (v) => `- ${v.name} [${v.route}] (${v.sector}): ${v.description}`
+    ).join('\n');
+
+    const historyText = (parsed.data.history || [])
+      .slice(-6)
+      .map((turn) => `${turn.role === 'user' ? 'Client' : 'Consultant'}: ${turn.text}`)
+      .join('\n');
+
+    const promptText = [
+      parsed.data.currentRoute ? `Current page user is viewing: ${parsed.data.currentRoute}` : '',
+      historyText ? `Recent conversation:\n${historyText}` : '',
+      `Client question: ${parsed.data.message}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    try {
+      const requestParams = {
+        model: 'gemini-4-hydrogen',
+        contents: promptText,
+        config: {
+          systemInstruction: `You are AKYIN Consultant AI, the official commercial navigation & advisory guide for akyin.com (AKYIN Ventures, India & UAE).
+
+STRICT GROUNDING RULES:
+1. Answer ONLY using the verified AKYIN catalog, pricing, ventures, and 20 calculators listed below. Never invent prices, discounts, bundles, guarantees, or external URLs.
+2. Emphasize that ALL AKYIN services are 100% standalone (never bundled as Package A/B/C). Meta/Google ad spend is paid directly to the ad platform. Bulk SMS is ₹3,000 for 10,000 SMS (₹0.30/SMS). WhatsApp Setup is ₹4,999 one-time + ₹1.50/msg billed separately.
+3. Keep "answer" concise, executive, plain text (under 140 words, clear short sentences or line breaks, no markdown headers/# or markdown tables).
+4. Include 1 to 3 relevant "suggestedLinks" whose "route" MUST match an exact route or "/services/<slug>" from the list below, helping the user jump right to the best page (pricing, tools calculator group, service detail page, quote builder, advisory, or automotive page).
+
+VERIFIED VENTURES:
+${venturesSummary}
+
+${AKYIN_PORTAL_CATALOG_GUIDE}
+
+LIVE ACTIVE SERVICES (${activeServices.length}):
+${servicesSummary}`,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              answer: {
+                type: Type.STRING,
+                description: 'Concise, grounded plain-text guidance answering the user question accurately.',
+              },
+              suggestedLinks: {
+                type: Type.ARRAY,
+                description: '1 to 3 relevant internal navigation links on akyin.com.',
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    label: { type: Type.STRING },
+                    route: { type: Type.STRING },
+                    note: { type: Type.STRING },
+                  },
+                  required: ['label', 'route'],
+                },
+              },
+            },
+            required: ['answer', 'suggestedLinks'],
+          },
+        },
+      };
+
+      let response;
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          response = await ai.models.generateContent(requestParams);
+          break;
+        } catch (attemptErr: unknown) {
+          const classified = classifyGeminiError(attemptErr, 'Consultant AI');
+          if (!classified.retryable || attempt === maxAttempts) {
+            throw attemptErr;
+          }
+          const delayMs = 300 * 2 ** (attempt - 1);
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
+      }
+
+      if (!response) {
+        throw new Error('Empty response from Gemini API.');
+      }
+
+      const rawText = (response.text ?? '').trim();
+      let parsedJson: {
+        answer?: unknown;
+        suggestedLinks?: Array<{ label?: unknown; route?: unknown; note?: unknown }>;
+      } = {};
+      try {
+        parsedJson = JSON.parse(rawText);
+      } catch {
+        parsedJson = { answer: rawText, suggestedLinks: [] };
+      }
+
+      const answer =
+        typeof parsedJson.answer === 'string' && parsedJson.answer.trim()
+          ? parsedJson.answer.trim()
+          : 'I can help you navigate AKYIN standalone services, transparent pricing, and our 20 business tools. Explore Pricing or Business Tools below.';
+
+      const rawLinks = Array.isArray(parsedJson.suggestedLinks) ? parsedJson.suggestedLinks : [];
+      const seenRoutes = new Set<string>();
+      const suggestedLinks = rawLinks
+        .map((item) => {
+          const route = typeof item.route === 'string' ? item.route.trim() : '';
+          const label = typeof item.label === 'string' ? item.label.trim() : '';
+          const note = typeof item.note === 'string' ? item.note.trim() : '';
+          return { route, label, note };
+        })
+        .filter((item) => {
+          if (!item.route || !item.label) return false;
+          const baseRoute = item.route.split('#')[0];
+          const isValid = ALLOWED_STATIC_ROUTES.has(baseRoute) || validServiceSlugs.has(baseRoute);
+          if (!isValid || seenRoutes.has(item.route)) return false;
+          seenRoutes.add(item.route);
+          return true;
+        })
+        .slice(0, 3);
+
+      res.json({
+        answer,
+        suggestedLinks,
+      });
+    } catch (err: unknown) {
+      const classified = classifyGeminiError(err, 'Consultant AI');
+      if (classified.isAuthError) {
+        console.warn(
+          '[/api/consultant-ai] Gemini API key rejected by upstream (401/403). Check GEMINI_API_KEY in Settings > Secrets.'
+        );
+      } else {
+        const message = err instanceof Error ? err.message : 'Unable to complete Consultant AI reply.';
+        console.warn(`[/api/consultant-ai] ${classified.code}:`, message);
       }
       res.status(classified.httpStatus).json({
         error: classified.clientMessage,

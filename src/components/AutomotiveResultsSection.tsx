@@ -37,6 +37,7 @@ import {
 import { GlassCard, GlassPanel } from './liquid-glass';
 import { D3LeadDensityHeatmap } from './D3LeadDensityHeatmap';
 import { LeadDensityLegend } from './LeadDensityLegend';
+import { triggerPerformanceRadarPrint } from '../utils/printPerformanceRadar';
 
 export type VehicleSegmentKey = 'mass-market' | 'suv-mid' | 'luxury-ev';
 type ChartView = 'trajectory' | 'comparison';
@@ -591,8 +592,8 @@ const DEALERSHIP_GROUP_BRANCHES: DealershipBranchProfile[] = [
     name: 'South Mumbai Flagship',
     shortName: 'S. Mumbai',
     cityTag: 'Flagship · Worli',
-    stroke: '#2563EB',
-    fill: '#3B82F6',
+    stroke: '#1D1D1F',
+    fill: '#3A3A3F',
     scores: {
       'Lead Speed': 84,
       'Lead Quality': 79,
@@ -651,8 +652,8 @@ const DEALERSHIP_GROUP_BRANCHES: DealershipBranchProfile[] = [
     name: 'Thane EV & SUV Annex',
     shortName: 'Thane EV',
     cityTag: 'EV Specialty',
-    stroke: '#0891B2',
-    fill: '#06B6D4',
+    stroke: '#7C3AED',
+    fill: '#8B5CF6',
     scores: {
       'Lead Speed': 66,
       'Lead Quality': 74,
@@ -759,21 +760,7 @@ export function AutomotiveResultsSection({
   };
 
   const handleExportRadarPdf = () => {
-    document.body.classList.add('printing-performance-radar');
-
-    const cleanup = () => {
-      document.body.classList.remove('printing-performance-radar');
-      window.removeEventListener('afterprint', cleanup);
-    };
-
-    window.addEventListener('afterprint', cleanup);
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        window.print();
-        window.setTimeout(cleanup, 1500);
-      });
-    });
+    triggerPerformanceRadarPrint();
   };
 
   const radarChartData = useMemo<EnrichedRadarDatum[]>(() => {
@@ -2204,7 +2191,7 @@ export function AutomotiveResultsSection({
           {/* Print-Only Presentation Footer */}
           <div className="hidden radar-print-footer">
             <span>AKYIN Group · Automotive Dealership Performance Benchmark</span>
-            <span>Segment: {segment.label} · Prepared for Executive Review</span>
+            <span>Segment: {segment.label} · Prepared for Dealer Principal &amp; Executive Review</span>
           </div>
         </GlassPanel>
         </div>

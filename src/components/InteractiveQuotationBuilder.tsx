@@ -6,10 +6,14 @@ import {
   Layers,
   Minus,
   Plus,
+  Presentation,
   Send,
   Trash2,
 } from 'lucide-react';
+import { OFFICIAL_CONTACT } from '../data/akyinData';
 import { SuiteServiceItem, suiteApi } from '../services/suiteApi';
+import { triggerClientPitchDeckPrint } from '../utils/pitchDeckPrint';
+import { AkyinLogo } from './AkyinLogo';
 import { GlassButton, GlassPanel } from './liquid-glass';
 import { ServiceBillingDisclaimer } from './ServiceBillingDisclaimer';
 
@@ -374,7 +378,25 @@ export function InteractiveQuotationBuilder({
   };
 
   return (
-    <section id="quotation-builder" className="space-y-8">
+    <section id="quotation-builder" className="pitch-deck-quote-builder pitch-deck-surface space-y-8">
+      {/* Print-Only Client Pitch Deck Masthead */}
+      <div className="hidden pitch-deck-masthead">
+        <div className="pitch-deck-brand">
+          <AkyinLogo size="sm" />
+          <div>
+            <p className="pitch-deck-kicker">CLIENT PITCH DECK · STANDALONE COMMERCIAL PROPOSAL</p>
+            <p className="pitch-deck-subkicker">
+              Currency: {currency} · {includeGst ? 'Incl. 18% GST' : 'Excl. GST'} · {selectedEntries.length} Service{selectedEntries.length === 1 ? '' : 's'}
+            </p>
+          </div>
+        </div>
+        <div className="pitch-deck-meta">
+          <span>akyin.com/quote</span>
+          <span>·</span>
+          <span>{new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+        </div>
+      </div>
+
       {/* Header + Compare Plans Controls */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
@@ -389,15 +411,30 @@ export function InteractiveQuotationBuilder({
           </p>
         </div>
 
-        {/* Compare Plans & Global Billing Switch */}
-        <div className="flex flex-wrap items-center gap-3">
+        {/* Compare Plans, Client Pitch Deck & Global Billing Switch */}
+        <div data-pitch-hide="true" className="pitch-print-hide flex flex-wrap items-center gap-3 print:hidden">
+          <button
+            type="button"
+            disabled={selectedEntries.length === 0}
+            onClick={() => triggerClientPitchDeckPrint('quotation')}
+            title={
+              selectedEntries.length === 0
+                ? 'Select at least one service to export Client Pitch Deck'
+                : 'Print clean Client Pitch Deck for meetings'
+            }
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E8E8ED] bg-white hover:border-[#1D1D1F] disabled:opacity-45 text-xs font-semibold text-[#1D1D1F] transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:cursor-not-allowed"
+          >
+            <Presentation className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Client Pitch Deck</span>
+          </button>
+
           <button
             type="button"
             aria-pressed={comparePlans}
             onClick={() => setComparePlans((prev) => !prev)}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               comparePlans
-                ? 'bg-[#0071E3] text-white border-[#0071E3] shadow-sm'
+                ? 'bg-[#1D1D1F] text-white border-[#1D1D1F] shadow-sm'
                 : 'bg-white text-[#1D1D1F] border-[#E8E8ED] hover:border-[#1D1D1F]'
             }`}
           >
@@ -439,14 +476,17 @@ export function InteractiveQuotationBuilder({
       </div>
 
       {/* Filters Bar */}
-      <div className="rounded-2xl border border-[#E8E8ED] bg-white p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div
+        data-pitch-hide="true"
+        className="pitch-print-hide rounded-2xl border border-[#E8E8ED] bg-white p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 print:hidden"
+      >
         <div className="flex flex-1 flex-col sm:flex-row gap-3">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter services (e.g. Logo, Reels, Bulk SMS, WhatsApp, SEO)..."
-            className="flex-1 rounded-xl border border-[#E8E8ED] bg-[#F5F5F7] px-3.5 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#0071E3]"
+            className="flex-1 rounded-xl border border-[#E8E8ED] bg-[#F5F5F7] px-3.5 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#1D1D1F]"
           />
           <select
             value={selectedCategory}
@@ -479,7 +519,7 @@ export function InteractiveQuotationBuilder({
               type="checkbox"
               checked={includeGst}
               onChange={(e) => setIncludeGst(e.target.checked)}
-              className="accent-[#0071E3]"
+              className="accent-[#1D1D1F]"
             />
             <span>Include 18% GST</span>
           </label>
@@ -487,9 +527,9 @@ export function InteractiveQuotationBuilder({
       </div>
 
       {/* Main Workspace Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="pitch-deck-quote-grid grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: Service Selection & Compare Plans Matrix */}
-        <div className="lg:col-span-7 space-y-4">
+        <div data-pitch-hide="true" className="pitch-print-hide lg:col-span-7 space-y-4 print:hidden">
           {loading ? (
             <div className="rounded-2xl border border-[#E8E8ED] bg-white p-10 text-center text-xs text-[#6E6E73]">
               Loading live service catalogue...
@@ -519,7 +559,7 @@ export function InteractiveQuotationBuilder({
                   <article
                     key={srv.id}
                     className={`rounded-2xl border bg-white p-5 space-y-4 transition-colors ${
-                      selected ? 'border-[#0071E3]' : 'border-[#E8E8ED]'
+                      selected ? 'border-[#1D1D1F]' : 'border-[#E8E8ED]'
                     }`}
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
@@ -545,7 +585,7 @@ export function InteractiveQuotationBuilder({
                       <div
                         className={`rounded-xl border p-3.5 flex flex-col justify-between space-y-3 ${
                           selected?.mode === 'one-time'
-                            ? 'border-[#0071E3] bg-[#0071E3]/[0.03]'
+                            ? 'border-[#1D1D1F] bg-[#1D1D1F]/[0.03]'
                             : 'border-[#E8E8ED] bg-[#F5F5F7]/60'
                         }`}
                       >
@@ -582,7 +622,7 @@ export function InteractiveQuotationBuilder({
                             onClick={() => toggleServiceSelection(srv, 'one-time')}
                             className={`w-full py-2 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                               selected?.mode === 'one-time'
-                                ? 'bg-[#0071E3] text-white'
+                                ? 'bg-[#1D1D1F] text-white'
                                 : 'bg-white border border-[#E8E8ED] text-[#1D1D1F] hover:border-[#1D1D1F]'
                             }`}
                           >
@@ -595,7 +635,7 @@ export function InteractiveQuotationBuilder({
                       <div
                         className={`rounded-xl border p-3.5 flex flex-col justify-between space-y-3 ${
                           selected?.mode === 'monthly'
-                            ? 'border-[#0071E3] bg-[#0071E3]/[0.03]'
+                            ? 'border-[#1D1D1F] bg-[#1D1D1F]/[0.03]'
                             : 'border-[#E8E8ED] bg-[#F5F5F7]/60'
                         }`}
                       >
@@ -611,7 +651,7 @@ export function InteractiveQuotationBuilder({
                             </p>
                           )}
                           {both && (
-                            <p className="text-[11px] font-mono-num text-[#0071E3]">
+                            <p className="text-[11px] font-mono-num text-[#3A3A3F]">
                               {monthly > oneTime
                                 ? `+${fmtExact(monthly - oneTime, currency)} vs single project for ongoing deliverables`
                                 : `${fmtExact(oneTime - monthly, currency)} lower monthly commitment`}
@@ -625,7 +665,7 @@ export function InteractiveQuotationBuilder({
                             onClick={() => toggleServiceSelection(srv, 'monthly')}
                             className={`w-full py-2 px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                               selected?.mode === 'monthly'
-                                ? 'bg-[#0071E3] text-white'
+                                ? 'bg-[#1D1D1F] text-white'
                                 : 'bg-white border border-[#E8E8ED] text-[#1D1D1F] hover:border-[#1D1D1F]'
                             }`}
                           >
@@ -656,14 +696,14 @@ export function InteractiveQuotationBuilder({
                   <article
                     key={srv.id}
                     className={`rounded-2xl border bg-white p-5 flex flex-col justify-between space-y-4 transition-colors ${
-                      selected ? 'border-[#0071E3]' : 'border-[#E8E8ED]'
+                      selected ? 'border-[#1D1D1F]' : 'border-[#E8E8ED]'
                     }`}
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
                         <span className="truncate">{srv.category}</span>
                         {both && (
-                          <span className="font-mono-num text-[#0071E3] shrink-0">
+                          <span className="font-mono-num text-[#3A3A3F] shrink-0">
                             Dual Plan
                           </span>
                         )}
@@ -701,7 +741,7 @@ export function InteractiveQuotationBuilder({
                           onClick={() => toggleServiceSelection(srv)}
                           className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                             selected
-                              ? 'bg-[#0071E3] text-white'
+                              ? 'bg-[#1D1D1F] text-white'
                               : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#1D1D1F] hover:text-white'
                           }`}
                         >
@@ -717,11 +757,11 @@ export function InteractiveQuotationBuilder({
         </div>
 
         {/* Right: Dynamic Quotation Summary & Plan Comparison Totals */}
-        <div className="lg:col-span-5 lg:sticky lg:top-20 space-y-4">
-          <GlassPanel className="p-6 bg-white space-y-5">
+        <div className="pitch-deck-quote-summary-col lg:col-span-5 lg:sticky lg:top-20 space-y-4">
+          <GlassPanel className="pitch-deck-quote-panel p-6 bg-white space-y-5">
             <div className="flex items-center justify-between gap-2 border-b border-[#E8E8ED] pb-3">
               <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                <Layers className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                 <h3 className="font-display text-lg font-bold text-[#1D1D1F]">
                   Your Quotation Estimate
                 </h3>
@@ -737,7 +777,67 @@ export function InteractiveQuotationBuilder({
                 <p>Use the Compare Plans toggle above to inspect One-Time Project vs. Monthly Subscription pricing.</p>
               </div>
             ) : (
-              <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+              <>
+              {/* Clean Print-Only Presentation Table for Client Pitch Deck */}
+              <div className="hidden pitch-deck-quote-table-wrap">
+                <table className="pitch-deck-quote-table">
+                  <thead>
+                    <tr>
+                      <th className="text-left">Standalone Service</th>
+                      <th className="text-left">Engagement</th>
+                      <th className="text-right">Qty / Units</th>
+                      <th className="text-right">Estimate</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedEntries.map((entry) => {
+                      const srv = entry.service;
+                      const oneTime = getOneTimePrice(srv, currency);
+                      const monthly = getMonthlyPrice(srv, currency);
+                      const unitRate = resolveTierPrice(srv, currency, 'unitRate');
+                      const extraSmsRate = resolveTierPrice(srv, currency, 'additionalUnitRate');
+                      const rowPrice =
+                        entry.mode === 'monthly' && monthly > 0 ? monthly : oneTime || monthly;
+                      const usageTotal =
+                        srv.id === 'srv-whatsapp-messaging'
+                          ? (entry.whatsappMsgQty || 0) * unitRate
+                          : srv.id === 'srv-bulk-sms'
+                            ? (entry.extraSmsQty || 0) * extraSmsRate
+                            : 0;
+                      return (
+                        <tr key={`pitch-${srv.id}`}>
+                          <td>
+                            <div className="font-semibold text-[#1D1D1F]">{srv.name}</div>
+                            <div className="text-[10px] text-[#6E6E73]">{srv.category}</div>
+                          </td>
+                          <td>
+                            {srv.id === 'srv-whatsapp-messaging'
+                              ? 'Setup + Metered Usage'
+                              : entry.mode === 'monthly' && monthly > 0
+                                ? 'Monthly Subscription'
+                                : 'One-Time Project'}
+                          </td>
+                          <td className="text-right font-mono-num">
+                            {entry.qty}
+                            {srv.id === 'srv-whatsapp-messaging' && (entry.whatsappMsgQty || 0) > 0
+                              ? ` + ${(entry.whatsappMsgQty || 0).toLocaleString('en-IN')} msgs`
+                              : ''}
+                            {srv.id === 'srv-bulk-sms' && (entry.extraSmsQty || 0) > 0
+                              ? ` + ${(entry.extraSmsQty || 0).toLocaleString('en-IN')} extra SMS`
+                              : ''}
+                          </td>
+                          <td className="text-right font-mono-num font-bold">
+                            {fmtExact(rowPrice * entry.qty + usageTotal, currency)}
+                            {entry.mode === 'monthly' && monthly > 0 ? '/mo' : ''}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              <div data-pitch-hide="true" className="pitch-print-hide space-y-3 max-h-80 overflow-y-auto pr-1">
                 {selectedEntries.map((entry) => {
                   const srv = entry.service;
                   const oneTime = getOneTimePrice(srv, currency);
@@ -781,7 +881,7 @@ export function InteractiveQuotationBuilder({
                                 entry.mode === 'monthly' ? 'one-time' : 'monthly'
                               )
                             }
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E8E8ED] hover:border-[#0071E3] text-[11px] font-semibold text-[#0071E3] cursor-pointer whitespace-nowrap"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E8E8ED] hover:border-[#1D1D1F] text-[11px] font-semibold text-[#1D1D1F] cursor-pointer whitespace-nowrap"
                           >
                             <ArrowLeftRight className="w-3 h-3" aria-hidden="true" />
                             <span>
@@ -860,11 +960,12 @@ export function InteractiveQuotationBuilder({
                   );
                 })}
               </div>
+              </>
             )}
 
             {/* Side-by-Side Total Recalibration when Compare Plans is ON & dual-plan services exist */}
             {comparePlans && selectedEntries.length > 0 && hasDualPlanSelection && (
-              <div className="rounded-xl border border-[#0071E3]/25 bg-[#0071E3]/[0.04] p-3.5 space-y-2 text-xs">
+              <div className="rounded-xl border border-[#1D1D1F]/20 bg-[#1D1D1F]/[0.03] p-3.5 space-y-2 text-xs">
                 <p className="font-semibold text-[#1D1D1F]">
                   Plan Comparison Summary ({includeGst ? 'Incl. 18% GST' : 'Excl. GST'})
                 </p>
@@ -874,7 +975,7 @@ export function InteractiveQuotationBuilder({
                     onClick={() => handleGlobalPlanSwitch('one-time')}
                     className={`rounded-lg border p-2.5 text-left transition-colors cursor-pointer ${
                       planView === 'one-time'
-                        ? 'border-[#0071E3] bg-white'
+                        ? 'border-[#1D1D1F] bg-white'
                         : 'border-[#E8E8ED] bg-white/70 hover:bg-white'
                     }`}
                   >
@@ -890,14 +991,14 @@ export function InteractiveQuotationBuilder({
                     onClick={() => handleGlobalPlanSwitch('monthly')}
                     className={`rounded-lg border p-2.5 text-left transition-colors cursor-pointer ${
                       planView === 'monthly'
-                        ? 'border-[#0071E3] bg-white'
+                        ? 'border-[#1D1D1F] bg-white'
                         : 'border-[#E8E8ED] bg-white/70 hover:bg-white'
                     }`}
                   >
                     <span className="text-[10px] font-semibold text-[#6E6E73] block">
                       As Monthly Retainers
                     </span>
-                    <span className="font-mono-num font-bold text-sm text-[#0071E3]">
+                    <span className="font-mono-num font-bold text-sm text-[#1D1D1F]">
                       {fmtCurrency(allMonthlyComparison.payableNow, currency)}
                     </span>
                   </button>
@@ -929,10 +1030,10 @@ export function InteractiveQuotationBuilder({
               )}
               <div className="flex justify-between text-base font-bold text-[#1D1D1F] pt-2 border-t border-[#E8E8ED]">
                 <span>Payable Upfront Now</span>
-                <span className="text-[#0071E3]">{fmtExact(activeTotals.payableNow, currency)}</span>
+                <span className="text-[#1D1D1F]">{fmtExact(activeTotals.payableNow, currency)}</span>
               </div>
               {activeTotals.futureRecurringAmount > 0 && (
-                <div className="flex justify-between text-[11px] font-sans font-semibold text-[#0071E3] pt-1 border-t border-[#E8E8ED]">
+                <div className="flex justify-between text-[11px] font-sans font-semibold text-[#3A3A3F] pt-1 border-t border-[#E8E8ED]">
                   <span>Future Monthly Commitment:</span>
                   <span className="font-mono-num">
                     {fmtExact(activeTotals.futureRecurringAmount, currency)}/mo
@@ -943,6 +1044,7 @@ export function InteractiveQuotationBuilder({
 
             <ServiceBillingDisclaimer variant="compact" />
 
+            <div data-pitch-hide="true" className="pitch-print-hide space-y-3 print:hidden">
             {submittedLeadId ? (
               <div className="rounded-xl border border-[#ABEFC6] bg-[#ECFDF3] p-4 space-y-1 text-xs">
                 <div className="flex items-center gap-2 font-bold text-[#067647]">
@@ -1033,8 +1135,15 @@ export function InteractiveQuotationBuilder({
                 <span>Request Official Written Quotation</span>
               </GlassButton>
             )}
+            </div>
           </GlassPanel>
         </div>
+      </div>
+
+      {/* Print-Only Client Pitch Deck Footer */}
+      <div className="hidden pitch-deck-footer">
+        <span>AKYIN MARKETINGS · Client Commercial Presentation</span>
+        <span>100% Standalone Engagement · {OFFICIAL_CONTACT.email} · {OFFICIAL_CONTACT.websiteLabel}</span>
       </div>
     </section>
   );

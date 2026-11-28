@@ -93,7 +93,7 @@ export function AdminUsersPanel({ currentUserId }: AdminUsersPanelProps) {
   };
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]';
+    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]';
 
   return (
     <div className="space-y-6">

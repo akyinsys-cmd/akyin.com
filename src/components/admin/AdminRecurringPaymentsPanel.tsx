@@ -290,7 +290,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
   }, [subscriptions, renewalInvoices]);
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]';
+    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]';
 
   return (
     <div className="space-y-6">
@@ -322,7 +322,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
 
         <div className="liquid-glass-card rounded-2xl p-4 space-y-1">
           <p className="text-[11px] font-semibold text-[#6E6E73]">Active Monthly Value (INR)</p>
-          <p className="font-mono-num text-2xl font-bold text-[#0071E3] tabular-nums">
+          <p className="font-mono-num text-2xl font-bold text-[#1D1D1F] tabular-nums">
             {fmtMoney(metrics.activeInrMrr, 'INR')}
           </p>
           <p className="text-[11px] text-[#6E6E73]">Includes applicable GST</p>
@@ -350,8 +350,8 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
         <div className="liquid-glass-card rounded-3xl p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#EEF6FF] border border-[#CBE2FF] flex items-center justify-center shrink-0">
-                <BellRing className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+              <div className="w-9 h-9 rounded-xl bg-[#F5F5F7] border border-[#E8E8ED] flex items-center justify-center shrink-0">
+                <BellRing className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -451,7 +451,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-[#E8E8ED] text-xs">
               <div className="space-y-2">
                 <p className="font-bold text-[#1D1D1F] flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <Clock className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Upcoming Renewals (Next 7 IST Days)</span>
                 </p>
                 {reminderStatus.upcomingCandidates.length === 0 ? (
@@ -483,7 +483,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
                           </p>
                           <p
                             className={`text-[10px] font-bold ${
-                              cand.alreadyRemindedForCycle ? 'text-[#067647]' : 'text-[#0071E3]'
+                              cand.alreadyRemindedForCycle ? 'text-[#067647]' : 'text-[#6E6E73]'
                             }`}
                           >
                             {cand.alreadyRemindedForCycle ? 'Reminded' : 'Pending'}
@@ -497,7 +497,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
 
               <div className="space-y-2">
                 <p className="font-bold text-[#1D1D1F] flex items-center gap-1.5">
-                  <Mail className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <Mail className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Recent Subscription Renewal Reminder Emails</span>
                 </p>
                 {reminderStatus.reminderLogs.length === 0 ? (
@@ -588,7 +588,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
             type="checkbox"
             checked={creativeOnly}
             onChange={(e) => setCreativeOnly(e.target.checked)}
-            className="accent-[#0071E3]"
+            className="accent-[#1D1D1F]"
           />
           <span>Monthly Creative Services Only</span>
         </label>
@@ -728,7 +728,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleTriggerRenewal(sub)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#0071E3] hover:bg-[#0062C4] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1D1D1F] hover:bg-[#3A3A3F] text-white text-[11px] font-semibold cursor-pointer disabled:opacity-50 whitespace-nowrap"
                             >
                               <Receipt className="w-3 h-3" aria-hidden="true" />
                               <span>Trigger Renewal Invoice</span>
@@ -1010,7 +1010,7 @@ export function AdminRecurringPaymentsPanel({ onChanged }: AdminRecurringPayment
                   type="checkbox"
                   checked={gstEnabled}
                   onChange={(e) => setGstEnabled(e.target.checked)}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Apply GST</span>
               </label>

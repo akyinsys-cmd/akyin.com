@@ -306,9 +306,9 @@ export function ContactDispatcher({
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-base font-semibold text-[#1D1D1F] hover:text-[#0071E3] hover:underline transition-colors"
+                    className="inline-flex items-center gap-2 text-base font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] hover:underline transition-colors"
                   >
-                    <MessageCircle className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                    <MessageCircle className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                     <span>WhatsApp Connect</span>
                   </a>
                 </div>
@@ -768,10 +768,10 @@ export function ContactDispatcher({
               </div>
 
               {dispatchReady && (
-                <div className="liquid-glass-card rounded-3xl bg-[#FFFFFF] border-2 border-[#0071E3]/30 text-[#1D1D1F] p-6 sm:p-7 space-y-5 shadow-lg">
+                <div className="liquid-glass-card rounded-3xl bg-[#FFFFFF] border-2 border-[#1D1D1F]/25 text-[#1D1D1F] p-6 sm:p-7 space-y-5 shadow-lg">
                   <div className="flex items-start justify-between gap-4">
                     <div className="space-y-2">
-                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-xs font-semibold">
+                      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E8E8ED] text-[#1D1D1F] text-xs font-semibold">
                         <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Guaranteed 24-Hour Turnaround Commitment</span>
                       </div>

@@ -4,20 +4,9 @@ import express from "express";
 import fs2 from "fs";
 import path2 from "path";
 import { fileURLToPath } from "url";
+import { z as z3 } from "zod";
 
 // src/data/akyinData.ts
-var SERVICE_MARKETPLACE_CATEGORIES = [
-  "Automotive Marketing",
-  "Digital Marketing",
-  "Social Media Management",
-  "Creative and Graphic Design",
-  "Video and Content Services",
-  "Business Documents and Presentations",
-  "Excel and Reporting Services",
-  "Messaging and Communication",
-  "Lead Management and CRM",
-  "Business Consulting and Training"
-];
 var OFFICIAL_CONTACT = {
   parentBrand: "AKYIN VENTURES",
   contactName: "Shaikh Nazir",
@@ -200,9 +189,6 @@ var GUMROAD_DIGITAL_PRODUCTS = [
     platformLabel: "Gumroad \xB7 Personal Finance OS"
   }
 ];
-var EXTERNAL_VERTICAL_URLS = {
-  aicalc: "https://aicalc.in"
-};
 var IMAGES = {
   liquidGlassHero: "/src/assets/images/apple_hero_glass_monolith_1795345424385.jpg",
   liquidGlassVentures: "/src/assets/images/apple_ventures_stack_1795345421049.jpg",
@@ -220,7 +206,10 @@ var IMAGES = {
   kartigoWarehouse: "/src/assets/images/apple_kartigo_cubes_1795345421779.jpg",
   biznxtConsulting: "/src/assets/images/apple_biznxt_compass_1795345424719.jpg",
   biznxtStrategy: "/src/assets/images/apple_biznxt_playbook_1795345421019.jpg",
-  budgetBazaarRetail: "/src/assets/images/apple_budget_bazaar_goods_1795345421332.jpg"
+  budgetBazaarRetail: "/src/assets/images/apple_budget_bazaar_goods_1795345421332.jpg",
+  pricingHero: "/src/assets/images/pricing_hero_monolith_1795888558322.jpg",
+  pricingLeadCrm: "/src/assets/images/pricing_lead_crm_studio_neutral_1795888778232.jpg",
+  pricingMessaging: "/src/assets/images/pricing_messaging_studio_neutral_1795888778736.jpg"
 };
 var VENTURES_PORTFOLIO = [
   {
@@ -446,36 +435,469 @@ var FULL_ECOSYSTEM_TICKER = [
   ...ECOSYSTEM_CLIENTS_TICKER,
   ...ECOSYSTEM_PLATFORMS_TICKER
 ];
+var MARKETING_SERVICES = [
+  {
+    id: "lead-generation",
+    number: "01",
+    title: "Lead Generation",
+    category: "lead-crm",
+    categoryLabel: "New Customer Acquisition",
+    scopeNote: "Focused strictly on generating new high-intent buyer enquiries",
+    summary: "Meta Ads, targeted brand and product promotions, instant lead forms, conversion landing pages, retargeting, and attribution reporting for growth-focused businesses.",
+    deliverables: [
+      "Meta Ads setup & ongoing campaign management",
+      "Product, service & seasonal offer creatives",
+      "Instant lead forms & dedicated conversion landing pages",
+      "Audience retargeting & lead source reporting"
+    ],
+    rateCardMatch: "Meta lead generation management"
+  },
+  {
+    id: "lead-filtering-qualification",
+    number: "02",
+    title: "Lead Filtering & Qualification",
+    category: "lead-crm",
+    categoryLabel: "Existing Enquiry Qualification",
+    scopeNote: "Qualifies existing inbound enquiries \u2014 does NOT generate new leads",
+    summary: "Managed AI-assisted calling of existing business enquiries to verify buyer readiness, budget, and timeline before sales team follow-up.",
+    deliverables: [
+      "Captures product/service interest, budget, purchase timeline & booking intent",
+      "Logs preferred callback timing for sales teams",
+      "Classifies leads: Hot, Warm, Future Follow-up, Unreachable & Not Interested",
+      "Delivers Daily Excel reports, call summaries, classification & monthly review"
+    ],
+    rateCardMatch: "Lead filtering and qualification"
+  },
+  {
+    id: "ai-assisted-calling",
+    number: "03",
+    title: "AI-Assisted Calling",
+    category: "lead-crm",
+    categoryLabel: "Managed Agency Operations",
+    scopeNote: "Operated internally by AKYIN \u2014 not sold as standalone software",
+    summary: "Structured AI-assisted outbound enquiry calling workflows operated directly by the AKYIN Marketing Agency team to maintain rapid response discipline.",
+    deliverables: [
+      "Custom calling script & commercial workflow alignment",
+      "Up to 1,000 mins/month included in retainer packages (subject to vendor plan)",
+      "Structured call outcome logging & priority escalation",
+      "Zero client-side software management overhead"
+    ],
+    rateCardMatch: "AI calling workflow management"
+  },
+  {
+    id: "crm-pipeline-management",
+    number: "04",
+    title: "CRM & Lead Pipeline Management",
+    category: "lead-crm",
+    categoryLabel: "Pipeline Hygiene",
+    scopeNote: "AKYIN manages pipeline tracking internally \u2014 we do NOT sell CRM software",
+    summary: "Disciplined enquiry tracking, stage updates, and daily Excel / pipeline summaries so business leaders see every open prospect clearly.",
+    deliverables: [
+      "Enquiry stage hygiene & duplicate cleanup",
+      "Priority routing for Hot & scheduled demo/visit callbacks",
+      "Daily Excel reporting sheets for sales desks",
+      "Monthly qualification & stage breakdown summary"
+    ],
+    rateCardMatch: "CRM and lead pipeline management"
+  },
+  {
+    id: "social-media-marketing",
+    number: "05",
+    title: "Social Media Marketing",
+    category: "creative-media",
+    categoryLabel: "Brand Presence",
+    summary: "Consistent brand social presence across Instagram and Facebook showcasing products, customer stories, operational highlights, and market credibility.",
+    deliverables: [
+      "Monthly brand content calendar & scheduled posting",
+      "Product spotlights & company milestones",
+      "Unified visual art direction & tone standards",
+      "Monthly content & engagement overview"
+    ],
+    rateCardMatch: "Social media management"
+  },
+  {
+    id: "influencer-marketing",
+    number: "06",
+    title: "Influencer Marketing",
+    category: "creative-media",
+    categoryLabel: "Creator Collaborations",
+    summary: "Coordinating regional and niche creators for authentic product walkthroughs, brand reviews, lifestyle reels, and audience reach.",
+    deliverables: [
+      "Creator shortlisting & campaign briefing",
+      "Shoot scheduling & on-brand production coordination",
+      "Influencer video editing & upload workflow",
+      "Enquiry link & conversion CTA alignment"
+    ],
+    rateCardMatch: "Influencer campaign coordination"
+  },
+  {
+    id: "video-creative-production",
+    number: "07",
+    title: "Video & Creative Production",
+    category: "creative-media",
+    categoryLabel: "Visual Assets",
+    summary: "High-retention vertical reels and crisp static graphic creatives designed for Meta feeds, stories, and regional digital campaigns.",
+    deliverables: [
+      "8 promotional reels packages",
+      "10 graphic creatives packages",
+      "Offer, pricing & product feature visual layouts",
+      "Multi-placement aspect ratio formatting"
+    ],
+    rateCardMatch: "8 promotional reels"
+  },
+  {
+    id: "product-brand-presentations",
+    number: "08",
+    title: "Product & Brand Pitch Presentations",
+    category: "creative-media",
+    categoryLabel: "Sales Enablement",
+    summary: "Structured commercial presentation PPT decks equipping sales teams to communicate product tiers, key advantages, and brand value clearly.",
+    deliverables: [
+      "Product, service & package comparison PPT decks",
+      "Key value, capability & ROI callout slides",
+      "Clean tablet, desktop & digital share format",
+      "B2B, retail & specialty dealership pitch adaptation"
+    ],
+    rateCardMatch: "Product & pitch presentation PPT"
+  },
+  {
+    id: "product-launch-campaigns",
+    number: "09",
+    title: "Product & Model Launch Campaigns",
+    category: "campaigns-local",
+    categoryLabel: "Go-To-Market Rollouts",
+    summary: "Focused digital promotion and early-booking enquiry funnels built around new product launches, flagship rollouts, and store unveilings.",
+    deliverables: [
+      "Pre-launch teaser & early enquiry campaign",
+      "Launch event promotional creatives",
+      "VIP preview & store unveiling invite assets",
+      "Priority lead capture for launch-week buyers"
+    ],
+    rateCardMatch: "Product / model launch campaign"
+  },
+  {
+    id: "appointment-visit-campaigns",
+    number: "10",
+    title: "Store Visit & Demo Booking Campaigns",
+    category: "campaigns-local",
+    categoryLabel: "Customer Footfall",
+    summary: "Hyper-local conversion campaigns structured to move interested prospects from digital ads into scheduled showroom visits, consultations, or product demos.",
+    deliverables: [
+      "Local visit, demo & test-drive booking ads",
+      "City catchment radius audience targeting",
+      "Preferred date & time slot capture",
+      "Team handover for confirmed appointment scheduling"
+    ],
+    rateCardMatch: "Demo / visit booking campaign"
+  },
+  {
+    id: "upgrade-exchange-campaigns",
+    number: "11",
+    title: "Upgrade & Trade-In Event Campaigns",
+    category: "campaigns-local",
+    categoryLabel: "Promotional Camps",
+    summary: "Event-driven lead generation campaigns promoting weekend pop-ups, customer exchange camps, and limited-time upgrade bonus offers.",
+    deliverables: [
+      "Upgrade bonus & trade-in offer creatives",
+      "Event-week local awareness & instant lead forms",
+      "Buyer qualification details captured on entry",
+      "Weekend footfall & callout support"
+    ],
+    rateCardMatch: "Upgrade / exchange event campaign"
+  },
+  {
+    id: "festive-campaigns",
+    number: "12",
+    title: "Festive Campaigns",
+    category: "campaigns-local",
+    categoryLabel: "Seasonal Peaks",
+    summary: "High-intent seasonal campaigns aligned with major festive buying calendars and year-end retail peaks when consumer demand accelerates.",
+    deliverables: [
+      "Festive offer creative suite",
+      "Time-bound seasonal lead capture",
+      "Retargeting of active pipeline enquiries",
+      "Limited-window booking urgency messaging"
+    ],
+    rateCardMatch: "Festive campaign"
+  },
+  {
+    id: "google-business-local-marketing",
+    number: "13",
+    title: "Google Business Profile & Local Marketing",
+    category: "campaigns-local",
+    categoryLabel: "Local Discovery",
+    summary: "Optimizing brand discovery across Google Search and Maps so nearby customers find accurate locations, hours, services, and click-to-call links.",
+    deliverables: [
+      "Google Business Profile management & hygiene",
+      "Local SEO management for city catchment searches",
+      "Visual showcase & seasonal offer updates",
+      "Call & direction intent tracking"
+    ],
+    rateCardMatch: "Google Business Profile management"
+  },
+  {
+    id: "specialty-inventory-campaigns",
+    number: "14",
+    title: "Catalog & Specialty Stock Campaigns",
+    category: "campaigns-local",
+    categoryLabel: "Inventory Rotation",
+    summary: "Dedicated catalog advertising for retail collections, certified pre-owned divisions, and high-margin stock lines to accelerate monthly inventory movement.",
+    deliverables: [
+      "Catalog & stock highlight creatives",
+      "Budget & buyer-segment targeted ads",
+      "Direct inventory enquiry capture",
+      "Consistent monthly catalog rotation support"
+    ],
+    rateCardMatch: "Catalog & stock rotation marketing"
+  },
+  {
+    id: "customer-retention-campaigns",
+    number: "15",
+    title: "Customer Retention Campaigns",
+    category: "campaigns-local",
+    categoryLabel: "Repeat Business",
+    summary: "Existing-customer outreach campaigns designed to drive repeat purchases, service centre visits, maintenance bookings, and loyalty engagement.",
+    deliverables: [
+      "Retention & repeat-visit campaign creatives",
+      "Seasonal check-up & VIP customer promotions",
+      "Add-on, subscription & accessory awareness",
+      "Structured customer re-engagement cadence"
+    ],
+    rateCardMatch: "Customer retention campaign"
+  },
+  {
+    id: "corporate-b2b-marketing",
+    number: "16",
+    title: "Corporate & B2B Institutional Marketing",
+    category: "campaigns-local",
+    categoryLabel: "B2B & Enterprise",
+    summary: "Targeted B2B outreach and campaign support focused on corporate procurement, institutional buyers, and commercial fleet or bulk accounts.",
+    deliverables: [
+      "Corporate & B2B buyer campaign outreach",
+      "Institutional ROI & commercial value framing",
+      "Bulk enquiry capture & qualification",
+      "Dedicated pitch deck & sales alignment"
+    ],
+    rateCardMatch: "Corporate / B2B campaign"
+  },
+  {
+    id: "commercial-sales-training",
+    number: "17",
+    title: "Sales Team & Showroom Training",
+    category: "sales-training",
+    categoryLabel: "16 Years Commercial Pedigree",
+    scopeNote: "\u20B950,000 per session \xB7 Scope, duration & location agreed before booking",
+    summary: "Practical frontline sales and retail coaching backed by 16 years of high-trust selling experience from Maruti Suzuki to Audi.",
+    deliverables: [
+      "Customer greeting & hospitality etiquette standards",
+      "Structured product discovery & demonstration walkarounds",
+      "Calm objection handling & value-based negotiation",
+      "Follow-up discipline & deal closing craft"
+    ],
+    rateCardMatch: "Sales training"
+  },
+  {
+    id: "personality-development",
+    number: "18",
+    title: "Personality Development",
+    category: "sales-training",
+    categoryLabel: "Executive Readiness",
+    scopeNote: "\u20B950,000 per session \xB7 Tailored for customer-facing teams",
+    summary: "Dedicated grooming, communication clarity, body language, and executive presence workshops for client-facing sales and advisory staff.",
+    deliverables: [
+      "Professional grooming & poised body language",
+      "Verbal clarity, active listening & consultative tone",
+      "Confidence building for high-value client conversations",
+      "Consistent team-wide brand representation standards"
+    ],
+    rateCardMatch: "Personality development training"
+  },
+  {
+    id: "bulk-sms-marketing",
+    number: "19",
+    title: "Bulk SMS Marketing",
+    category: "campaigns-local",
+    categoryLabel: "Direct Messaging Campaigns",
+    scopeNote: "Package price: \u20B93,000 \xB7 Included credits: 10,000 SMS \xB7 Effective rate: \u20B90.30 per SMS (Provider API pending credential setup)",
+    summary: "High-throughput promotional and provider-supported transactional SMS campaign management with upload, scheduling, usage tracking, and additional credits calculated at admin-configured rates.",
+    deliverables: [
+      "Bulk promotional SMS",
+      "Transactional SMS, if supported by the selected provider",
+      "Contact list upload",
+      "Campaign scheduling",
+      "Delivery reports, where supported",
+      "SMS credit usage tracking",
+      "Campaign history"
+    ],
+    rateCardMatch: "Bulk SMS Marketing (10,000 SMS Package)"
+  },
+  {
+    id: "whatsapp-business-messaging-setup",
+    number: "20",
+    title: "WhatsApp Business Messaging Setup",
+    category: "lead-crm",
+    categoryLabel: "WhatsApp Business Onboarding",
+    scopeNote: "One-time setup fee: \u20B94,999 (separate from Messaging charge: \u20B91.50 per message \xB7 Provider API pending credential setup)",
+    summary: "Structured WhatsApp Business setup assistance, profile configuration, and messaging workflow design. One-time onboarding setup fee is billed strictly separate from per-message usage charges.",
+    deliverables: [
+      "WhatsApp Business setup assistance",
+      "Business profile configuration",
+      "Messaging workflow setup",
+      "Customer communication setup",
+      "Campaign and message tracking, where supported",
+      "Usage and billing reports"
+    ],
+    rateCardMatch: "WhatsApp Business Messaging Setup (One-Time Fee)"
+  },
+  {
+    id: "logo-branding-design",
+    number: "21",
+    title: "Logo and Branding Design",
+    category: "creative-docs",
+    categoryLabel: "Business Creative & Documentation Services",
+    scopeNote: "Standalone project: \u20B96,000 \xB7 Monthly retainer option: \u20B910,000/mo",
+    summary: "Distinctive corporate identity and vector logo development with variations, typography pairing, brand color guidance, and export-ready files.",
+    deliverables: [
+      "Business logo design",
+      "Logo variations",
+      "Basic brand identity",
+      "Brand colour and typography suggestions",
+      "Export-ready files"
+    ],
+    rateCardMatch: "Logo and Branding Design (Standalone Project)"
+  },
+  {
+    id: "social-media-thumbnail-design",
+    number: "22",
+    title: "Social Media Thumbnail Design",
+    category: "creative-docs",
+    categoryLabel: "Business Creative & Documentation Services",
+    scopeNote: "Starter 5-pack: \u20B93,000 \xB7 Monthly retainer option: \u20B98,000/mo",
+    summary: "High-CTR visual thumbnails and promotional creatives engineered to capture attention across YouTube, Instagram, and Facebook feeds.",
+    deliverables: [
+      "YouTube thumbnails",
+      "Instagram promotional thumbnails",
+      "Facebook creatives",
+      "Advertising creatives",
+      "Custom promotional graphics"
+    ],
+    rateCardMatch: "Social Media Thumbnail Design (5-Pack)"
+  },
+  {
+    id: "script-writing",
+    number: "23",
+    title: "Script Writing",
+    category: "creative-docs",
+    categoryLabel: "Business Creative & Documentation Services",
+    scopeNote: "Standalone 3-pack: \u20B94,000 \xB7 Monthly retainer option: \u20B912,000/mo",
+    summary: "Strategic video, reel, and commercial scriptwriting designed to communicate business value clearly and prompt viewer conversion.",
+    deliverables: [
+      "Promotional video scripts",
+      "Reels and short-video scripts",
+      "YouTube scripts",
+      "Advertisement scripts",
+      "Business presentation scripts"
+    ],
+    rateCardMatch: "Script Writing (3-Pack)"
+  },
+  {
+    id: "powerpoint-presentation",
+    number: "24",
+    title: "PowerPoint Presentation",
+    category: "creative-docs",
+    categoryLabel: "Business Creative & Documentation Services",
+    scopeNote: "Standalone 12-slide deck: \u20B96,000 \xB7 Monthly retainer option: \u20B914,000/mo",
+    summary: "Polished executive presentations, sales pitch decks, investor overviews, and company profiles with clear visual storytelling.",
+    deliverables: [
+      "Business presentations",
+      "Sales presentations",
+      "Company profiles",
+      "Pitch decks",
+      "Marketing presentations"
+    ],
+    rateCardMatch: "PowerPoint Presentation (12 Slides)"
+  },
+  {
+    id: "excel-reports",
+    number: "25",
+    title: "Excel Reports",
+    category: "creative-docs",
+    categoryLabel: "Business Creative & Documentation Services",
+    scopeNote: "Custom automated model: \u20B95,000 \xB7 Monthly maintenance: \u20B910,000/mo",
+    summary: "Clean spreadsheet architecture, sales performance dashboards, inventory logs, and automated mathematical calculation formulas.",
+    deliverables: [
+      "Business data sheets",
+      "Sales tracking templates",
+      "Lead management sheets",
+      "Inventory tracking sheets",
+      "Custom automated calculation formulas"
+    ],
+    rateCardMatch: "Excel Reports (Custom Automated Sheet)"
+  },
+  {
+    id: "additional-business-support",
+    number: "26",
+    title: "Additional Business Support",
+    category: "creative-docs",
+    categoryLabel: "Business Creative & Documentation Services",
+    scopeNote: "Standalone 10-hour sprint: \u20B94,000 \xB7 Monthly 25-hour retainer: \u20B98,000/mo",
+    summary: "Reliable commercial assistance for business data hygiene, document formatting, customer enquiry sorting, and ad-hoc documentation.",
+    deliverables: [
+      "Data entry",
+      "Document formatting",
+      "Basic customer enquiry handling",
+      "Basic CRM data entry",
+      "Custom business documentation"
+    ],
+    rateCardMatch: "Additional Business Support (Task Sprint)"
+  }
+];
 var RATE_CARD_ITEMS = [
   {
     id: "rc-1",
     service: "Meta lead generation management",
     category: "Lead Generation",
+    filterGroup: "Marketing",
     fee: "\u20B940,000",
+    numericFee: 4e4,
+    lastQuarterFee: "\u20B944,000",
+    lastQuarterNumericFee: 44e3,
     unit: "/month",
     notes: "Campaign strategy, ad setup & optimization (ad spend extra)"
   },
   {
     id: "rc-2",
     service: "Lead filtering and qualification",
-    category: "Qualification",
+    category: "Lead Qualification",
+    filterGroup: "Lead & Messaging",
     fee: "\u20B924,000",
+    numericFee: 24e3,
+    lastQuarterFee: "\u20B926,000",
+    lastQuarterNumericFee: 26e3,
     unit: "/month",
     notes: "Existing enquiry calling & Hot/Warm/Future classification"
   },
   {
     id: "rc-3",
     service: "AI calling workflow management",
-    category: "Qualification",
+    category: "Lead Qualification",
+    filterGroup: "Lead & Messaging",
     fee: "\u20B910,000",
+    numericFee: 1e4,
+    lastQuarterFee: "\u20B912,000",
+    lastQuarterNumericFee: 12e3,
     unit: "/month",
     notes: "Managed internally by AKYIN (not standalone software)"
   },
   {
     id: "rc-4",
     service: "CRM and lead pipeline management",
-    category: "Operations",
+    category: "CRM & Pipeline",
+    filterGroup: "Systems & Support",
     fee: "\u20B910,000",
+    numericFee: 1e4,
+    lastQuarterFee: "\u20B910,000",
+    lastQuarterNumericFee: 1e4,
     unit: "/month",
     notes: "Pipeline hygiene, status tracking & Excel/summary reporting"
   },
@@ -483,7 +905,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-5",
     service: "Social media management",
     category: "Creative & Social",
+    filterGroup: "Design & Content",
     fee: "\u20B916,000",
+    numericFee: 16e3,
+    lastQuarterFee: "\u20B918,000",
+    lastQuarterNumericFee: 18e3,
     unit: "/month",
     notes: "Scheduled brand content & page hygiene"
   },
@@ -491,7 +917,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-6",
     service: "8 promotional reels",
     category: "Creative & Social",
+    filterGroup: "Design & Content",
     fee: "\u20B920,000",
+    numericFee: 2e4,
+    lastQuarterFee: "\u20B922,000",
+    lastQuarterNumericFee: 22e3,
     unit: "/month",
     notes: "Edited vertical reels from client or curated footage"
   },
@@ -499,7 +929,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-7",
     service: "10 graphic creatives",
     category: "Creative & Social",
+    filterGroup: "Design & Content",
     fee: "\u20B98,000",
+    numericFee: 8e3,
+    lastQuarterFee: "\u20B99,000",
+    lastQuarterNumericFee: 9e3,
     unit: "/month",
     notes: "Static offer, product highlight & festive templates"
   },
@@ -507,7 +941,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-8",
     service: "Influencer campaign coordination",
     category: "Influencer",
+    filterGroup: "Marketing",
     fee: "\u20B95,000",
+    numericFee: 5e3,
+    lastQuarterFee: "\u20B95,000",
+    lastQuarterNumericFee: 5e3,
     unit: "/campaign",
     notes: "Creator shortlisting, brief & shoot scheduling"
   },
@@ -515,7 +953,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-9",
     service: "Influencer video and upload",
     category: "Influencer",
+    filterGroup: "Marketing",
     fee: "\u20B912,000",
+    numericFee: 12e3,
+    lastQuarterFee: "\u20B912,500",
+    lastQuarterNumericFee: 12500,
     unit: "/creator",
     notes: "Coordination & content publishing workflow (creator fees separate)"
   },
@@ -523,7 +965,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-10",
     service: "Product / model launch campaign",
     category: "Campaigns",
+    filterGroup: "Marketing",
     fee: "\u20B920,000",
+    numericFee: 2e4,
+    lastQuarterFee: "\u20B922,000",
+    lastQuarterNumericFee: 22e3,
     unit: "/campaign",
     notes: "Dedicated new product/model unveiling & booking promotion"
   },
@@ -531,7 +977,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-11",
     service: "Demo / visit booking campaign",
     category: "Campaigns",
+    filterGroup: "Marketing",
     fee: "\u20B915,000",
+    numericFee: 15e3,
+    lastQuarterFee: "\u20B917,500",
+    lastQuarterNumericFee: 17500,
     unit: "/campaign",
     notes: "Targeted local appointment, demo or test-drive booking drive"
   },
@@ -539,7 +989,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-12",
     service: "Upgrade / exchange event campaign",
     category: "Campaigns",
+    filterGroup: "Marketing",
     fee: "\u20B920,000",
+    numericFee: 2e4,
+    lastQuarterFee: "\u20B920,000",
+    lastQuarterNumericFee: 2e4,
     unit: "/campaign",
     notes: "Promotional weekend event & upgrade valuation push"
   },
@@ -547,7 +1001,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-13",
     service: "Festive campaign",
     category: "Campaigns",
+    filterGroup: "Marketing",
     fee: "\u20B920,000",
+    numericFee: 2e4,
+    lastQuarterFee: "\u20B922,500",
+    lastQuarterNumericFee: 22500,
     unit: "/campaign",
     notes: "Seasonal offer rollout & customer footfall drive"
   },
@@ -555,7 +1013,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-14",
     service: "Catalog & stock rotation marketing",
     category: "Campaigns",
+    filterGroup: "Marketing",
     fee: "\u20B916,000",
+    numericFee: 16e3,
+    lastQuarterFee: "\u20B918,000",
+    lastQuarterNumericFee: 18e3,
     unit: "/month",
     notes: "Specialty inventory & pre-owned stock promotion"
   },
@@ -563,7 +1025,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-15",
     service: "Google Business Profile management",
     category: "Local Search",
+    filterGroup: "Marketing",
     fee: "\u20B96,000",
+    numericFee: 6e3,
+    lastQuarterFee: "\u20B96,500",
+    lastQuarterNumericFee: 6500,
     unit: "/month",
     notes: "Listing hygiene, updates & local Maps discovery"
   },
@@ -571,7 +1037,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-16",
     service: "Local SEO management",
     category: "Local Search",
+    filterGroup: "Marketing",
     fee: "\u20B912,000",
+    numericFee: 12e3,
+    lastQuarterFee: "\u20B913,500",
+    lastQuarterNumericFee: 13500,
     unit: "/month",
     notes: "Catchment keyword & regional search visibility"
   },
@@ -579,7 +1049,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-17",
     service: "Customer retention campaign",
     category: "Retention",
+    filterGroup: "Marketing",
     fee: "\u20B916,000",
+    numericFee: 16e3,
+    lastQuarterFee: "\u20B916,000",
+    lastQuarterNumericFee: 16e3,
     unit: "/month",
     notes: "Repeat customer & service centre booking outreach"
   },
@@ -587,31 +1061,47 @@ var RATE_CARD_ITEMS = [
     id: "rc-18",
     service: "Corporate / B2B campaign",
     category: "B2B / Institutional",
+    filterGroup: "Marketing",
     fee: "\u20B920,000",
+    numericFee: 2e4,
+    lastQuarterFee: "\u20B918,500",
+    lastQuarterNumericFee: 18500,
     unit: "/campaign",
     notes: "Institutional, corporate & commercial buyer acquisition"
   },
   {
     id: "rc-19",
     service: "Product & pitch presentation PPT",
-    category: "Sales Enablement",
+    category: "Presentations & Decks",
+    filterGroup: "Design & Content",
     fee: "\u20B96,000",
+    numericFee: 6e3,
+    lastQuarterFee: "\u20B96,500",
+    lastQuarterNumericFee: 6500,
     unit: "/presentation",
     notes: "Structured offering, product & pricing sales deck"
   },
   {
     id: "rc-20",
     service: "Sales training",
-    category: "Training",
+    category: "Sales Training",
+    filterGroup: "Training",
     fee: "\u20B950,000",
+    numericFee: 5e4,
+    lastQuarterFee: "\u20B945,000",
+    lastQuarterNumericFee: 45e3,
     unit: "/session",
     notes: "Product presentation, objection handling & deal closing"
   },
   {
     id: "rc-21",
     service: "Personality development training",
-    category: "Training",
+    category: "Executive Grooming",
+    filterGroup: "Training",
     fee: "\u20B950,000",
+    numericFee: 5e4,
+    lastQuarterFee: "\u20B945,000",
+    lastQuarterNumericFee: 45e3,
     unit: "/session",
     notes: "Grooming, communication & executive frontline etiquette"
   },
@@ -619,7 +1109,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-22",
     service: "Bulk SMS Marketing (10,000 SMS Package)",
     category: "Direct Messaging",
+    filterGroup: "Lead & Messaging",
     fee: "\u20B93,000",
+    numericFee: 3e3,
+    lastQuarterFee: "\u20B93,500",
+    lastQuarterNumericFee: 3500,
     unit: "/10,000 SMS (\u20B90.30/SMS)",
     notes: "Promotional/provider-supported transactional SMS; additional credits billed at admin-configured rate"
   },
@@ -627,7 +1121,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-23",
     service: "Additional Bulk SMS Credits",
     category: "Direct Messaging",
+    filterGroup: "Lead & Messaging",
     fee: "\u20B90.30",
+    numericFee: 0.3,
+    lastQuarterFee: "\u20B90.30",
+    lastQuarterNumericFee: 0.3,
     unit: "/SMS (admin configurable)",
     notes: "Calculated using admin-configured per-SMS rate; subject to provider & DLT conditions"
   },
@@ -635,7 +1133,11 @@ var RATE_CARD_ITEMS = [
     id: "rc-24",
     service: "WhatsApp Business Messaging Setup (One-Time Fee)",
     category: "WhatsApp Messaging",
+    filterGroup: "Lead & Messaging",
     fee: "\u20B94,999",
+    numericFee: 4999,
+    lastQuarterFee: "\u20B95,499",
+    lastQuarterNumericFee: 5499,
     unit: "/one-time setup",
     notes: "Setup & workflow configuration ONLY \u2014 strictly separate from per-message usage charges"
   },
@@ -643,103 +1145,155 @@ var RATE_CARD_ITEMS = [
     id: "rc-25",
     service: "WhatsApp Business Message Usage",
     category: "WhatsApp Messaging",
+    filterGroup: "Lead & Messaging",
     fee: "\u20B91.50",
+    numericFee: 1.5,
+    lastQuarterFee: "\u20B91.50",
+    lastQuarterNumericFee: 1.5,
     unit: "/message (billed separately)",
     notes: "Metered per message according to configured billing unit; provider API activated per client credentials"
   },
   {
     id: "rc-26",
     service: "Logo and Branding Design (Standalone Project)",
-    category: "Creative & Documentation",
+    category: "Creative & Branding",
+    filterGroup: "Design & Content",
     fee: "\u20B96,000",
+    numericFee: 6e3,
+    lastQuarterFee: "\u20B97,000",
+    lastQuarterNumericFee: 7e3,
     unit: "/project",
     notes: "Vector logo, mark variations, palette & high-res production files"
   },
   {
     id: "rc-27",
     service: "Logo and Branding Design (Monthly Retainer)",
-    category: "Creative & Documentation",
+    category: "Creative & Branding",
+    filterGroup: "Design & Content",
     fee: "\u20B910,000",
+    numericFee: 1e4,
+    lastQuarterFee: "\u20B911,000",
+    lastQuarterNumericFee: 11e3,
     unit: "/month",
     notes: "Continuous brand collateral, graphic asset updates & guidelines"
   },
   {
     id: "rc-28",
     service: "Social Media Thumbnail Design (5-Pack)",
-    category: "Creative & Documentation",
+    category: "Creative & Social",
+    filterGroup: "Design & Content",
     fee: "\u20B93,000",
+    numericFee: 3e3,
+    lastQuarterFee: "\u20B93,500",
+    lastQuarterNumericFee: 3500,
     unit: "/pack (5 creatives)",
     notes: "High-CTR YouTube, Instagram & Facebook promotional creatives"
   },
   {
     id: "rc-29",
     service: "Social Media Thumbnail Retainer",
-    category: "Creative & Documentation",
+    category: "Creative & Social",
+    filterGroup: "Design & Content",
     fee: "\u20B98,000",
+    numericFee: 8e3,
+    lastQuarterFee: "\u20B98,500",
+    lastQuarterNumericFee: 8500,
     unit: "/month (15 creatives)",
     notes: "Monthly continuous video thumbnail and social asset production"
   },
   {
     id: "rc-30",
     service: "Script Writing (3-Pack)",
-    category: "Creative & Documentation",
+    category: "Content & Scripting",
+    filterGroup: "Design & Content",
     fee: "\u20B94,000",
+    numericFee: 4e3,
+    lastQuarterFee: "\u20B94,500",
+    lastQuarterNumericFee: 4500,
     unit: "/pack (3 scripts)",
     notes: "Commercial video, reels, explainer & presentation scripts"
   },
   {
     id: "rc-31",
     service: "Script Writing Retainer",
-    category: "Creative & Documentation",
+    category: "Content & Scripting",
+    filterGroup: "Design & Content",
     fee: "\u20B912,000",
+    numericFee: 12e3,
+    lastQuarterFee: "\u20B912,000",
+    lastQuarterNumericFee: 12e3,
     unit: "/month (12 scripts)",
     notes: "Ongoing monthly video scripts, ad copy & commercial scripting"
   },
   {
     id: "rc-32",
     service: "PowerPoint Presentation (12 Slides)",
-    category: "Creative & Documentation",
+    category: "Presentations & Decks",
+    filterGroup: "Design & Content",
     fee: "\u20B96,000",
+    numericFee: 6e3,
+    lastQuarterFee: "\u20B96,500",
+    lastQuarterNumericFee: 6500,
     unit: "/presentation",
     notes: "Company profiles, pitch decks, sales presentations & proposals"
   },
   {
     id: "rc-33",
     service: "PowerPoint Deck Maintenance Retainer",
-    category: "Creative & Documentation",
+    category: "Presentations & Decks",
+    filterGroup: "Design & Content",
     fee: "\u20B914,000",
+    numericFee: 14e3,
+    lastQuarterFee: "\u20B913,000",
+    lastQuarterNumericFee: 13e3,
     unit: "/month",
     notes: "Monthly presentation updates, client pitch decks & revision support"
   },
   {
     id: "rc-34",
     service: "Excel Reports (Custom Automated Sheet)",
-    category: "Creative & Documentation",
+    category: "Excel & Reporting",
+    filterGroup: "Systems & Support",
     fee: "\u20B95,000",
+    numericFee: 5e3,
+    lastQuarterFee: "\u20B95,500",
+    lastQuarterNumericFee: 5500,
     unit: "/report sheet",
     notes: "Custom sales tracking, lead pipeline & inventory formula sheets"
   },
   {
     id: "rc-35",
     service: "Excel Reporting Retainer",
-    category: "Creative & Documentation",
+    category: "Excel & Reporting",
+    filterGroup: "Systems & Support",
     fee: "\u20B910,000",
+    numericFee: 1e4,
+    lastQuarterFee: "\u20B910,000",
+    lastQuarterNumericFee: 1e4,
     unit: "/month",
     notes: "Weekly data refresh, automated models & custom business calculations"
   },
   {
     id: "rc-36",
     service: "Additional Business Support (Task Sprint)",
-    category: "Creative & Documentation",
+    category: "Business Support",
+    filterGroup: "Systems & Support",
     fee: "\u20B94,000",
+    numericFee: 4e3,
+    lastQuarterFee: "\u20B94,500",
+    lastQuarterNumericFee: 4500,
     unit: "/10-hour sprint",
     notes: "Data entry, document formatting, CRM hygiene & customer enquiry sorting"
   },
   {
     id: "rc-37",
     service: "Additional Business Support Retainer",
-    category: "Creative & Documentation",
+    category: "Business Support",
+    filterGroup: "Systems & Support",
     fee: "\u20B98,000",
+    numericFee: 8e3,
+    lastQuarterFee: "\u20B98,500",
+    lastQuarterNumericFee: 8500,
     unit: "/month (25 hours)",
     notes: "Dedicated monthly operational and administrative business assistance"
   }
@@ -766,174 +1320,94 @@ var ENQUIRY_TYPE_OPTIONS = [
 ];
 
 // src/utils/agentMarkdown.ts
-function buildMarkdownForRoute(pathname) {
-  const cleaned = pathname.replace(/\/+$/, "") || "/";
-  const commonFooter = `
----
-## Official Contact & Links
-- **Website**: ${OFFICIAL_CONTACT.domain}
-- **Contact Lead**: ${OFFICIAL_CONTACT.contactName}
-- **Email**: [${OFFICIAL_CONTACT.email}](mailto:${OFFICIAL_CONTACT.email})
-- **WhatsApp Connect**: [Join Official AKYIN Channel](${OFFICIAL_CONTACT.whatsappUrl})
-- **Service Availability**: ${OFFICIAL_CONTACT.regionIndicator} \u2014 ${OFFICIAL_CONTACT.internationalSupportLine}
-- **Follow AKYIN**: [Facebook \u2013 Follow AKYIN](${OFFICIAL_CONTACT.marketingSocials[0].url}) | [YouTube \u2013 Subscribe to AKYIN Marketing](${OFFICIAL_CONTACT.marketingSocials[1].url}) | [Instagram \u2013 Follow AKYIN Ventures](${OFFICIAL_CONTACT.marketingSocials[2].url}) | [WhatsApp \u2013 Join AKYIN Updates](${OFFICIAL_CONTACT.marketingSocials[3].url})
-- **Key Pages**: [About](/about) | [Ventures](/ventures) | [Services](/ventures/marketing) | [Pricing](/pricing) | [Advisory](/advisory) | [Contact](/contact) | [Terms](/terms) | [Privacy](/privacy) | [Sitemap](/sitemap)
-- **Agent Endpoints**: [/llms.txt](/llms.txt) | [/.well-known/mcp/server-card.json](/.well-known/mcp/server-card.json) | [/robots.txt](/robots.txt)
-`;
-  if (cleaned === "/pricing") {
-    const rateLines = RATE_CARD_ITEMS.map(
-      (r) => `| ${r.service} | ${r.category} | ${r.fee}${r.unit} INR | ${r.notes} |`
+function buildMarkdownForRoute(rawPath) {
+  const path3 = (rawPath || "/").split("?")[0].replace(/\/+$/, "") || "/";
+  if (path3 === "/pricing") {
+    const rateRows = RATE_CARD_ITEMS.map(
+      (item) => `- **${item.service}** (${item.category}): ${item.fee} (${item.unit}) \u2014 ${item.notes}`
     ).join("\n");
-    return `# AKYIN Ventures \u2014 Transparent Standalone Service Pricing (INR)
-
-> Every AKYIN MARKETINGS service is 100% standalone\u2014select only what you need with zero compulsory bundles. Advertising budgets are paid directly to Meta or Google by clients.
-
-## Key Standalone Service Highlights
-- **Meta Ads Management**: \u20B940,000 / month ([/services/meta-ads-management](/services/meta-ads-management))
-- **Lead Filtering & Qualification**: \u20B924,000 / month ([/services/lead-filtering](/services/lead-filtering))
-- **Bulk SMS Marketing**: \u20B93,000 for 10,000 SMS credits \xB7 \u20B90.30/SMS ([/services/bulk-sms](/services/bulk-sms))
-- **WhatsApp Business Messaging Setup**: \u20B94,999 one-time setup \xB7 Usage billed separately at \u20B91.50/msg ([/services/whatsapp-business-setup](/services/whatsapp-business-setup))
-- **Commercial & Dealership Sales Training**: \u20B950,000 / session ([/services/commercial-dealership-sales-training](/services/commercial-dealership-sales-training))
-- **1-on-1 Business Advisory Consultation**: \u20B93,998 / 30-min IST session ([Book Advisory](/advisory))
-
-## Standalone Service Rate Schedule
-| Service | Category | Fee (INR) | Scope Notes |
-|---|---|---|---|
-${rateLines}
-${commonFooter}`;
+    return [
+      `# AKYIN Standalone Service Pricing & Rate Card (INR)`,
+      ``,
+      `Transparent standalone pricing for marketing, creative production, lead qualification, CRM systems, and training across India and the UAE.`,
+      ``,
+      `## Standalone Service Rate Card (${RATE_CARD_ITEMS.length} Services)`,
+      rateRows,
+      ``,
+      `## Official Contact`,
+      `- Website: ${OFFICIAL_CONTACT.domain}`,
+      `- Email: ${OFFICIAL_CONTACT.email}`,
+      `- Positioning: ${OFFICIAL_CONTACT.internationalSupportLine}`
+    ].join("\n");
   }
-  if (cleaned === "/marketing/automotive") {
-    return `# AKYIN Marketing \u2014 Automotive Dealership Growth Division
-
-> Standalone showroom marketing, test-drive acquisition, two-tier lead qualification, and floor sales coaching engineered for automotive dealerships.
-
-## Core Standalone Automotive Capabilities
-- **Online Lead Generation** ([/services/lead-generation](/services/lead-generation)) & **Lead Filtering & Qualification** ([/services/lead-filtering](/services/lead-filtering)) delivered independently for clean showroom accountability.
-- **Test-Drive Lead Generation** ([/services/test-drive-lead-generation](/services/test-drive-lead-generation)) & **Showroom Launch / Exchange Event Campaigns** ([/services/dealer-launch-exchange-campaigns](/services/dealer-launch-exchange-campaigns)).
-- **Commercial & Dealership Sales Training**: \u20B950,000 / session ([View Full Pricing](/pricing)).
-${commonFooter}`;
+  if (path3 === "/marketing" || path3 === "/ventures/marketing") {
+    const serviceLines = MARKETING_SERVICES.map(
+      (svc) => `- **${svc.number}. ${svc.title}** (${svc.categoryLabel}): ${svc.summary}`
+    ).join("\n");
+    return [
+      `# AKYIN Marketing \u2014 Standalone Growth & Creative Services`,
+      ``,
+      `Build Visibility. Attract Customers. Grow Your Business.`,
+      ``,
+      `## Core Marketing & CRM Services`,
+      serviceLines,
+      ``,
+      `- Interactive Pricing & Quotation Builder: ${OFFICIAL_CONTACT.domain}/pricing`,
+      `- Contact: ${OFFICIAL_CONTACT.email}`
+    ].join("\n");
   }
-  if (cleaned === "/ventures/publishing") {
+  if (path3 === "/marketing/automotive") {
+    return [
+      `# AKYIN Automotive Marketing`,
+      ``,
+      `More Enquiries. Better Follow-up. Stronger Dealership Sales.`,
+      ``,
+      `Specialized dealership lead generation, WhatsApp showroom follow-up systems, commercial sales training, and pipeline qualification for automotive groups in India and the UAE.`,
+      ``,
+      `- Pricing & Custom Dealership Quotations: ${OFFICIAL_CONTACT.domain}/pricing`,
+      `- Advisory Desk: ${OFFICIAL_CONTACT.domain}/advisory`,
+      `- Contact: ${OFFICIAL_CONTACT.email}`
+    ].join("\n");
+  }
+  if (path3 === "/ventures/publishing") {
     const bookLines = PUBLISHING_BOOKS.map(
-      (b) => `- **${b.number}. ${b.title}** \u2014 *${b.subtitle}* by ${b.author} ([View on Amazon](${b.amazonUrl}))`
+      (book) => `- **${book.title}** by ${book.author} \u2014 ${book.subtitle} ([Amazon](${book.amazonUrl}))`
     ).join("\n");
     const digitalLines = GUMROAD_DIGITAL_PRODUCTS.map(
-      (p) => `- **${p.number}. ${p.shortTitle}** \u2014 ${p.description} ([Get This Product](${p.gumroadUrl}))`
+      (prod) => `- **${prod.title}** \u2014 ${prod.description} ([Gumroad](${prod.gumroadUrl}))`
     ).join("\n");
-    return `# AKYIN Publishing \u2014 Ideas That Inspire. Knowledge That Empowers.
-
-> Explore books, practical guides and digital resources published by AKYIN.
-
-## Explore Our Books on Amazon
-${bookLines}
-
-## Digital Guides & Productivity Tools
-${digitalLines}
-
-## Explore More & Storefronts
-- [Explore AKYIN on Pinterest](${PUBLISHING_LINKS.pinterest})
-- [Amazon Author Store](${PUBLISHING_LINKS.amazonAuthorStore})
-- [Google Play Books \u2014 THE DISCIPLINE CODE](${PUBLISHING_LINKS.googlePlayDisciplineCode})
-${commonFooter}`;
+    return [
+      `# AKYIN Publishing \u2014 Books & Digital Assets`,
+      ``,
+      `## Published Titles`,
+      bookLines,
+      ``,
+      `## Digital Playbooks & Toolkits`,
+      digitalLines
+    ].join("\n");
   }
-  if (cleaned === "/ventures/marketing") {
-    const catLines = SERVICE_MARKETPLACE_CATEGORIES.map((c, idx) => `${idx + 1}. **${c}**`).join("\n");
-    return `# AKYIN MARKETINGS \u2014 10-Category Standalone Service Marketplace
-
-> Choose individual marketing, design, documentation, reporting, messaging, CRM, and training services\u2014zero forced bundles.
-
-## 10 Standalone Service Categories
-${catLines}
-
-- **Automotive Division**: [AKYIN Automotive Marketing](/marketing/automotive)
-- **Pricing & Quotation Builder**: [View Transparent Standalone Pricing](/pricing)
-${commonFooter}`;
-  }
-  if (cleaned === "/terms" || cleaned === "/privacy") {
-    return `# AKYIN Ventures \u2014 Terms of Service & Privacy Policy
-
-## Terms of Service
-1. **Parent Group Attribution**: akyin.com represents AKYIN Ventures and its seven operating verticals. Third-party marketplaces (Amazon, Google Play Books, Shopify) and clients (AutoClub) are explicitly distinguished.
-2. **Direct Platform Ad Billing**: Clients pay Meta and Google advertising spend directly to those platforms. Agency fees cover strategy, setup, management, and qualification only.
-3. **Standalone Service Separation**: Every service is strictly standalone. Lead Generation and Lead Filtering are independently selectable. Bulk SMS and WhatsApp setup vs. per-message charges remain transparently itemized.
-
-## Privacy Policy
-- Visitor enquiries are validated client-side and transmitted directly to AKYIN Ventures' authorized workspace desk or user-selected WhatsApp/Email apps.
-- AKYIN Ventures never sells or brokers contact data to third parties.
-- Contact [connect@akyin.com](mailto:connect@akyin.com) or [WhatsApp Connect](${OFFICIAL_CONTACT.whatsappUrl}) for data requests.
-${commonFooter}`;
-  }
-  if (cleaned === "/about") {
-    return `# About AKYIN Ventures \u2014 One Vision. Multiple Business Ventures.
-
-AKYIN Ventures operates specialized operating businesses alongside a 10-category standalone marketing marketplace grounded in 16 years of commercial & automotive industry experience (mass-market to luxury retail).
-
-- **Owned Verticals**: AKYIN Publishing, AKYIN MARKETINGS, AKYIN Store (AKYIN Thrift), AICalc.in, Kartigo.online, BizNXT.online, Budget Bazaar.
-- **Security & Integrity**: Strict CSP rules, URI allowlisting, schema-validated forms, and zero-broker enquiry routing.
-${commonFooter}`;
-  }
-  if (cleaned === "/advisory") {
-    return `# AKYIN Business Advisory \u2014 Consultation Booking
-
-> Your Business. Your Vision. A Clearer Direction.
-
-- **Format**: 1-on-1 Strategic Consultation (30-minute slots, Asia/Kolkata IST).
-- **Consultation Fee**: \u20B93,998 INR per session (confirmed before slot lock).
-- **Focus Areas**: Business feasibility, sales team conversion, agency growth roadmap, and venture planning.
-${commonFooter}`;
-  }
-  if (cleaned === "/contact") {
-    return `# Contact AKYIN Ventures \u2014 Central Enquiry Desk
-
-Reach our corporate desk or any operating vertical directly:
-
-- **Corporate Email**: [connect@akyin.com](mailto:connect@akyin.com)
-- **WhatsApp Connect**: [Join Official AKYIN Channel](${OFFICIAL_CONTACT.whatsappUrl})
-- **Booking Desk**: [Schedule Business Advisory](/advisory)
-${commonFooter}`;
-  }
-  if (cleaned === "/tools") {
-    return `# AKYIN Business, Marketing & Sales Calculators Suite (20 Free Tools)
-
-> Interactive marketing ROI, ROAS, CAC, CPL, break-even, GST, pricing, margin, commission, and consultation workflow tools by AKYIN Ventures.
-
-- **Marketing Calculators**: ROAS, CPL, CAC, Conversion Rate, Agency Value ROI, Ad Budget Planner
-- **Sales & Finance Calculators**: Profit Margin, Break-Even Units, Discount Impact, Sales Commission, GST Calculator (India 5%/12%/18%/28%)
-- **Growth & Lead Ops Tools**: Follow-up SLA Estimator, Quotation Estimator, Service Finder, Appointment Slot Finder (/advisory), and Direct Enquiry Dispatcher (/contact)
-${commonFooter}`;
-  }
-  if (cleaned === "/insights") {
-    return `# AKYIN Ventures \u2014 Insights & Business Philosophy
-
-> Operational perspectives across performance marketing, automotive dealership test-drive conversion, publishing, retail positioning, and B2B digital commerce.
-
-- Explore structured growth essays and real-time automotive dealership industry trends at [Insights](/insights).
-- For 1-on-1 execution advice, schedule an [IST Business Advisory session](/advisory).
-${commonFooter}`;
-  }
-  const ventureList = VENTURES_PORTFOLIO.map(
-    (v) => `- **${v.code}. ${v.name}** (${v.sector}): ${v.description} \u2014 [Internal Page](${OFFICIAL_CONTACT.domain}${v.route})${v.externalUrl ? ` | [Live Platform](${v.externalUrl})` : ""}`
+  const ventureLines = VENTURES_PORTFOLIO.map(
+    (v) => `- **${v.name}** (${v.sector}): ${v.description} -> ${OFFICIAL_CONTACT.domain}${v.route}`
   ).join("\n");
-  return `# AKYIN Ventures \u2014 Building Ideas Into Businesses
-
-> Multi-business corporate group and standalone marketing service marketplace operating across digital marketing, publishing, fashion retail, AI tools, B2B supply, value retail, and consulting.
-
-## Operating Verticals
-${ventureList}
-
-## Standalone Agency & Consultation Highlights (INR)
-- **Meta Ads Management**: \u20B940,000 / month
-- **Lead Filtering & Qualification**: \u20B924,000 / month
-- **Bulk SMS Marketing**: \u20B93,000 (10,000 SMS credits \xB7 \u20B90.30/SMS)
-- **WhatsApp Business Setup**: \u20B94,999 one-time setup (separate from \u20B91.50/msg usage)
-- **Commercial & Dealership Sales Training**: \u20B950,000 / session
-- **Business Advisory Session (30 min IST)**: \u20B93,998 / session
-- See full standalone service marketplace on [Services](/ventures/marketing) & [Pricing Page](/pricing)
-
-## External Platforms & Publishing
-- [AICalc.in](${EXTERNAL_VERTICAL_URLS.aicalc})
-- [Google Play Books \u2014 THE DISCIPLINE CODE](${PUBLISHING_LINKS.googlePlayDisciplineCode}) | [Amazon Author Store](${PUBLISHING_LINKS.amazonAuthorStore})
-${commonFooter}`;
+  return [
+    `# ${OFFICIAL_CONTACT.parentBrand} \u2014 Multi-Business Group & Marketing Agency`,
+    ``,
+    `${OFFICIAL_CONTACT.internationalPositioning} ${OFFICIAL_CONTACT.internationalSupportLine}`,
+    ``,
+    `## Ventures & Core Divisions`,
+    ventureLines,
+    ``,
+    `## Key Routes`,
+    `- Standalone Marketing Services: ${OFFICIAL_CONTACT.domain}/marketing`,
+    `- Automotive Dealership Marketing: ${OFFICIAL_CONTACT.domain}/marketing/automotive`,
+    `- Transparent INR Rate Card & Quotation Builder: ${OFFICIAL_CONTACT.domain}/pricing`,
+    `- 1-on-1 Business Advisory: ${OFFICIAL_CONTACT.domain}/advisory`,
+    `- AKYIN Publishing: ${OFFICIAL_CONTACT.domain}/ventures/publishing`,
+    ``,
+    `## Contact`,
+    `- Email: ${OFFICIAL_CONTACT.email}`,
+    `- Contact Lead: ${OFFICIAL_CONTACT.contactName}`
+  ].join("\n");
 }
 
 // server/routes.ts
@@ -1016,6 +1490,44 @@ var PAYMENT_CATALOG_BY_SKU = {
 import crypto from "crypto";
 var SESSION_TTL_MS = 8 * 60 * 60 * 1e3;
 var SCRYPT_KEYLEN = 64;
+var COMMON_WEAK_PASSWORDS = /* @__PURE__ */ new Set([
+  "password",
+  "password123",
+  "admin123",
+  "admin@123",
+  "welcome123",
+  "qwerty123",
+  "12345678",
+  "123456789",
+  "akyin1234",
+  "letmein123",
+  "changeme1"
+]);
+function validatePasswordStrength(password, email) {
+  if (typeof password !== "string") {
+    return { valid: false, message: "Password is required." };
+  }
+  if (password.length < 8 || password.length > 128) {
+    return { valid: false, message: "Password must be between 8 and 128 characters." };
+  }
+  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    return {
+      valid: false,
+      message: "Password must include at least one uppercase letter, one lowercase letter, one number, and one special character."
+    };
+  }
+  const lower = password.toLowerCase();
+  if (COMMON_WEAK_PASSWORDS.has(lower)) {
+    return { valid: false, message: "Please choose a stronger, non-common password." };
+  }
+  if (email) {
+    const localPart = email.split("@")[0]?.trim().toLowerCase();
+    if (localPart && localPart.length >= 3 && lower.includes(localPart)) {
+      return { valid: false, message: "Password must not contain your email address." };
+    }
+  }
+  return { valid: true };
+}
 function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString("hex");
   const derived = crypto.scryptSync(password, salt, SCRYPT_KEYLEN).toString("hex");
@@ -1041,6 +1553,79 @@ function hashSessionToken(rawToken) {
 function toPublicUser(user) {
   const { passwordHash: _ignored, ...safe } = user;
   return safe;
+}
+var LOGIN_WINDOW_MS = 15 * 60 * 1e3;
+var LOGIN_LOCKOUT_MS = 15 * 60 * 1e3;
+var MAX_LOGIN_FAILURES = 5;
+var loginFailureMap = /* @__PURE__ */ new Map();
+function pruneLoginFailures(now) {
+  if (loginFailureMap.size <= 500) return;
+  for (const [k, st] of loginFailureMap.entries()) {
+    if (st.lockedUntil <= now && now - st.firstFailureAt > LOGIN_WINDOW_MS) {
+      loginFailureMap.delete(k);
+    }
+  }
+}
+function getThrottleKeys(ip, email) {
+  const cleanIp = ip || "unknown";
+  const cleanEmail = (email || "").trim().toLowerCase() || "anonymous";
+  return [`acct:${cleanEmail}`, `ipacct:${cleanIp}|${cleanEmail}`];
+}
+function checkLoginThrottle(ip, email) {
+  const now = Date.now();
+  for (const key of getThrottleKeys(ip, email)) {
+    const st = loginFailureMap.get(key);
+    if (!st) continue;
+    if (st.lockedUntil > now) {
+      return {
+        allowed: false,
+        retryAfterSec: Math.max(1, Math.ceil((st.lockedUntil - now) / 1e3)),
+        reason: "Account temporarily locked due to repeated failed sign-in attempts. Try again later.",
+        locked: true
+      };
+    }
+    if (now - st.firstFailureAt > LOGIN_WINDOW_MS) {
+      loginFailureMap.delete(key);
+      continue;
+    }
+    if (st.nextAllowedAt > now) {
+      return {
+        allowed: false,
+        retryAfterSec: Math.max(1, Math.ceil((st.nextAllowedAt - now) / 1e3)),
+        reason: "Please wait briefly before attempting another sign-in.",
+        locked: false
+      };
+    }
+  }
+  return { allowed: true };
+}
+function recordLoginFailure(ip, email) {
+  const now = Date.now();
+  pruneLoginFailures(now);
+  let maxFailures = 0;
+  let lockedNow = false;
+  for (const key of getThrottleKeys(ip, email)) {
+    const prev = loginFailureMap.get(key);
+    const activeWindow = prev && now - prev.firstFailureAt <= LOGIN_WINDOW_MS;
+    const failures = activeWindow ? prev.failures + 1 : 1;
+    const firstFailureAt = activeWindow ? prev.firstFailureAt : now;
+    const isLocked = failures >= MAX_LOGIN_FAILURES;
+    const backoffMs = failures >= 3 ? Math.min(1e4, 1e3 * 2 ** (failures - 2)) : 0;
+    loginFailureMap.set(key, {
+      failures,
+      firstFailureAt,
+      nextAllowedAt: now + backoffMs,
+      lockedUntil: isLocked ? now + LOGIN_LOCKOUT_MS : 0
+    });
+    if (failures > maxFailures) maxFailures = failures;
+    if (isLocked) lockedNow = true;
+  }
+  return { failures: maxFailures, lockedNow };
+}
+function clearLoginFailures(ip, email) {
+  for (const key of getThrottleKeys(ip, email)) {
+    loginFailureMap.delete(key);
+  }
 }
 var ROLE_PERMISSIONS = {
   "Super Admin": /* @__PURE__ */ new Set([
@@ -1080,6 +1665,42 @@ var ROLE_PERMISSIONS = {
 function hasPermission(role, resource) {
   return ROLE_PERMISSIONS[role]?.has(resource) ?? false;
 }
+function isLeadSupervisorRole(role) {
+  return role === "Super Admin" || role === "Sales Manager";
+}
+function canAccessLeadRecord(user, lead) {
+  if (isLeadSupervisorRole(user.role)) return true;
+  return lead.assignedToUserId === user.id || lead.createdByUserId === user.id;
+}
+function canAccessAppointmentRecord(user, appt) {
+  if (isLeadSupervisorRole(user.role)) return true;
+  return appt.createdByUserId === user.id;
+}
+function canManageScheduleSettings(role) {
+  return role === "Super Admin" || role === "Sales Manager";
+}
+function canAccessClientRecord(user, client) {
+  if (user.role === "Super Admin" || user.role === "Sales Manager" || user.role === "Finance Manager") {
+    return true;
+  }
+  if (client.createdByUserId && client.createdByUserId === user.id) {
+    return true;
+  }
+  return Boolean(client.showInTicker && !client.email && !client.phone && !client.createdByUserId);
+}
+function canModifyClientRecord(user, client) {
+  if (user.role === "Super Admin" || user.role === "Sales Manager" || user.role === "Finance Manager") {
+    return true;
+  }
+  return Boolean(client.createdByUserId && client.createdByUserId === user.id);
+}
+function revokeUserSessions(db, userId, exceptTokenHash) {
+  const before = (db.sessions || []).length;
+  db.sessions = (db.sessions || []).filter(
+    (s) => s.userId !== userId || (exceptTokenHash ? s.tokenHash === exceptTokenHash : false)
+  );
+  return before - db.sessions.length;
+}
 function createSessionForUser(db, user) {
   const now = Date.now();
   db.sessions = (db.sessions || []).filter((s) => Date.parse(s.expiresAt) > now);
@@ -1105,7 +1726,7 @@ function extractBearerToken(req) {
 function makeAuthMiddleware(readDbFn) {
   return (req, res, next) => {
     const rawToken = extractBearerToken(req);
-    if (!rawToken) {
+    if (!rawToken || !rawToken.startsWith("aky_") || rawToken.length < 36) {
       res.status(401).json({
         error: "Authentication required. Sign in at /admin to continue.",
         code: "AUTH_REQUIRED"
@@ -1132,6 +1753,17 @@ function makeAuthMiddleware(readDbFn) {
         code: "ACCOUNT_DISABLED"
       });
       return;
+    }
+    if (user.passwordChangedAt) {
+      const pwChangedMs = Date.parse(user.passwordChangedAt);
+      const sessionCreatedMs = Date.parse(session.createdAt);
+      if (Number.isFinite(pwChangedMs) && Number.isFinite(sessionCreatedMs) && sessionCreatedMs < pwChangedMs) {
+        res.status(401).json({
+          error: "Session invalidated due to password change. Please sign in again.",
+          code: "SESSION_INVALID"
+        });
+        return;
+      }
     }
     req.suiteUser = toPublicUser(user);
     req.suiteTokenHash = tokenHash;
@@ -1954,7 +2586,26 @@ function slugifyServiceName(value) {
   return String(value || "").toLowerCase().trim().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "service";
 }
 function getDataDir() {
-  return process.env.AKYIN_DATA_DIR ? path.resolve(process.env.AKYIN_DATA_DIR) : path.resolve(process.cwd(), ".akyin-data");
+  const resolved = process.env.AKYIN_DATA_DIR ? path.resolve(process.env.AKYIN_DATA_DIR) : path.resolve(process.cwd(), ".akyin-data");
+  const cwd = process.cwd();
+  const forbiddenDirs = [
+    path.resolve(cwd, "public"),
+    path.resolve(cwd, "dist"),
+    path.resolve(cwd, "src")
+  ];
+  for (const forbidden of forbiddenDirs) {
+    if (resolved === forbidden || resolved.startsWith(forbidden + path.sep)) {
+      throw new Error(`Unsafe AKYIN_DATA_DIR location inside web root: ${resolved}`);
+    }
+  }
+  return resolved;
+}
+function ensurePrivateDir(dirPath) {
+  fs.mkdirSync(dirPath, { recursive: true, mode: 448 });
+  try {
+    fs.chmodSync(dirPath, 448);
+  } catch {
+  }
 }
 function getDbFilePath() {
   return path.join(getDataDir(), "suite-db.json");
@@ -3910,10 +4561,15 @@ function buildEmptyDatabase() {
 function backupDatabaseFile(filePath, reasonTag) {
   if (!fs.existsSync(filePath)) return;
   const backupsDir = path.join(getDataDir(), "backups");
-  fs.mkdirSync(backupsDir, { recursive: true });
+  ensurePrivateDir(backupsDir);
   const stamp = (/* @__PURE__ */ new Date()).toISOString().replace(/[:.]/g, "-");
-  const backupPath = path.join(backupsDir, `suite-db-${reasonTag}-${stamp}.json`);
+  const safeTag = reasonTag.replace(/[^a-zA-Z0-9_-]/g, "");
+  const backupPath = path.join(backupsDir, `suite-db-${safeTag}-${stamp}.json`);
   fs.copyFileSync(filePath, backupPath);
+  try {
+    fs.chmodSync(backupPath, 384);
+  } catch {
+  }
 }
 function migrateDatabaseIfNeeded(raw, dbFilePath) {
   const oldVersion = typeof raw.schemaVersion === "number" ? raw.schemaVersion : 0;
@@ -4091,7 +4747,7 @@ var writeQueue = Promise.resolve();
 function readDb() {
   const dataDir = getDataDir();
   const dbPath = getDbFilePath();
-  fs.mkdirSync(dataDir, { recursive: true });
+  ensurePrivateDir(dataDir);
   if (!fs.existsSync(dbPath)) {
     const fresh = buildEmptyDatabase();
     writeDbAtomic(fresh);
@@ -4116,13 +4772,17 @@ function readDb() {
 function writeDbAtomic(db) {
   const dataDir = getDataDir();
   const dbPath = getDbFilePath();
-  fs.mkdirSync(dataDir, { recursive: true });
+  ensurePrivateDir(dataDir);
   const tempPath = path.join(
     dataDir,
     `suite-db.${process.pid}.${Date.now()}.${crypto3.randomBytes(3).toString("hex")}.tmp`
   );
-  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), "utf8");
+  fs.writeFileSync(tempPath, JSON.stringify(db, null, 2), { encoding: "utf8", mode: 384 });
   fs.renameSync(tempPath, dbPath);
+  try {
+    fs.chmodSync(dbPath, 384);
+  } catch {
+  }
 }
 function withDbMutation(mutator) {
   const task = writeQueue.then(async () => {
@@ -4348,6 +5008,50 @@ function startSubscriptionReminderScheduler() {
 function stripControls(value) {
   return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
 }
+function isSafeHttpUrl(rawUrl) {
+  const trimmed = String(rawUrl || "").trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("//")) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) return false;
+    return parsed.protocol === "https:" || parsed.protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+var optionalSafeUrlSchema = z2.string().trim().max(240).refine((v) => !v || isSafeHttpUrl(v), "URL must use http:// or https:// without credentials.");
+var abuseAlertCooldowns = /* @__PURE__ */ new Map();
+async function recordSecurityEvent(params) {
+  try {
+    await withDbMutation(async (db) => {
+      appendAuditLog(db, {
+        actorId: params.actorId,
+        actorName: params.actorName,
+        actorRole: params.actorRole,
+        action: params.action,
+        targetId: params.targetId,
+        summary: stripControls(params.summary).slice(0, 300)
+      });
+      if (params.alertSubject) {
+        const now = Date.now();
+        const cooldownKey = `${params.action}:${params.targetId}`;
+        const lastAlert = abuseAlertCooldowns.get(cooldownKey) ?? 0;
+        if (now - lastAlert > 5 * 60 * 1e3) {
+          abuseAlertCooldowns.set(cooldownKey, now);
+          await dispatchNotification(db, {
+            event: "enquiry_received",
+            subject: `[AKYIN Security Alert] ${stripControls(params.alertSubject).slice(0, 120)}`,
+            body: `${stripControls(params.summary)}
+Action: ${params.action}
+Target: ${params.targetId}`
+          });
+        }
+      }
+    });
+  } catch {
+  }
+}
 function sanitizeCsvCell(raw) {
   const str = String(raw ?? "");
   const trimmedLeading = str.replace(/[\r\n]+/g, " ");
@@ -4535,6 +5239,15 @@ async function handleRazorpayWebhook(req, res) {
   const signature = String(req.headers["x-razorpay-signature"] || "").trim();
   const rawBody = Buffer.isBuffer(req.body) ? req.body : Buffer.from(JSON.stringify(req.body || {}));
   if (!verifyRazorpayWebhookSignature(rawBody, signature, webhookSecret)) {
+    void recordSecurityEvent({
+      actorId: req.ip || "unknown",
+      actorName: "Razorpay Webhook Caller",
+      actorRole: "Webhook",
+      action: "INVALID_WEBHOOK_SIGNATURE",
+      targetId: "/api/razorpay/webhook",
+      summary: "Rejected Razorpay webhook with invalid HMAC-SHA256 signature.",
+      alertSubject: "Invalid Razorpay Webhook Signature Detected"
+    });
     res.status(400).json({ error: "Invalid webhook signature.", code: "INVALID_WEBHOOK_SIGNATURE" });
     return;
   }
@@ -4655,8 +5368,17 @@ Mode: ${creds?.mode || "test"}`
 }
 function createSimpleRateLimiter(windowMs, max, code, message) {
   const buckets = /* @__PURE__ */ new Map();
+  let lastPrune = Date.now();
   return (req, res, next) => {
     const now = Date.now();
+    if (now - lastPrune > windowMs || buckets.size > 2e3) {
+      for (const [k, v] of buckets.entries()) {
+        if (v.resetAt <= now) {
+          buckets.delete(k);
+        }
+      }
+      lastPrune = now;
+    }
     const key = req.ip || req.socket.remoteAddress || "unknown";
     const cur = buckets.get(key);
     if (!cur || cur.resetAt <= now) {
@@ -4665,6 +5387,19 @@ function createSimpleRateLimiter(windowMs, max, code, message) {
       return;
     }
     if (cur.count >= max) {
+      const retryAfterSec = Math.max(1, Math.ceil((cur.resetAt - now) / 1e3));
+      res.setHeader("Retry-After", String(retryAfterSec));
+      if (cur.count === max) {
+        void recordSecurityEvent({
+          actorId: key,
+          actorName: "Rate Limit Guard",
+          actorRole: "Public",
+          action: "RATE_LIMIT_EXCEEDED",
+          targetId: req.path,
+          summary: `Triggered ${code} limit on ${req.method} ${req.path} from IP ${key}.`
+        });
+      }
+      cur.count += 1;
       res.status(429).json({ error: message, code });
       return;
     }
@@ -4692,6 +5427,18 @@ function registerSuiteRoutes(app) {
     "BOOKING_RATE_LIMITED",
     "Too many booking requests. Please wait a minute and retry."
   );
+  const quoteLimiter = createSimpleRateLimiter(
+    6e4,
+    30,
+    "QUOTE_RATE_LIMITED",
+    "Too many quotation requests. Wait 60 seconds and retry."
+  );
+  const paymentLimiter = createSimpleRateLimiter(
+    6e4,
+    20,
+    "PAYMENT_RATE_LIMITED",
+    "Too many payment requests. Wait 60 seconds and retry."
+  );
   app.get("/api/auth/status", (_req, res) => {
     const db = readDb();
     res.json({
@@ -4711,6 +5458,11 @@ function registerSuiteRoutes(app) {
       res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid setup data." });
       return;
     }
+    const strength = validatePasswordStrength(parsed.data.password, parsed.data.email);
+    if (!strength.valid) {
+      res.status(400).json({ error: strength.message, code: "WEAK_PASSWORD" });
+      return;
+    }
     try {
       const result = await withDbMutation((db) => {
         if (db.users.length > 0) {
@@ -4728,7 +5480,8 @@ function registerSuiteRoutes(app) {
           passwordHash: hashPassword(parsed.data.password),
           createdAt: nowIso,
           updatedAt: nowIso,
-          lastLoginAt: nowIso
+          lastLoginAt: nowIso,
+          passwordChangedAt: nowIso
         };
         db.users.push(user);
         const { rawToken, session } = createSessionForUser(db, user);
@@ -4753,36 +5506,58 @@ function registerSuiteRoutes(app) {
   });
   app.post("/api/auth/login", authRateLimiter, async (req, res) => {
     const schema = z2.object({
-      email: z2.string().trim().max(160).optional().default(""),
+      email: z2.string().trim().email().max(160),
       password: z2.string().min(1).max(128)
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: "Provide email and password." });
+      res.status(400).json({ error: "Provide a valid administrator email and password." });
+      return;
+    }
+    const clientIp = req.ip || req.socket.remoteAddress || "unknown";
+    const cleanEmail = stripControls(parsed.data.email).toLowerCase();
+    const throttle = checkLoginThrottle(clientIp, cleanEmail);
+    if (!throttle.allowed) {
+      res.setHeader("Retry-After", String(throttle.retryAfterSec));
+      res.status(429).json({
+        error: throttle.reason,
+        code: throttle.locked ? "ACCOUNT_LOCKED" : "LOGIN_THROTTLED"
+      });
       return;
     }
     try {
-      const result = await withDbMutation((db) => {
+      const result = await withDbMutation(async (db) => {
         if (db.users.length === 0) {
           const err = new Error("No admin user configured yet. Complete initial owner setup.");
           err.statusCode = 400;
           throw err;
         }
-        const cleanEmail = parsed.data.email.trim().toLowerCase();
-        const user = cleanEmail ? db.users.find((u) => u.email.toLowerCase() === cleanEmail) : db.users.find((u) => u.role === "Super Admin");
+        const user = db.users.find((u) => u.email.toLowerCase() === cleanEmail);
         if (!user || !user.active || !verifyPassword(parsed.data.password, user.passwordHash)) {
+          const failState = recordLoginFailure(clientIp, cleanEmail);
           appendAuditLog(db, {
-            actorId: "unknown",
+            actorId: clientIp,
             actorName: cleanEmail || "Anonymous",
             actorRole: "Public",
-            action: "FAILED_LOGIN",
+            action: failState.lockedNow ? "ACCOUNT_LOCKED" : "FAILED_LOGIN",
             targetId: cleanEmail || "admin",
-            summary: "Rejected invalid admin login attempt."
+            summary: failState.lockedNow ? `Locked login temporarily after ${failState.failures} failed attempts from ${clientIp}.` : `Rejected invalid admin login attempt (${failState.failures}/5).`
           });
+          if (failState.lockedNow) {
+            await dispatchNotification(db, {
+              event: "enquiry_received",
+              subject: `[AKYIN Security Alert] Repeated Failed Logins Locked (${cleanEmail})`,
+              body: `Email: ${cleanEmail}
+IP: ${clientIp}
+Failures: ${failState.failures}
+Locked for 15 minutes.`
+            });
+          }
           const err = new Error("Invalid credentials or inactive account.");
           err.statusCode = 401;
           throw err;
         }
+        clearLoginFailures(clientIp, cleanEmail);
         const { rawToken, session } = createSessionForUser(db, user);
         appendAuditLog(db, {
           actorId: user.id,
@@ -4824,34 +5599,54 @@ function registerSuiteRoutes(app) {
   });
   app.post("/api/auth/change-password", requireAuth, async (req, res) => {
     const schema = z2.object({
-      currentPassword: z2.string().min(1),
+      currentPassword: z2.string().min(1).max(128),
       newPassword: z2.string().min(8).max(128)
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: "New password must be at least 8 characters." });
+      res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid password payload." });
+      return;
+    }
+    const strength = validatePasswordStrength(parsed.data.newPassword, req.suiteUser?.email);
+    if (!strength.valid) {
+      res.status(400).json({ error: strength.message, code: "WEAK_PASSWORD" });
       return;
     }
     try {
-      await withDbMutation((db) => {
+      const rotation = await withDbMutation((db) => {
         const user = db.users.find((u) => u.id === req.suiteUser?.id);
         if (!user || !verifyPassword(parsed.data.currentPassword, user.passwordHash)) {
           const err = new Error("Current password does not match.");
           err.statusCode = 400;
           throw err;
         }
+        if (verifyPassword(parsed.data.newPassword, user.passwordHash)) {
+          const err = new Error("New password must be different from your current password.");
+          err.statusCode = 400;
+          throw err;
+        }
+        const nowIso = (/* @__PURE__ */ new Date()).toISOString();
         user.passwordHash = hashPassword(parsed.data.newPassword);
-        user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+        user.passwordChangedAt = nowIso;
+        user.updatedAt = nowIso;
+        revokeUserSessions(db, user.id);
+        const { rawToken, session } = createSessionForUser(db, user);
         appendAuditLog(db, {
           actorId: user.id,
           actorName: user.name,
           actorRole: user.role,
           action: "PASSWORD_ROTATED",
           targetId: user.id,
-          summary: "Updated account password."
+          summary: "Updated account password and revoked all prior active sessions."
         });
+        return {
+          ok: true,
+          token: rawToken,
+          expiresAt: session.expiresAt,
+          user: toPublicUser(user)
+        };
       });
-      res.json({ ok: true });
+      res.json(rotation);
     } catch (err) {
       res.status(err?.statusCode || 400).json({ error: err?.message || "Unable to update password." });
     }
@@ -4922,7 +5717,7 @@ function registerSuiteRoutes(app) {
       city: z2.string().trim().min(2).max(80),
       country: z2.string().trim().min(2).max(80),
       businessName: z2.string().trim().max(120).optional().default(""),
-      website: z2.string().trim().max(240).optional().default(""),
+      website: optionalSafeUrlSchema.optional().default(""),
       businessStage: z2.string().trim().min(2).max(80),
       consultationTopic: z2.string().trim().min(2).max(140),
       businessChallenge: z2.string().trim().min(8).max(1500),
@@ -5016,7 +5811,7 @@ Topic: ${record.consultationTopic}`
       businessName: z2.string().trim().min(2).max(120),
       mobileNumber: z2.string().trim().min(7).max(28).refine((v) => /^[+\d\s\-()]{7,28}$/.test(v), "Enter a valid mobile number."),
       email: z2.string().trim().email().max(160),
-      website: z2.string().trim().max(240).optional().default(""),
+      website: optionalSafeUrlSchema.optional().default(""),
       city: z2.string().trim().min(2).max(80),
       country: z2.string().trim().min(2).max(80),
       businessCategory: z2.string().trim().max(120).optional().default(""),
@@ -5120,8 +5915,12 @@ Notes: ${lead.description}`
     res.setHeader("Allow", "POST");
     res.status(405).json({ ok: false, error: "Method not allowed.", code: "METHOD_NOT_ALLOWED" });
   });
-  app.get("/api/public/quote/:token", (req, res) => {
+  app.get("/api/public/quote/:token", quoteLimiter, (req, res) => {
     const token = String(req.params.token || "").trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(token)) {
+      res.status(400).json({ error: "Invalid quotation token format." });
+      return;
+    }
     const db = readDb();
     const quote = db.quotations.find((q) => q.shareToken === token);
     if (!quote) {
@@ -5168,8 +5967,12 @@ Notes: ${lead.description}`
       uaeGatewayNote: db.websiteSettings?.uaeGatewayNote || ""
     });
   });
-  app.post("/api/public/quote/:token/respond", async (req, res) => {
+  app.post("/api/public/quote/:token/respond", quoteLimiter, async (req, res) => {
     const token = String(req.params.token || "").trim();
+    if (!/^[a-zA-Z0-9_-]{8,64}$/.test(token)) {
+      res.status(400).json({ error: "Invalid quotation token format." });
+      return;
+    }
     const schema = z2.object({
       decision: z2.enum(["ACCEPTED", "REJECTED"]),
       note: z2.string().trim().max(600).optional().default("")
@@ -5185,6 +5988,13 @@ Notes: ${lead.description}`
         if (!quote) {
           const err = new Error("Quotation not found.");
           err.statusCode = 404;
+          throw err;
+        }
+        const todayIso = getIstDateParts().isoDate;
+        if (quote.status === "EXPIRED" || quote.expiryDate && quote.expiryDate < todayIso) {
+          quote.status = "EXPIRED";
+          const err = new Error("This quotation has expired and can no longer be accepted.");
+          err.statusCode = 410;
           throw err;
         }
         if (quote.status === "ACCEPTED" || quote.status === "REJECTED") {
@@ -5233,7 +6043,7 @@ Note: ${quote.customerResponseNote || "None"}`
       uaeGatewayNote: db.websiteSettings?.uaeGatewayNote || ""
     });
   });
-  app.post("/api/razorpay/create-order", async (req, res) => {
+  app.post("/api/razorpay/create-order", paymentLimiter, async (req, res) => {
     const creds = getRazorpayCredentials();
     if (!creds) {
       res.status(503).json({
@@ -5276,9 +6086,47 @@ Note: ${quote.customerResponseNote || "None"}`
     let gstPortion = 0;
     let leadSource = "Website";
     if (parsed.data.invoiceId) {
+      const rawToken = extractBearerToken(req);
+      let isAuthorizedAdmin = false;
+      if (rawToken && rawToken.startsWith("aky_") && rawToken.length >= 36) {
+        const tokenHash = hashSessionToken(rawToken);
+        const now = Date.now();
+        const sess = (dbSnapshot.sessions || []).find(
+          (s) => s.tokenHash === tokenHash && Date.parse(s.expiresAt) > now
+        );
+        const authUser = sess ? (dbSnapshot.users || []).find((u) => u.id === sess.userId && u.active) : void 0;
+        if (authUser && (hasPermission(authUser.role, "payments") || hasPermission(authUser.role, "quotations"))) {
+          isAuthorizedAdmin = true;
+        }
+      }
       const inv = dbSnapshot.invoices.find((i) => i.id === parsed.data.invoiceId);
+      if (!isAuthorizedAdmin) {
+        const providedQtToken = String(parsed.data.quotationToken || "").trim();
+        const linkedQuote = inv ? dbSnapshot.quotations.find(
+          (q) => inv.quotationId && q.id === inv.quotationId || q.convertedInvoiceId === inv.id
+        ) : void 0;
+        if (!providedQtToken || !linkedQuote || linkedQuote.shareToken !== providedQtToken) {
+          void recordSecurityEvent({
+            actorId: req.ip || "unknown",
+            actorName: "Payment Caller",
+            actorRole: "Public",
+            action: "ACCESS_DENIED_IDOR",
+            targetId: parsed.data.invoiceId,
+            summary: `Blocked unauthorized invoice order initiation for ${parsed.data.invoiceId}.`
+          });
+          res.status(403).json({
+            error: "Authorization or valid quotation token required to pay this invoice.",
+            code: "INVOICE_AUTH_REQUIRED"
+          });
+          return;
+        }
+      }
       if (!inv) {
         res.status(404).json({ error: "Invoice not found." });
+        return;
+      }
+      if (inv.status === "CANCELLED" || inv.status === "REFUNDED" || inv.status === "PAID") {
+        res.status(409).json({ error: `Invoice cannot be paid (status: ${inv.status}).` });
         return;
       }
       if (inv.currency !== "INR") {
@@ -5401,7 +6249,7 @@ Note: ${quote.customerResponseNote || "None"}`
       });
     }
   });
-  app.post("/api/razorpay/verify-payment", async (req, res) => {
+  app.post("/api/razorpay/verify-payment", paymentLimiter, async (req, res) => {
     const creds = getRazorpayCredentials();
     if (!creds) {
       res.status(503).json({ verified: false, error: "Razorpay not configured." });
@@ -5433,6 +6281,15 @@ Note: ${quote.customerResponseNote || "None"}`
       razorpay_signature,
       creds.keySecret
     )) {
+      void recordSecurityEvent({
+        actorId: req.ip || "unknown",
+        actorName: "Payment Verification Caller",
+        actorRole: "Public",
+        action: "INVALID_PAYMENT_SIGNATURE",
+        targetId: razorpay_order_id,
+        summary: `Rejected HMAC-SHA256 verification mismatch for order ${razorpay_order_id}.`,
+        alertSubject: `Razorpay Signature Tampering Attempt (${razorpay_order_id})`
+      });
       res.status(400).json({
         verified: false,
         error: "Payment signature mismatch.",
@@ -5494,15 +6351,34 @@ Mode: ${creds.mode}`
     "/api/suite/overview",
     requireAuth,
     requirePermission("overview"),
-    (_req, res) => {
+    (req, res) => {
       const db = readDb();
-      const kpis = computeDashboardKpis(db);
+      const user = req.suiteUser;
+      const canSeeFinance = hasPermission(user.role, "payments") || hasPermission(user.role, "reports");
+      const canSeeQuotes = hasPermission(user.role, "quotations");
+      const scopedLeads = (db.leads || []).filter((l) => canAccessLeadRecord(user, l));
+      const scopedAppts = (db.appointments || []).filter((a) => canAccessAppointmentRecord(user, a));
+      const scopedDb = isLeadSupervisorRole(user.role) && canSeeFinance && canSeeQuotes ? db : {
+        ...db,
+        leads: scopedLeads,
+        appointments: scopedAppts,
+        quotations: canSeeQuotes ? db.quotations : [],
+        invoices: canSeeFinance ? db.invoices : [],
+        payments: canSeeFinance ? db.payments : []
+      };
+      const kpis = computeDashboardKpis(scopedDb);
+      if (!canSeeFinance) {
+        kpis.paymentsPending = 0;
+        kpis.paymentsReceived = 0;
+        kpis.monthlyRevenueCollected = 0;
+        kpis.outstandingReceivables = 0;
+      }
       res.json({
         kpis,
-        recentLeads: db.leads.slice(0, 8),
-        recentAppointments: db.appointments.slice(0, 8),
-        recentPayments: db.payments.slice(0, 8),
-        recentQuotations: db.quotations.slice(0, 8),
+        recentLeads: scopedLeads.slice(0, 8),
+        recentAppointments: scopedAppts.slice(0, 8),
+        recentPayments: hasPermission(user.role, "payments") ? db.payments.slice(0, 8) : [],
+        recentQuotations: canSeeQuotes ? db.quotations.slice(0, 8) : [],
         razorpayMode: getRazorpayCredentials()?.mode || "test",
         razorpayConfigured: Boolean(getRazorpayCredentials()),
         smtpConfigured: Boolean(getSmtpConfig())
@@ -5515,10 +6391,10 @@ Mode: ${creds.mode}`
     requirePermission("leads"),
     (req, res) => {
       const db = readDb();
-      const q = String(req.query.q || "").trim().toLowerCase();
+      const q = String(req.query.q || "").trim().toLowerCase().slice(0, 120);
       const stage = String(req.query.stage || "").trim();
       const source = String(req.query.source || "").trim();
-      let list = db.leads || [];
+      let list = (db.leads || []).filter((l) => canAccessLeadRecord(req.suiteUser, l));
       if (stage && stage !== "ALL") {
         list = list.filter((l) => l.stage === stage);
       }
@@ -5537,8 +6413,9 @@ Mode: ${creds.mode}`
     "/api/suite/leads/export.csv",
     requireAuth,
     requirePermission("leads"),
-    (_req, res) => {
+    (req, res) => {
       const db = readDb();
+      const scopedLeads = (db.leads || []).filter((l) => canAccessLeadRecord(req.suiteUser, l));
       const header = [
         "Lead ID",
         "Received At",
@@ -5554,7 +6431,7 @@ Mode: ${creds.mode}`
         "Source",
         "Expected Value"
       ].map(sanitizeCsvCell).join(",");
-      const rows = (db.leads || []).map(
+      const rows = scopedLeads.map(
         (l) => [
           l.leadId,
           l.receivedAt,
@@ -5623,8 +6500,9 @@ Mode: ${creds.mode}`
           consentAccepted: true,
           stage: "NEW",
           secondaryTag: "",
-          assignedToUserId: req.suiteUser?.id || "",
-          assignedToName: req.suiteUser?.name || "",
+          assignedToUserId: req.suiteUser.id,
+          assignedToName: req.suiteUser.name,
+          createdByUserId: req.suiteUser.id,
           followUpAt: "",
           campaignSource: LEAD_SOURCES.includes(srcCandidate) ? srcCandidate : "Direct contact",
           expectedDealValue: round2(parsed.data.expectedDealValue),
@@ -5664,6 +6542,21 @@ Mode: ${creds.mode}`
     requirePermission("leads"),
     async (req, res) => {
       const leadId = String(req.params.leadId || "");
+      const patchSchema = z2.object({
+        stage: z2.enum(["NEW", "CONTACTED", "QUALIFIED", "PROPOSAL SENT", "NEGOTIATION", "WON", "LOST"]).optional(),
+        secondaryTag: z2.enum(["", "Follow-up required", "On hold", "Not interested"]).optional(),
+        assignedToUserId: z2.string().trim().max(80).optional(),
+        followUpAt: z2.string().trim().max(40).optional(),
+        campaignSource: z2.string().trim().max(40).optional(),
+        expectedDealValue: z2.number().finite().min(0).max(1e8).optional(),
+        lostReason: z2.string().trim().max(400).optional(),
+        privateNotes: z2.string().trim().max(2e3).optional()
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || "Invalid lead update payload." });
+        return;
+      }
       try {
         const updated = await withDbMutation(async (db) => {
           const lead = db.leads.find((l) => l.leadId === leadId);
@@ -5672,30 +6565,58 @@ Mode: ${creds.mode}`
             err.statusCode = 404;
             throw err;
           }
-          const body = req.body || {};
+          if (!canAccessLeadRecord(req.suiteUser, lead)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser.id,
+              actorName: req.suiteUser.name,
+              actorRole: req.suiteUser.role,
+              action: "ACCESS_DENIED_IDOR",
+              targetId: lead.leadId,
+              summary: `Blocked horizontal IDOR lead update attempt on ${lead.leadId}.`
+            });
+            const err = new Error("You do not have permission to modify this lead.");
+            err.statusCode = 403;
+            throw err;
+          }
+          const body = parsedPatch.data;
           const prevStage = lead.stage;
           const prevAssignee = lead.assignedToUserId;
           const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-          if (typeof body.stage === "string" && CRM_STAGES.includes(body.stage)) {
+          if (body.stage !== void 0) {
             lead.stage = body.stage;
           }
-          if (typeof body.secondaryTag === "string") {
+          if (body.secondaryTag !== void 0) {
             lead.secondaryTag = body.secondaryTag;
           }
-          if (typeof body.assignedToUserId === "string") {
-            lead.assignedToUserId = body.assignedToUserId;
-            const targetUser = db.users.find((u) => u.id === body.assignedToUserId);
-            lead.assignedToName = targetUser ? targetUser.name : body.assignedToName || "";
+          if (body.assignedToUserId !== void 0 && body.assignedToUserId !== lead.assignedToUserId) {
+            if (!isLeadSupervisorRole(req.suiteUser.role)) {
+              const err = new Error("Only Super Admin or Sales Manager can reassign leads.");
+              err.statusCode = 403;
+              throw err;
+            }
+            if (body.assignedToUserId === "") {
+              lead.assignedToUserId = "";
+              lead.assignedToName = "";
+            } else {
+              const targetUser = db.users.find((u) => u.id === body.assignedToUserId && u.active);
+              if (!targetUser) {
+                const err = new Error("Selected assignee user not found or inactive.");
+                err.statusCode = 400;
+                throw err;
+              }
+              lead.assignedToUserId = targetUser.id;
+              lead.assignedToName = targetUser.name;
+            }
           }
-          if (typeof body.followUpAt === "string") lead.followUpAt = body.followUpAt;
-          if (typeof body.campaignSource === "string" && LEAD_SOURCES.includes(body.campaignSource)) {
+          if (body.followUpAt !== void 0) lead.followUpAt = stripControls(body.followUpAt);
+          if (body.campaignSource !== void 0 && LEAD_SOURCES.includes(body.campaignSource)) {
             lead.campaignSource = body.campaignSource;
           }
-          if (typeof body.expectedDealValue === "number" && Number.isFinite(body.expectedDealValue)) {
+          if (body.expectedDealValue !== void 0) {
             lead.expectedDealValue = round2(Math.max(0, body.expectedDealValue));
           }
-          if (typeof body.lostReason === "string") lead.lostReason = stripControls(body.lostReason);
-          if (typeof body.privateNotes === "string") lead.privateNotes = stripControls(body.privateNotes);
+          if (body.lostReason !== void 0) lead.lostReason = stripControls(body.lostReason);
+          if (body.privateNotes !== void 0) lead.privateNotes = stripControls(body.privateNotes);
           lead.updatedAt = nowIso;
           if (prevStage !== lead.stage) {
             lead.activities.unshift({
@@ -5754,6 +6675,19 @@ Stage: ${lead.stage}`
             err.statusCode = 404;
             throw err;
           }
+          if (!canAccessLeadRecord(req.suiteUser, lead)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser.id,
+              actorName: req.suiteUser.name,
+              actorRole: req.suiteUser.role,
+              action: "ACCESS_DENIED_IDOR",
+              targetId: lead.leadId,
+              summary: `Blocked unauthorized activity post on lead ${lead.leadId}.`
+            });
+            const err = new Error("You do not have permission to update this lead.");
+            err.statusCode = 403;
+            throw err;
+          }
           const nowIso = (/* @__PURE__ */ new Date()).toISOString();
           lead.activities.unshift({
             id: `act_${crypto4.randomBytes(4).toString("hex")}`,
@@ -5785,6 +6719,19 @@ Stage: ${lead.stage}`
             err.statusCode = 404;
             throw err;
           }
+          if (!canAccessLeadRecord(req.suiteUser, lead)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser.id,
+              actorName: req.suiteUser.name,
+              actorRole: req.suiteUser.role,
+              action: "ACCESS_DENIED_IDOR",
+              targetId: lead.leadId,
+              summary: `Blocked unauthorized lead-to-client conversion attempt on ${lead.leadId}.`
+            });
+            const err = new Error("You do not have permission to convert this lead.");
+            err.statusCode = 403;
+            throw err;
+          }
           if (lead.convertedClientId) {
             const existing = db.clients.find((c) => c.id === lead.convertedClientId);
             if (existing) return { client: existing, lead };
@@ -5809,6 +6756,7 @@ Stage: ${lead.stage}`
             showInTicker: false,
             wordmarkStyle: "sans",
             sourceLeadId: lead.leadId,
+            createdByUserId: req.suiteUser.id,
             createdAt: nowIso,
             updatedAt: nowIso
           };
@@ -5843,10 +6791,11 @@ Stage: ${lead.stage}`
     "/api/suite/clients",
     requireAuth,
     requirePermission("clients"),
-    (_req, res) => {
+    (req, res) => {
       const db = readDb();
+      const visible = (db.clients || []).filter((c) => canAccessClientRecord(req.suiteUser, c));
       res.json({
-        clients: db.clients,
+        clients: visible,
         reportedClientsHandled: db.websiteSettings?.reportedClientsCount || 58
       });
     }
@@ -5855,8 +6804,9 @@ Stage: ${lead.stage}`
     "/api/suite/clients/export.csv",
     requireAuth,
     requirePermission("clients"),
-    (_req, res) => {
+    (req, res) => {
       const db = readDb();
+      const visible = (db.clients || []).filter((c) => canAccessClientRecord(req.suiteUser, c));
       const header = [
         "Client ID",
         "Name",
@@ -5871,7 +6821,7 @@ Stage: ${lead.stage}`
         "Verified",
         "In Ticker"
       ].map(sanitizeCsvCell).join(",");
-      const rows = (db.clients || []).map(
+      const rows = visible.map(
         (c) => [
           c.id,
           c.name,
@@ -5902,11 +6852,11 @@ Stage: ${lead.stage}`
         companyName: z2.string().trim().max(120).optional().default(""),
         category: z2.string().trim().min(2).max(100),
         contactPerson: z2.string().trim().max(100).optional().default(""),
-        email: z2.string().trim().max(160).optional().default(""),
+        email: z2.union([z2.string().trim().email().max(160), z2.literal("")]).optional().default(""),
         phone: z2.string().trim().max(30).optional().default(""),
         city: z2.string().trim().max(80).optional().default(""),
         country: z2.string().trim().max(80).optional().default("India"),
-        websiteUrl: z2.string().trim().max(240).optional().default(""),
+        websiteUrl: optionalSafeUrlSchema.optional().default(""),
         supportScope: z2.string().trim().max(200).optional().default(""),
         summary: z2.string().trim().max(500).optional().default(""),
         verified: z2.boolean().optional().default(true),
@@ -5936,8 +6886,9 @@ Stage: ${lead.stage}`
           summary: stripControls(parsed.data.summary),
           status: "Active",
           verified: parsed.data.verified,
-          showInTicker: parsed.data.showInTicker,
+          showInTicker: isLeadSupervisorRole(req.suiteUser.role) ? parsed.data.showInTicker : false,
           wordmarkStyle: parsed.data.wordmarkStyle,
+          createdByUserId: req.suiteUser.id,
           createdAt: nowIso,
           updatedAt: nowIso
         };
@@ -5961,6 +6912,27 @@ Stage: ${lead.stage}`
     requirePermission("clients"),
     async (req, res) => {
       const clientId = String(req.params.clientId || "");
+      const patchSchema = z2.object({
+        name: z2.string().trim().min(2).max(120).optional(),
+        companyName: z2.string().trim().max(120).optional(),
+        category: z2.string().trim().min(1).max(100).optional(),
+        contactPerson: z2.string().trim().max(100).optional(),
+        email: z2.union([z2.string().trim().email().max(160), z2.literal("")]).optional(),
+        phone: z2.string().trim().max(30).optional(),
+        city: z2.string().trim().max(80).optional(),
+        country: z2.string().trim().max(80).optional(),
+        websiteUrl: optionalSafeUrlSchema.optional(),
+        supportScope: z2.string().trim().max(200).optional(),
+        summary: z2.string().trim().max(500).optional(),
+        verified: z2.boolean().optional(),
+        showInTicker: z2.boolean().optional(),
+        status: z2.enum(["Active", "Paused", "Completed"]).optional()
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || "Invalid client update payload." });
+        return;
+      }
       try {
         const updated = await withDbMutation((db) => {
           const client = db.clients.find((c) => c.id === clientId);
@@ -5969,21 +6941,36 @@ Stage: ${lead.stage}`
             err.statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
-          if (typeof b.name === "string" && b.name.trim()) client.name = stripControls(b.name);
-          if (typeof b.companyName === "string") client.companyName = stripControls(b.companyName);
-          if (typeof b.category === "string") client.category = stripControls(b.category);
-          if (typeof b.contactPerson === "string") client.contactPerson = stripControls(b.contactPerson);
-          if (typeof b.email === "string") client.email = stripControls(b.email);
-          if (typeof b.phone === "string") client.phone = stripControls(b.phone);
-          if (typeof b.city === "string") client.city = stripControls(b.city);
-          if (typeof b.country === "string") client.country = stripControls(b.country);
-          if (typeof b.websiteUrl === "string") client.websiteUrl = stripControls(b.websiteUrl);
-          if (typeof b.supportScope === "string") client.supportScope = stripControls(b.supportScope);
-          if (typeof b.summary === "string") client.summary = stripControls(b.summary);
-          if (typeof b.verified === "boolean") client.verified = b.verified;
-          if (typeof b.showInTicker === "boolean") client.showInTicker = b.showInTicker;
-          if (b.status === "Active" || b.status === "Paused" || b.status === "Completed") {
+          if (!canModifyClientRecord(req.suiteUser, client)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser.id,
+              actorName: req.suiteUser.name,
+              actorRole: req.suiteUser.role,
+              action: "ACCESS_DENIED_IDOR",
+              targetId: client.id,
+              summary: `Blocked unauthorized modification of client ${client.id}.`
+            });
+            const err = new Error("You do not have permission to edit this client record.");
+            err.statusCode = 403;
+            throw err;
+          }
+          const b = parsedPatch.data;
+          if (b.name !== void 0) client.name = stripControls(b.name);
+          if (b.companyName !== void 0) client.companyName = stripControls(b.companyName);
+          if (b.category !== void 0) client.category = stripControls(b.category);
+          if (b.contactPerson !== void 0) client.contactPerson = stripControls(b.contactPerson);
+          if (b.email !== void 0) client.email = stripControls(b.email);
+          if (b.phone !== void 0) client.phone = stripControls(b.phone);
+          if (b.city !== void 0) client.city = stripControls(b.city);
+          if (b.country !== void 0) client.country = stripControls(b.country);
+          if (b.websiteUrl !== void 0) client.websiteUrl = stripControls(b.websiteUrl);
+          if (b.supportScope !== void 0) client.supportScope = stripControls(b.supportScope);
+          if (b.summary !== void 0) client.summary = stripControls(b.summary);
+          if (b.verified !== void 0) client.verified = b.verified;
+          if (b.showInTicker !== void 0 && req.suiteUser.role !== "Staff") {
+            client.showInTicker = b.showInTicker;
+          }
+          if (b.status !== void 0) {
             client.status = b.status;
           }
           client.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
@@ -6009,10 +6996,24 @@ Stage: ${lead.stage}`
     requirePermission("clients"),
     async (req, res) => {
       const clientId = String(req.params.clientId || "");
-      await withDbMutation((db) => {
-        const before = db.clients.length;
-        db.clients = db.clients.filter((c) => c.id !== clientId);
-        if (db.clients.length !== before) {
+      try {
+        await withDbMutation((db) => {
+          const client = db.clients.find((c) => c.id === clientId);
+          if (!client) return;
+          if (!canModifyClientRecord(req.suiteUser, client)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser.id,
+              actorName: req.suiteUser.name,
+              actorRole: req.suiteUser.role,
+              action: "ACCESS_DENIED_IDOR",
+              targetId: clientId,
+              summary: `Blocked unauthorized deletion of client ${clientId}.`
+            });
+            const err = new Error("You do not have permission to delete this client record.");
+            err.statusCode = 403;
+            throw err;
+          }
+          db.clients = db.clients.filter((c) => c.id !== clientId);
           appendAuditLog(db, {
             actorId: req.suiteUser.id,
             actorName: req.suiteUser.name,
@@ -6021,9 +7022,11 @@ Stage: ${lead.stage}`
             targetId: clientId,
             summary: `Removed client entry ${clientId}.`
           });
-        }
-      });
-      res.json({ ok: true });
+        });
+        res.json({ ok: true });
+      } catch (err) {
+        res.status(err?.statusCode || 400).json({ error: err?.message || "Delete failed." });
+      }
     }
   );
   app.get(
@@ -6139,6 +7142,18 @@ Stage: ${lead.stage}`
     requirePermission("services"),
     async (req, res) => {
       const catId = String(req.params.catId || "").trim();
+      const patchSchema = z2.object({
+        name: z2.string().trim().min(2).max(80).optional(),
+        slug: z2.string().trim().min(1).max(100).optional(),
+        description: z2.string().trim().max(400).optional(),
+        menuOrder: z2.number().finite().int().min(1).max(1e3).optional(),
+        active: z2.boolean().optional()
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || "Invalid category update payload." });
+        return;
+      }
       try {
         const updated = await withDbMutation((db) => {
           const cat = (db.serviceCategories || []).find((c) => c.id === catId);
@@ -6147,9 +7162,9 @@ Stage: ${lead.stage}`
             err.statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
+          const b = parsedPatch.data;
           const prevName = cat.name;
-          if (typeof b.name === "string" && b.name.trim()) {
+          if (b.name !== void 0) {
             const cleanName = stripControls(b.name);
             const dup = db.serviceCategories.find(
               (c) => c.id !== catId && c.name.trim().toLowerCase() === cleanName.toLowerCase()
@@ -6161,7 +7176,7 @@ Stage: ${lead.stage}`
             }
             cat.name = cleanName;
           }
-          if (typeof b.slug === "string" && b.slug.trim()) {
+          if (b.slug !== void 0) {
             const cleanSlug = slugifyServiceName(b.slug);
             const dupSlug = db.serviceCategories.find(
               (c) => c.id !== catId && c.slug.toLowerCase() === cleanSlug
@@ -6173,12 +7188,12 @@ Stage: ${lead.stage}`
             }
             cat.slug = cleanSlug;
           }
-          if (typeof b.description === "string") cat.description = stripControls(b.description);
-          if (typeof b.menuOrder === "number" && Number.isFinite(b.menuOrder)) {
+          if (b.description !== void 0) cat.description = stripControls(b.description);
+          if (b.menuOrder !== void 0) {
             cat.menuOrder = Math.max(1, Math.floor(b.menuOrder));
             cat.sortOrder = cat.menuOrder;
           }
-          if (typeof b.active === "boolean") cat.active = b.active;
+          if (b.active !== void 0) cat.active = b.active;
           cat.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
           if (cat.name !== prevName) {
             for (const srv of db.services) {
@@ -6526,6 +7541,57 @@ Stage: ${lead.stage}`
     requirePermission("services"),
     async (req, res) => {
       const serviceId = String(req.params.serviceId || "");
+      const tierPatchSchema = z2.object({
+        setupFee: z2.number().finite().min(0).optional(),
+        packagePrice: z2.number().finite().min(0).optional(),
+        unitRate: z2.number().finite().min(0).optional(),
+        additionalUnitRate: z2.number().finite().min(0).optional()
+      }).optional();
+      const servicePatchSchema = z2.object({
+        name: z2.string().trim().min(2).max(140).optional(),
+        slug: z2.string().trim().min(1).max(140).optional(),
+        category: z2.string().trim().min(2).max(80).optional(),
+        description: z2.string().trim().max(1200).optional(),
+        benefits: z2.array(z2.string().trim().max(220)).max(30).optional(),
+        deliverables: z2.array(z2.string().trim().max(220)).max(30).optional(),
+        workProcess: z2.array(z2.string().trim().max(220)).max(30).optional(),
+        menuOrder: z2.number().finite().int().min(1).max(2e3).optional(),
+        showInMenu: z2.boolean().optional(),
+        pricingModel: z2.enum(["fixed", "custom"]).optional(),
+        setupFee: z2.number().finite().min(0).max(1e8).optional(),
+        recurringFee: z2.number().finite().min(0).max(1e8).optional(),
+        oneTimePrice: z2.number().finite().min(0).max(1e8).optional(),
+        monthlyPrice: z2.number().finite().min(0).max(1e8).optional(),
+        revisionLimit: z2.union([z2.string().trim().max(120), z2.number().finite().min(0).max(1e3)]).optional(),
+        additionalDeliverableCharge: z2.number().finite().min(0).max(1e8).optional(),
+        subscriptionDuration: z2.string().trim().max(120).optional(),
+        renewalTerms: z2.string().trim().max(240).optional(),
+        cancellationPolicy: z2.string().trim().max(240).optional(),
+        transactionalSmsEnabled: z2.boolean().optional(),
+        billingCycle: z2.enum(["one-time", "monthly", "quarterly", "custom"]).optional(),
+        packagePrice: z2.number().finite().min(0).max(1e8).optional(),
+        includedUnits: z2.number().finite().min(0).max(1e8).optional(),
+        unitLabel: z2.string().trim().max(40).optional(),
+        unitRate: z2.number().finite().min(0).max(1e8).optional(),
+        additionalUnitRate: z2.number().finite().min(0).max(1e8).optional(),
+        internationalPricing: z2.object({
+          aed: tierPatchSchema,
+          usd: tierPatchSchema,
+          notes: z2.string().trim().max(300).optional()
+        }).optional(),
+        disclaimer: z2.string().trim().max(600).optional(),
+        integrationConfigured: z2.boolean().optional(),
+        gstEnabled: z2.boolean().optional(),
+        gstRate: z2.number().finite().min(0).max(100).optional(),
+        deliveryPeriod: z2.string().trim().max(120).optional(),
+        active: z2.boolean().optional(),
+        priceChangeNote: z2.string().trim().max(300).optional()
+      });
+      const parsedPatch = servicePatchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || "Invalid service update payload." });
+        return;
+      }
       try {
         const result = await withDbMutation(async (db) => {
           const srv = db.services.find((s) => s.id === serviceId);
@@ -6534,7 +7600,7 @@ Stage: ${lead.stage}`
             err.statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
+          const b = parsedPatch.data;
           const oldPrimaryPrice = srv.oneTimePrice ?? srv.setupFee ?? srv.recurringFee ?? srv.packagePrice ?? 0;
           const beforePrices = {
             oneTime: srv.oneTimePrice ?? srv.setupFee ?? 0,
@@ -7063,6 +8129,22 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
     requirePermission("quotations"),
     async (req, res) => {
       const id = String(req.params.id || "");
+      const patchSchema = z2.object({
+        items: z2.array(quotationLineItemSchema).min(1).optional(),
+        discountAmount: z2.number().finite().min(0).max(1e8).optional(),
+        gstEnabled: z2.boolean().optional(),
+        gstRate: z2.number().finite().min(0).max(100).optional(),
+        status: z2.enum(["DRAFT", "SENT", "ACCEPTED", "REJECTED", "EXPIRED"]).optional(),
+        notes: z2.string().trim().max(2e3).optional(),
+        paymentTerms: z2.string().trim().max(500).optional(),
+        expiryDate: z2.union([z2.string().regex(/^\d{4}-\d{2}-\d{2}$/), z2.literal("")]).optional(),
+        revisionNote: z2.string().trim().max(300).optional()
+      });
+      const parsedPatch = patchSchema.safeParse(req.body || {});
+      if (!parsedPatch.success) {
+        res.status(400).json({ error: parsedPatch.error.issues[0]?.message || "Invalid quotation update." });
+        return;
+      }
       try {
         const updated = await withDbMutation((db) => {
           const qt = db.quotations.find((q) => q.id === id);
@@ -7071,14 +8153,14 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
             err.statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
+          const b = parsedPatch.data;
           const nowIso = (/* @__PURE__ */ new Date()).toISOString();
           if (Array.isArray(b.items) && b.items.length > 0) {
             const totals = calculateQuotationTotals(
               b.items,
-              typeof b.discountAmount === "number" ? b.discountAmount : qt.discountAmount,
-              typeof b.gstEnabled === "boolean" ? b.gstEnabled : qt.gstEnabled,
-              typeof b.gstRate === "number" ? b.gstRate : qt.gstRate
+              b.discountAmount !== void 0 ? b.discountAmount : qt.discountAmount,
+              b.gstEnabled !== void 0 ? b.gstEnabled : qt.gstEnabled,
+              b.gstRate !== void 0 ? b.gstRate : qt.gstRate
             );
             qt.items = totals.items;
             qt.subtotal = totals.subtotal;
@@ -7092,13 +8174,13 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
               savedAt: nowIso,
               savedBy: req.suiteUser.name,
               grandTotal: qt.grandTotal,
-              note: stripControls(String(b.revisionNote || `Updated v${qt.version}`))
+              note: stripControls(b.revisionNote || `Updated v${qt.version}`)
             });
           }
-          if (typeof b.status === "string") qt.status = b.status;
-          if (typeof b.notes === "string") qt.notes = stripControls(b.notes);
-          if (typeof b.paymentTerms === "string") qt.paymentTerms = stripControls(b.paymentTerms);
-          if (typeof b.expiryDate === "string") qt.expiryDate = b.expiryDate;
+          if (b.status !== void 0) qt.status = b.status;
+          if (b.notes !== void 0) qt.notes = stripControls(b.notes);
+          if (b.paymentTerms !== void 0) qt.paymentTerms = stripControls(b.paymentTerms);
+          if (b.expiryDate !== void 0) qt.expiryDate = b.expiryDate;
           qt.updatedAt = nowIso;
           appendAuditLog(db, {
             actorId: req.suiteUser.id,
@@ -7215,10 +8297,13 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
     "/api/suite/appointments",
     requireAuth,
     requirePermission("appointments"),
-    (_req, res) => {
+    (req, res) => {
       const db = readDb();
+      const visibleAppts = (db.appointments || []).filter(
+        (a) => canAccessAppointmentRecord(req.suiteUser, a)
+      );
       res.json({
-        appointments: db.appointments,
+        appointments: visibleAppts,
         availability: db.availability,
         blockedDates: db.blockedDates
       });
@@ -7229,64 +8314,134 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
     requireAuth,
     requirePermission("appointments"),
     async (req, res) => {
-      const b = req.body || {};
-      const resData = await withDbMutation((db) => {
-        const nowIso = (/* @__PURE__ */ new Date()).toISOString();
-        const existingIdx = b.bookingId ? db.appointments.findIndex((a) => a.bookingId === b.bookingId) : -1;
-        if (existingIdx === -1) {
-          const bookingId = `AKY-${crypto4.randomBytes(3).toString("hex").toUpperCase()}`;
-          const rec = {
-            bookingId,
-            createdAt: nowIso,
-            updatedAt: nowIso,
-            customerName: stripControls(String(b.customerName || "Client")),
-            phone: stripControls(String(b.phone || "")),
-            email: stripControls(String(b.email || "")),
-            city: stripControls(String(b.city || "")),
-            country: stripControls(String(b.country || "India")),
-            businessName: stripControls(String(b.businessName || "")),
-            website: stripControls(String(b.website || "")),
-            businessStage: stripControls(String(b.businessStage || "Early Stage (0\u20132 Years)")),
-            consultationTopic: stripControls(
-              String(b.consultationTopic || "Business Clarity & Strategic Direction")
-            ),
-            businessChallenge: stripControls(String(b.businessChallenge || "")),
-            appointmentDate: String(b.appointmentDate || getIstDateParts().isoDate),
-            startTime: String(b.startTime || "18:00"),
-            endTime: String(b.endTime || "18:30"),
-            paymentStatus: b.paymentStatus || "Payment Awaited",
-            bookingStatus: b.bookingStatus || "Pending",
-            adminNotes: stripControls(String(b.adminNotes || "")),
-            calendarEventId: stripControls(String(b.calendarEventId || ""))
-          };
-          db.appointments.unshift(rec);
+      const schema = z2.object({
+        bookingId: z2.string().trim().max(60).optional(),
+        customerName: z2.string().trim().min(2).max(120).optional(),
+        phone: z2.string().trim().max(30).optional(),
+        email: z2.union([z2.string().trim().email().max(160), z2.literal("")]).optional(),
+        city: z2.string().trim().max(80).optional(),
+        country: z2.string().trim().max(80).optional(),
+        businessName: z2.string().trim().max(120).optional(),
+        website: optionalSafeUrlSchema.optional(),
+        businessStage: z2.string().trim().max(80).optional(),
+        consultationTopic: z2.string().trim().max(140).optional(),
+        businessChallenge: z2.string().trim().max(1500).optional(),
+        appointmentDate: z2.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+        startTime: z2.string().regex(/^\d{2}:\d{2}$/).optional(),
+        endTime: z2.string().regex(/^\d{2}:\d{2}$/).optional(),
+        paymentStatus: z2.enum(["Payment Awaited", "Payment Received", "Not Required", "Refunded"]).optional(),
+        bookingStatus: z2.enum([
+          "Pending",
+          "Contact Required",
+          "Payment Awaited",
+          "Payment Received",
+          "Confirmed",
+          "Completed",
+          "Cancelled",
+          "Rescheduled"
+        ]).optional(),
+        adminNotes: z2.string().trim().max(1e3).optional(),
+        calendarEventId: z2.string().trim().max(160).optional()
+      });
+      const parsed = schema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid appointment data." });
+        return;
+      }
+      const b = parsed.data;
+      try {
+        const resData = await withDbMutation((db) => {
+          const nowIso = (/* @__PURE__ */ new Date()).toISOString();
+          const existingIdx = b.bookingId ? db.appointments.findIndex((a) => a.bookingId === b.bookingId) : -1;
+          if (existingIdx === -1) {
+            if (b.bookingId) {
+              const err = new Error("Appointment not found.");
+              err.statusCode = 404;
+              throw err;
+            }
+            const bookingId = `AKY-${crypto4.randomBytes(3).toString("hex").toUpperCase()}`;
+            const rec = {
+              bookingId,
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              customerName: stripControls(b.customerName || "Client"),
+              phone: stripControls(b.phone || ""),
+              email: stripControls(b.email || ""),
+              city: stripControls(b.city || ""),
+              country: stripControls(b.country || "India"),
+              businessName: stripControls(b.businessName || ""),
+              website: stripControls(b.website || ""),
+              businessStage: stripControls(b.businessStage || "Early Stage (0\u20132 Years)"),
+              consultationTopic: stripControls(
+                b.consultationTopic || "Business Clarity & Strategic Direction"
+              ),
+              businessChallenge: stripControls(b.businessChallenge || ""),
+              appointmentDate: b.appointmentDate || getIstDateParts().isoDate,
+              startTime: b.startTime || "18:00",
+              endTime: b.endTime || "18:30",
+              paymentStatus: b.paymentStatus || "Payment Awaited",
+              bookingStatus: b.bookingStatus || "Pending",
+              adminNotes: stripControls(b.adminNotes || ""),
+              calendarEventId: stripControls(b.calendarEventId || ""),
+              createdByUserId: req.suiteUser.id
+            };
+            db.appointments.unshift(rec);
+            appendAuditLog(db, {
+              actorId: req.suiteUser.id,
+              actorName: req.suiteUser.name,
+              actorRole: req.suiteUser.role,
+              action: "CREATE_APPOINTMENT",
+              targetId: bookingId,
+              summary: `Created appointment ${bookingId}.`
+            });
+            return { appointment: rec };
+          }
+          const cur = db.appointments[existingIdx];
+          if (!canAccessAppointmentRecord(req.suiteUser, cur)) {
+            appendAuditLog(db, {
+              actorId: req.suiteUser.id,
+              actorName: req.suiteUser.name,
+              actorRole: req.suiteUser.role,
+              action: "ACCESS_DENIED_IDOR",
+              targetId: cur.bookingId,
+              summary: `Blocked unauthorized modification attempt on appointment ${cur.bookingId}.`
+            });
+            const err = new Error("You do not have permission to edit this appointment.");
+            err.statusCode = 403;
+            throw err;
+          }
+          if (b.customerName !== void 0) cur.customerName = stripControls(b.customerName);
+          if (b.phone !== void 0) cur.phone = stripControls(b.phone);
+          if (b.email !== void 0) cur.email = stripControls(b.email);
+          if (b.city !== void 0) cur.city = stripControls(b.city);
+          if (b.country !== void 0) cur.country = stripControls(b.country);
+          if (b.businessName !== void 0) cur.businessName = stripControls(b.businessName);
+          if (b.website !== void 0) cur.website = stripControls(b.website);
+          if (b.businessStage !== void 0) cur.businessStage = stripControls(b.businessStage);
+          if (b.consultationTopic !== void 0) cur.consultationTopic = stripControls(b.consultationTopic);
+          if (b.businessChallenge !== void 0) cur.businessChallenge = stripControls(b.businessChallenge);
+          if (b.appointmentDate !== void 0) cur.appointmentDate = b.appointmentDate;
+          if (b.startTime !== void 0) cur.startTime = b.startTime;
+          if (b.endTime !== void 0) cur.endTime = b.endTime;
+          if (b.paymentStatus !== void 0) cur.paymentStatus = b.paymentStatus;
+          if (b.bookingStatus !== void 0) cur.bookingStatus = b.bookingStatus;
+          if (b.adminNotes !== void 0) cur.adminNotes = stripControls(b.adminNotes);
+          if (b.calendarEventId !== void 0) cur.calendarEventId = stripControls(b.calendarEventId);
+          cur.updatedAt = nowIso;
           appendAuditLog(db, {
             actorId: req.suiteUser.id,
             actorName: req.suiteUser.name,
             actorRole: req.suiteUser.role,
-            action: "CREATE_APPOINTMENT",
-            targetId: bookingId,
-            summary: `Created appointment ${bookingId}.`
+            action: "UPDATE_APPOINTMENT",
+            targetId: cur.bookingId,
+            summary: `Status=${cur.bookingStatus}, Payment=${cur.paymentStatus}.`
           });
-          return { appointment: rec };
-        }
-        const cur = db.appointments[existingIdx];
-        db.appointments[existingIdx] = {
-          ...cur,
-          ...b,
-          updatedAt: nowIso
-        };
-        appendAuditLog(db, {
-          actorId: req.suiteUser.id,
-          actorName: req.suiteUser.name,
-          actorRole: req.suiteUser.role,
-          action: "UPDATE_APPOINTMENT",
-          targetId: cur.bookingId,
-          summary: `Status=${b.bookingStatus || cur.bookingStatus}, Payment=${b.paymentStatus || cur.paymentStatus}.`
+          return { appointment: cur };
         });
-        return { appointment: db.appointments[existingIdx] };
-      });
-      res.json(resData);
+        res.json(resData);
+      } catch (err) {
+        res.status(err?.statusCode || 400).json({ error: err?.message || "Appointment update failed." });
+      }
     }
   );
   app.put(
@@ -7294,7 +8449,27 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
     requireAuth,
     requirePermission("appointments"),
     async (req, res) => {
-      const rules = Array.isArray(req.body?.rules) ? req.body.rules : [];
+      if (!canManageScheduleSettings(req.suiteUser.role)) {
+        res.status(403).json({ error: "Only Super Admin or Sales Manager can update global availability rules." });
+        return;
+      }
+      const ruleSchema = z2.object({
+        day: z2.enum(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]),
+        enabled: z2.boolean(),
+        startTime: z2.string().regex(/^\d{2}:\d{2}$/),
+        endTime: z2.string().regex(/^\d{2}:\d{2}$/),
+        slotDuration: z2.number().finite().int().min(15).max(120),
+        maximumBookings: z2.number().finite().int().min(1).max(50)
+      });
+      const bodySchema = z2.object({
+        rules: z2.array(ruleSchema).min(1).max(7)
+      });
+      const parsed = bodySchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid availability schedule rules." });
+        return;
+      }
+      const rules = parsed.data.rules;
       const activeCount = await withDbMutation((db) => {
         db.availability = rules;
         appendAuditLog(db, {
@@ -7317,8 +8492,12 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
     requireAuth,
     requirePermission("appointments"),
     async (req, res) => {
+      if (!canManageScheduleSettings(req.suiteUser.role)) {
+        res.status(403).json({ error: "Only Super Admin or Sales Manager can block company dates." });
+        return;
+      }
       const date = String(req.body?.date || "");
-      const reason = stripControls(String(req.body?.reason || "Unavailable"));
+      const reason = stripControls(String(req.body?.reason || "Unavailable")).slice(0, 200);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         res.status(400).json({ error: "Valid YYYY-MM-DD date required." });
         return;
@@ -7352,7 +8531,15 @@ Public Portal Link: https://akyin.com/quote?token=${shareToken}`
     requireAuth,
     requirePermission("appointments"),
     async (req, res) => {
+      if (!canManageScheduleSettings(req.suiteUser.role)) {
+        res.status(403).json({ error: "Only Super Admin or Sales Manager can unblock company dates." });
+        return;
+      }
       const date = String(req.params.date || "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        res.status(400).json({ error: "Valid YYYY-MM-DD date required." });
+        return;
+      }
       await withDbMutation((db) => {
         db.blockedDates = db.blockedDates.filter((b) => b.date !== date);
         appendAuditLog(db, {
@@ -7949,21 +9136,42 @@ Reason: ${parsed.data.reason}`
       }
     }
   );
+  const revenueQuerySchema = z2.object({
+    preset: z2.enum(["today", "this_week", "this_month", "previous_month", "financial_year", "all_time", "custom"]).default("this_month"),
+    startDate: z2.union([z2.string().regex(/^\d{4}-\d{2}-\d{2}$/), z2.literal("")]).optional(),
+    endDate: z2.union([z2.string().regex(/^\d{4}-\d{2}-\d{2}$/), z2.literal("")]).optional(),
+    clientId: z2.string().trim().max(80).optional(),
+    serviceCategory: z2.string().trim().max(100).optional(),
+    leadSource: z2.string().trim().max(40).optional(),
+    paymentMethod: z2.string().trim().max(60).optional()
+  });
   app.get(
     "/api/suite/reports/revenue",
     requireAuth,
     requirePermission("reports"),
     (req, res) => {
+      const parsed = revenueQuerySchema.safeParse({
+        preset: req.query.preset || "this_month",
+        startDate: typeof req.query.startDate === "string" ? req.query.startDate.trim() : void 0,
+        endDate: typeof req.query.endDate === "string" ? req.query.endDate.trim() : void 0,
+        clientId: typeof req.query.clientId === "string" ? req.query.clientId.trim() : void 0,
+        serviceCategory: typeof req.query.serviceCategory === "string" ? req.query.serviceCategory.trim() : void 0,
+        leadSource: typeof req.query.leadSource === "string" ? req.query.leadSource.trim() : void 0,
+        paymentMethod: typeof req.query.paymentMethod === "string" ? req.query.paymentMethod.trim() : void 0
+      });
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid report filter parameters." });
+        return;
+      }
       const db = readDb();
-      const preset = String(req.query.preset || "this_month");
       const report = computeRevenueReport(db, {
-        preset,
-        startDate: typeof req.query.startDate === "string" ? req.query.startDate : void 0,
-        endDate: typeof req.query.endDate === "string" ? req.query.endDate : void 0,
-        clientId: typeof req.query.clientId === "string" ? req.query.clientId : void 0,
-        serviceCategory: typeof req.query.serviceCategory === "string" ? req.query.serviceCategory : void 0,
-        leadSource: typeof req.query.leadSource === "string" ? req.query.leadSource : void 0,
-        paymentMethod: typeof req.query.paymentMethod === "string" ? req.query.paymentMethod : void 0
+        preset: parsed.data.preset,
+        startDate: parsed.data.startDate || void 0,
+        endDate: parsed.data.endDate || void 0,
+        clientId: parsed.data.clientId || void 0,
+        serviceCategory: parsed.data.serviceCategory || void 0,
+        leadSource: parsed.data.leadSource || void 0,
+        paymentMethod: parsed.data.paymentMethod || void 0
       });
       res.json(report);
     }
@@ -7973,12 +9181,21 @@ Reason: ${parsed.data.reason}`
     requireAuth,
     requirePermission("reports"),
     (req, res) => {
+      const parsed = revenueQuerySchema.safeParse({
+        preset: req.query.preset || "this_month",
+        startDate: typeof req.query.startDate === "string" ? req.query.startDate.trim() : void 0,
+        endDate: typeof req.query.endDate === "string" ? req.query.endDate.trim() : void 0
+      });
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid export parameters." });
+        return;
+      }
       const db = readDb();
-      const preset = String(req.query.preset || "this_month");
+      const preset = parsed.data.preset;
       const report = computeRevenueReport(db, {
         preset,
-        startDate: typeof req.query.startDate === "string" ? req.query.startDate : void 0,
-        endDate: typeof req.query.endDate === "string" ? req.query.endDate : void 0
+        startDate: parsed.data.startDate || void 0,
+        endDate: parsed.data.endDate || void 0
       });
       const header = [
         "Payment ID",
@@ -8016,8 +9233,9 @@ Reason: ${parsed.data.reason}`
           p.refundedAmount
         ].map(sanitizeCsvCell).join(",")
       );
+      const safePresetSlug = preset.replace(/[^a-z0-9_-]/gi, "");
       res.setHeader("Content-Type", "text/csv; charset=utf-8");
-      res.setHeader("Content-Disposition", `attachment; filename="akyin-revenue-${preset}.csv"`);
+      res.setHeader("Content-Disposition", `attachment; filename="akyin-revenue-${safePresetSlug}.csv"`);
       res.send([header, ...rows].join("\n"));
     }
   );
@@ -8055,16 +9273,44 @@ Reason: ${parsed.data.reason}`
         res.status(403).json({ error: "Insufficient permission to edit website settings." });
         return;
       }
-      const patch = req.body || {};
+      const settingsSchema = z2.object({
+        reportedClientsCount: z2.number().finite().int().min(0).max(1e6).optional(),
+        advisoryHeadline: z2.string().trim().max(240).optional(),
+        advisorySubheadline: z2.string().trim().max(500).optional(),
+        consultationFee: z2.string().trim().max(120).optional(),
+        advisorySlotDuration: z2.string().trim().max(10).optional(),
+        advisoryMaxBookings: z2.string().trim().max(10).optional(),
+        notificationEmail: z2.union([z2.string().trim().email().max(160), z2.literal("")]).optional(),
+        contactEmail: z2.union([z2.string().trim().email().max(160), z2.literal("")]).optional(),
+        contactPhone: z2.string().trim().max(40).optional(),
+        whatsappNumber: z2.string().trim().max(40).optional(),
+        heroHeadline: z2.string().trim().max(240).optional(),
+        heroSubheadline: z2.string().trim().max(600).optional(),
+        footerTagline: z2.string().trim().max(600).optional(),
+        brandWordmark: z2.string().trim().max(40).optional(),
+        logoUrl: optionalSafeUrlSchema.optional(),
+        instagramUrl: optionalSafeUrlSchema.optional(),
+        facebookUrl: optionalSafeUrlSchema.optional(),
+        xUrl: optionalSafeUrlSchema.optional(),
+        youtubeUrl: optionalSafeUrlSchema.optional(),
+        amazonUrl: optionalSafeUrlSchema.optional(),
+        googlePlayBooksUrl: optionalSafeUrlSchema.optional(),
+        uaeGatewayEnabled: z2.boolean().optional(),
+        uaeGatewayNote: z2.string().trim().max(500).optional()
+      });
+      const parsed = settingsSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid website settings payload." });
+        return;
+      }
+      const patch = parsed.data;
       const updated = await withDbMutation((db) => {
         for (const [k, v] of Object.entries(patch)) {
-          if (k === "reportedClientsCount") {
-            const num = Number(v);
-            if (Number.isFinite(num) && num >= 0) {
-              db.websiteSettings.reportedClientsCount = Math.round(num);
-            }
-          } else if (k === "uaeGatewayEnabled") {
-            db.websiteSettings.uaeGatewayEnabled = Boolean(v);
+          if (v === void 0) continue;
+          if (k === "reportedClientsCount" && typeof v === "number") {
+            db.websiteSettings.reportedClientsCount = Math.round(v);
+          } else if (k === "uaeGatewayEnabled" && typeof v === "boolean") {
+            db.websiteSettings.uaeGatewayEnabled = v;
           } else if (typeof v === "string") {
             db.websiteSettings[k] = stripControls(v);
           }
@@ -8110,6 +9356,11 @@ Reason: ${parsed.data.reason}`
         res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid user payload." });
         return;
       }
+      const strength = validatePasswordStrength(parsed.data.password, parsed.data.email);
+      if (!strength.valid) {
+        res.status(400).json({ error: strength.message, code: "WEAK_PASSWORD" });
+        return;
+      }
       try {
         const user = await withDbMutation((db) => {
           const cleanEmail = parsed.data.email.toLowerCase();
@@ -8128,7 +9379,8 @@ Reason: ${parsed.data.reason}`
             passwordHash: hashPassword(parsed.data.password),
             createdAt: nowIso,
             updatedAt: nowIso,
-            lastLoginAt: ""
+            lastLoginAt: "",
+            passwordChangedAt: nowIso
           };
           db.users.push(created);
           appendAuditLog(db, {
@@ -8153,6 +9405,16 @@ Reason: ${parsed.data.reason}`
     requireRole(["Super Admin"]),
     async (req, res) => {
       const userId = String(req.params.userId || "");
+      const patchSchema = z2.object({
+        active: z2.boolean().optional(),
+        role: z2.enum(["Super Admin", "Sales Manager", "Finance Manager", "Staff"]).optional(),
+        resetPassword: z2.string().min(8).max(128).optional()
+      });
+      const parsed = patchSchema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || "Invalid user update payload." });
+        return;
+      }
       try {
         const updated = await withDbMutation((db) => {
           const user = db.users.find((u) => u.id === userId);
@@ -8161,22 +9423,45 @@ Reason: ${parsed.data.reason}`
             err.statusCode = 404;
             throw err;
           }
-          const b = req.body || {};
-          if (typeof b.active === "boolean") {
+          const b = parsed.data;
+          let shouldRevokeSessions = false;
+          if (b.resetPassword !== void 0) {
+            const strength = validatePasswordStrength(b.resetPassword, user.email);
+            if (!strength.valid) {
+              const err = new Error(strength.message || "Weak reset password.");
+              err.statusCode = 400;
+              throw err;
+            }
+          }
+          if (b.active !== void 0) {
             if (!b.active && user.id === req.suiteUser.id) {
               const err = new Error("You cannot deactivate your own active session.");
               err.statusCode = 400;
               throw err;
             }
             user.active = b.active;
+            if (!b.active) shouldRevokeSessions = true;
           }
-          if (typeof b.role === "string" && USER_ROLES.includes(b.role)) {
-            user.role = b.role;
+          if (b.role !== void 0 && USER_ROLES.includes(b.role)) {
+            if (user.id === req.suiteUser.id && b.role !== "Super Admin") {
+              const err = new Error("You cannot downgrade your own Super Admin role.");
+              err.statusCode = 400;
+              throw err;
+            }
+            if (user.role !== b.role) {
+              user.role = b.role;
+              shouldRevokeSessions = true;
+            }
           }
-          if (typeof b.resetPassword === "string" && b.resetPassword.length >= 8) {
+          if (b.resetPassword !== void 0) {
             user.passwordHash = hashPassword(b.resetPassword);
+            user.passwordChangedAt = (/* @__PURE__ */ new Date()).toISOString();
+            shouldRevokeSessions = true;
           }
           user.updatedAt = (/* @__PURE__ */ new Date()).toISOString();
+          if (shouldRevokeSessions) {
+            revokeUserSessions(db, user.id);
+          }
           appendAuditLog(db, {
             actorId: req.suiteUser.id,
             actorName: req.suiteUser.name,
@@ -8495,10 +9780,53 @@ var ROUTE_SEO_META = {
     ],
     structuredData: {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      name: "AKYIN Publishing",
-      url: "https://akyin.com/ventures/publishing",
-      parentOrganization: { "@type": "Corporation", name: "AKYIN Ventures" }
+      "@graph": [
+        {
+          "@type": "Organization",
+          name: "AKYIN Publishing",
+          url: "https://akyin.com/ventures/publishing",
+          parentOrganization: { "@type": "Corporation", name: "AKYIN Ventures" }
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://akyin.com/ventures/publishing#publishing-faq",
+          name: "AKYIN Publishing \u2014 Books & Digital Assets FAQ",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "What books are published by AKYIN Publishing?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "AKYIN Publishing features eight published books by Akyin S., including The Discipline Code, Biopic of Loser, The Scroll Recovery Plan, The Wealth Trap, The Reset Code, The Discipline Reset, The Overthinking Reset, and The Dopamine Reset Code."
+              }
+            },
+            {
+              "@type": "Question",
+              name: "What digital assets and toolkits does AKYIN Publishing offer?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "AKYIN Publishing offers three downloadable digital assets on Gumroad: India ATS Resume & Job Search Kit, The Scroll Recovery Plan (digital edition), and The Money OS personal finance planner and budgeting system."
+              }
+            },
+            {
+              "@type": "Question",
+              name: "Where can I purchase AKYIN Publishing books and digital toolkits?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Published books are available on Amazon and Google Play Books, while digital productivity systems, career templates, and finance planners are available for instant download through AKYIN Publishing on Gumroad."
+              }
+            },
+            {
+              "@type": "Question",
+              name: "Does AKYIN Publishing support bulk book orders or distribution enquiries?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Yes. Institutional bulk book requests, licensing, and distribution discussions can be submitted directly via the Publishing Enquiries form on the page or by emailing connect@akyin.com."
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "/ventures/marketing": {
@@ -9210,12 +10538,12 @@ var TOPIC_PROMPTS = {
 async function createGeminiClient() {
   let apiKey = (process.env.GEMINI_API_KEY ?? "").trim().replace(/^(['"])(.*)\1$/, "$2").trim().replace(/^Bearer\s+/i, "").trim();
   if (!apiKey || apiKey === "MY_GEMINI_API_KEY" || /^(your_|replace_|test_|changeme|<.*>)/i.test(apiKey)) {
-    return { client: null, ThinkingLevel: null, reason: "API_KEY_MISSING" };
+    return { client: null, ThinkingLevel: null, Type: null, reason: "API_KEY_MISSING" };
   }
   if (/\s/.test(apiKey) || apiKey.startsWith("ya29.")) {
-    return { client: null, ThinkingLevel: null, reason: "API_KEY_INVALID_FORMAT" };
+    return { client: null, ThinkingLevel: null, Type: null, reason: "API_KEY_INVALID_FORMAT" };
   }
-  const { GoogleGenAI: GenAIClient, ThinkingLevel } = await import("@google/genai");
+  const { GoogleGenAI: GenAIClient, ThinkingLevel, Type } = await import("@google/genai");
   return {
     client: new GenAIClient({
       apiKey,
@@ -9226,10 +10554,11 @@ async function createGeminiClient() {
       }
     }),
     ThinkingLevel,
+    Type,
     reason: null
   };
 }
-function classifyGeminiError(err) {
+function classifyGeminiError(err, featureLabel = "Live Google Search headlines") {
   const rawMessage = err instanceof Error ? err.message : String(err ?? "");
   const statusProp = typeof err === "object" && err !== null && "status" in err ? Number(err.status) : NaN;
   const isAuthError = statusProp === 401 || statusProp === 403 || /"code"\s*:\s*(401|403)/.test(rawMessage) || /API_KEY_INVALID|ACCESS_TOKEN_TYPE_UNSUPPORTED|API key not valid|UNAUTHENTICATED|PERMISSION_DENIED/i.test(
@@ -9239,7 +10568,7 @@ function classifyGeminiError(err) {
     return {
       httpStatus: 401,
       code: "API_KEY_INVALID",
-      clientMessage: "Live Google Search headlines require a valid Gemini API key in Settings > Secrets.",
+      clientMessage: `${featureLabel} require a valid Gemini API key in Settings > Secrets.`,
       retryable: false,
       isAuthError: true
     };
@@ -9249,7 +10578,7 @@ function classifyGeminiError(err) {
     return {
       httpStatus: 429,
       code: "QUOTA_EXCEEDED",
-      clientMessage: "Live Google Search headline quota is temporarily exhausted. Please check your Gemini API plan or retry shortly.",
+      clientMessage: `${featureLabel} quota is temporarily exhausted. Please check your Gemini API plan or retry shortly.`,
       retryable: true,
       isAuthError: false
     };
@@ -9259,7 +10588,7 @@ function classifyGeminiError(err) {
     return {
       httpStatus: 502,
       code: "MODEL_NOT_FOUND",
-      clientMessage: "The configured headline search model is currently unavailable.",
+      clientMessage: `The configured ${featureLabel} model is currently unavailable.`,
       retryable: false,
       isAuthError: false
     };
@@ -9269,7 +10598,7 @@ function classifyGeminiError(err) {
     return {
       httpStatus: 502,
       code: "INVALID_UPSTREAM_REQUEST",
-      clientMessage: "Unable to complete live Google Search headline lookup right now.",
+      clientMessage: `Unable to complete ${featureLabel} lookup right now.`,
       retryable: false,
       isAuthError: false
     };
@@ -9277,7 +10606,7 @@ function classifyGeminiError(err) {
   return {
     httpStatus: 502,
     code: "UPSTREAM_ERROR",
-    clientMessage: "Live Google Search headlines are temporarily unavailable. Please try again shortly.",
+    clientMessage: `${featureLabel} is temporarily unavailable. Please try again shortly.`,
     retryable: true,
     isAuthError: false
   };
@@ -9796,6 +11125,215 @@ Return ONLY a valid JSON array (no extra commentary) where each object contains:
       } else {
         const message = err instanceof Error ? err.message : "Unable to fetch grounded automotive headlines.";
         console.warn(`[/api/automotive-news] ${classified.code}:`, message);
+      }
+      res.status(classified.httpStatus).json({
+        error: classified.clientMessage,
+        code: classified.code
+      });
+    }
+  });
+  const consultantAiRateLimiter = createRateLimiter({
+    windowMs: 60 * 1e3,
+    max: 25,
+    code: "CONSULTANT_RATE_LIMITED",
+    message: "Too many Consultant AI questions in a short window. Please wait a minute and retry."
+  });
+  const consultantRequestSchema = z3.object({
+    message: z3.string().trim().min(1, "Please enter a question.").max(800),
+    currentRoute: z3.string().trim().max(120).optional(),
+    history: z3.array(
+      z3.object({
+        role: z3.enum(["user", "assistant"]),
+        text: z3.string().trim().max(1200)
+      })
+    ).max(8).optional()
+  });
+  const ALLOWED_STATIC_ROUTES = /* @__PURE__ */ new Set([
+    "/",
+    "/about",
+    "/ventures",
+    "/ventures/publishing",
+    "/marketing",
+    "/ventures/marketing",
+    "/marketing/automotive",
+    "/ventures/store",
+    "/ventures/aicalc",
+    "/ventures/kartigo",
+    "/ventures/biznxt",
+    "/ventures/budget-bazaar",
+    "/pricing",
+    "/tools",
+    "/quote",
+    "/advisory",
+    "/insights",
+    "/contact",
+    "/sitemap"
+  ]);
+  const AKYIN_PORTAL_CATALOG_GUIDE = `
+OFFICIAL AKYIN PORTAL MAP & TOOLS:
+- "/" : AKYIN Ventures Group Home (overview across India & UAE)
+- "/ventures" : Complete AKYIN Ventures Portfolio
+- "/ventures/marketing" : AKYIN Marketing Agency (all 10 service categories, standalone deliverables, 11-slide marketing presentation deck)
+- "/marketing/automotive" : AKYIN Automotive Marketing (car dealerships, EV & two-wheeler showrooms, test-drive lead systems, showroom sales training, 11-slide automotive presentation)
+- "/pricing" : Transparent Rate Card & Standalone Pricing + Interactive Multi-Currency Quotation Builder (INR/AED/USD, GST toggle, Compare Plans One-Time vs Monthly, Last-Quarter Rate comparison)
+- "/quote" : Official Quotation & Invoice Portal + Interactive Quotation Builder (lookup share token or build self-serve itemized estimate & export Client Pitch Deck)
+- "/tools" : 20 Free Interactive Business Calculators across 3 groups:
+  * Marketing (7): Marketing ROI Calculator, ROAS Calculator, Cost Per Lead (CPL), Customer Acquisition Cost (CAC), Conversion Rate Calculator, Ad Budget Planner, Campaign Net Profit Calculator
+  * Sales (7): Sales Target Reverse Planner, Monthly Revenue Forecast, Quotation Estimator, Discount Calculator, India GST Calculator (18% inclusive/exclusive), Profit Margin & Markup, Break-Even Calculator
+  * Business Operations (6): Lead Qualification Scorecard, Marketing Campaign Planner, Business Growth Checklist, Service Selection Tool, Appointment Booking Widget (6:00 PM - 7:00 PM IST), Enquiry Submission Tool
+- "/advisory" : 1-on-1 Business Advisory & Growth Clarity Sessions (\u20B93,998 standalone consultation)
+- "/ventures/publishing" : AKYIN Publishing (books on Amazon & Google Play + Gumroad digital kits like India ATS Resume Kit, The Money OS, The Scroll Recovery Plan)
+- "/ventures/store" : AKYIN Store & AKYIN Thrift
+- "/ventures/aicalc" : AICalc.in \xB7 "/ventures/kartigo" : Kartigo.online \xB7 "/ventures/biznxt" : BizNXT.online \xB7 "/ventures/budget-bazaar" : Budget Bazaar
+- "/contact" : Direct Enquiry Desk (${OFFICIAL_CONTACT.email}, WhatsApp Connect, Serving India & UAE)
+`;
+  app.post("/api/consultant-ai", consultantAiRateLimiter, async (req, res) => {
+    const parsed = consultantRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        error: parsed.error.issues[0]?.message || "Invalid Consultant AI request.",
+        code: "INVALID_REQUEST"
+      });
+      return;
+    }
+    const { client: ai, ThinkingLevel, Type, reason } = await createGeminiClient();
+    if (!ai || !ThinkingLevel || !Type) {
+      res.status(503).json({
+        error: reason === "API_KEY_INVALID_FORMAT" ? "Configured GEMINI_API_KEY is not a valid API key format. Please update GEMINI_API_KEY in Settings > Secrets." : "Consultant AI requires GEMINI_API_KEY to be configured in Settings > Secrets.",
+        code: reason
+      });
+      return;
+    }
+    const db = readDb();
+    const activeServices = db.services.filter((s) => s.active !== false);
+    const validServiceSlugs = new Set(activeServices.map((s) => `/services/${s.slug}`));
+    const servicesSummary = activeServices.map((s) => {
+      const oneTime = s.oneTimePrice || s.setupFee || s.packagePrice || 0;
+      const monthly = s.monthlyPrice || s.recurringFee || 0;
+      const rateParts = [];
+      if (s.id === "srv-bulk-sms") {
+        rateParts.push(`\u20B93,000 for 10,000 SMS (\u20B90.30/SMS)`);
+      } else if (s.id === "srv-whatsapp-messaging") {
+        rateParts.push(`\u20B94,999 one-time setup + \u20B91.50/message usage strictly separate`);
+      } else {
+        if (oneTime > 0) rateParts.push(`One-Time: \u20B9${oneTime.toLocaleString("en-IN")}`);
+        if (monthly > 0) rateParts.push(`Monthly: \u20B9${monthly.toLocaleString("en-IN")}/mo`);
+        if (oneTime === 0 && monthly === 0) rateParts.push("Custom Quote on Request");
+      }
+      if (s.deliveryPeriod) rateParts.push(`Turnaround: ${s.deliveryPeriod}`);
+      return `- ${s.name} [/services/${s.slug}] | Category: ${s.category} | ${rateParts.join(" \xB7 ")} | ${s.description.slice(0, 140)}`;
+    }).join("\n");
+    const venturesSummary = VENTURES_PORTFOLIO.map(
+      (v) => `- ${v.name} [${v.route}] (${v.sector}): ${v.description}`
+    ).join("\n");
+    const historyText = (parsed.data.history || []).slice(-6).map((turn) => `${turn.role === "user" ? "Client" : "Consultant"}: ${turn.text}`).join("\n");
+    const promptText = [
+      parsed.data.currentRoute ? `Current page user is viewing: ${parsed.data.currentRoute}` : "",
+      historyText ? `Recent conversation:
+${historyText}` : "",
+      `Client question: ${parsed.data.message}`
+    ].filter(Boolean).join("\n\n");
+    try {
+      const requestParams = {
+        model: "gemini-4-hydrogen",
+        contents: promptText,
+        config: {
+          systemInstruction: `You are AKYIN Consultant AI, the official commercial navigation & advisory guide for akyin.com (AKYIN Ventures, India & UAE).
+
+STRICT GROUNDING RULES:
+1. Answer ONLY using the verified AKYIN catalog, pricing, ventures, and 20 calculators listed below. Never invent prices, discounts, bundles, guarantees, or external URLs.
+2. Emphasize that ALL AKYIN services are 100% standalone (never bundled as Package A/B/C). Meta/Google ad spend is paid directly to the ad platform. Bulk SMS is \u20B93,000 for 10,000 SMS (\u20B90.30/SMS). WhatsApp Setup is \u20B94,999 one-time + \u20B91.50/msg billed separately.
+3. Keep "answer" concise, executive, plain text (under 140 words, clear short sentences or line breaks, no markdown headers/# or markdown tables).
+4. Include 1 to 3 relevant "suggestedLinks" whose "route" MUST match an exact route or "/services/<slug>" from the list below, helping the user jump right to the best page (pricing, tools calculator group, service detail page, quote builder, advisory, or automotive page).
+
+VERIFIED VENTURES:
+${venturesSummary}
+
+${AKYIN_PORTAL_CATALOG_GUIDE}
+
+LIVE ACTIVE SERVICES (${activeServices.length}):
+${servicesSummary}`,
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              answer: {
+                type: Type.STRING,
+                description: "Concise, grounded plain-text guidance answering the user question accurately."
+              },
+              suggestedLinks: {
+                type: Type.ARRAY,
+                description: "1 to 3 relevant internal navigation links on akyin.com.",
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    label: { type: Type.STRING },
+                    route: { type: Type.STRING },
+                    note: { type: Type.STRING }
+                  },
+                  required: ["label", "route"]
+                }
+              }
+            },
+            required: ["answer", "suggestedLinks"]
+          }
+        }
+      };
+      let response;
+      const maxAttempts = 3;
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          response = await ai.models.generateContent(requestParams);
+          break;
+        } catch (attemptErr) {
+          const classified = classifyGeminiError(attemptErr, "Consultant AI");
+          if (!classified.retryable || attempt === maxAttempts) {
+            throw attemptErr;
+          }
+          const delayMs = 300 * 2 ** (attempt - 1);
+          await new Promise((resolve) => setTimeout(resolve, delayMs));
+        }
+      }
+      if (!response) {
+        throw new Error("Empty response from Gemini API.");
+      }
+      const rawText = (response.text ?? "").trim();
+      let parsedJson = {};
+      try {
+        parsedJson = JSON.parse(rawText);
+      } catch {
+        parsedJson = { answer: rawText, suggestedLinks: [] };
+      }
+      const answer = typeof parsedJson.answer === "string" && parsedJson.answer.trim() ? parsedJson.answer.trim() : "I can help you navigate AKYIN standalone services, transparent pricing, and our 20 business tools. Explore Pricing or Business Tools below.";
+      const rawLinks = Array.isArray(parsedJson.suggestedLinks) ? parsedJson.suggestedLinks : [];
+      const seenRoutes = /* @__PURE__ */ new Set();
+      const suggestedLinks = rawLinks.map((item) => {
+        const route = typeof item.route === "string" ? item.route.trim() : "";
+        const label = typeof item.label === "string" ? item.label.trim() : "";
+        const note = typeof item.note === "string" ? item.note.trim() : "";
+        return { route, label, note };
+      }).filter((item) => {
+        if (!item.route || !item.label) return false;
+        const baseRoute = item.route.split("#")[0];
+        const isValid = ALLOWED_STATIC_ROUTES.has(baseRoute) || validServiceSlugs.has(baseRoute);
+        if (!isValid || seenRoutes.has(item.route)) return false;
+        seenRoutes.add(item.route);
+        return true;
+      }).slice(0, 3);
+      res.json({
+        answer,
+        suggestedLinks
+      });
+    } catch (err) {
+      const classified = classifyGeminiError(err, "Consultant AI");
+      if (classified.isAuthError) {
+        console.warn(
+          "[/api/consultant-ai] Gemini API key rejected by upstream (401/403). Check GEMINI_API_KEY in Settings > Secrets."
+        );
+      } else {
+        const message = err instanceof Error ? err.message : "Unable to complete Consultant AI reply.";
+        console.warn(`[/api/consultant-ai] ${classified.code}:`, message);
       }
       res.status(classified.httpStatus).json({
         error: classified.clientMessage,

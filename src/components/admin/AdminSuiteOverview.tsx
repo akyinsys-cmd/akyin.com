@@ -201,12 +201,12 @@ export function AdminSuiteOverview({
             key={card.label}
             type="button"
             onClick={() => onJumpToTab(card.tab)}
-            className="liquid-glass-card rounded-2xl p-5 text-left space-y-1.5 hover:border-[#0071E3]/40 transition-all cursor-pointer group"
+            className="liquid-glass-card rounded-2xl p-5 text-left space-y-1.5 hover:border-[#1D1D1F]/35 transition-all cursor-pointer group"
           >
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-medium text-[#6E6E73]">{card.label}</p>
               <ArrowRight
-                className="w-3.5 h-3.5 text-[#A1A1A6] group-hover:text-[#0071E3] transition-colors"
+                className="w-3.5 h-3.5 text-[#A1A1A6] group-hover:text-[#1D1D1F] transition-colors"
                 aria-hidden="true"
               />
             </div>
@@ -223,13 +223,13 @@ export function AdminSuiteOverview({
         <div className="liquid-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2 font-display text-base font-bold text-[#1D1D1F]">
-              <Inbox className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+              <Inbox className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
               <span>Recent Leads &amp; Enquiries</span>
             </div>
             <button
               type="button"
               onClick={() => onJumpToTab('Leads and Enquiries')}
-              className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
             >
               Open CRM
             </button>
@@ -260,13 +260,13 @@ export function AdminSuiteOverview({
         <div className="liquid-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2 font-display text-base font-bold text-[#1D1D1F]">
-              <FileText className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+              <FileText className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
               <span>Recent Quotations</span>
             </div>
             <button
               type="button"
               onClick={() => onJumpToTab('Quotations')}
-              className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
             >
               Manage Quotes
             </button>
@@ -297,13 +297,13 @@ export function AdminSuiteOverview({
         <div className="liquid-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2 font-display text-base font-bold text-[#1D1D1F]">
-              <CalendarCheck2 className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+              <CalendarCheck2 className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
               <span>Recent Consultations</span>
             </div>
             <button
               type="button"
               onClick={() => onJumpToTab('Appointments')}
-              className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
             >
               Open Calendar
             </button>
@@ -334,13 +334,13 @@ export function AdminSuiteOverview({
         <div className="liquid-glass-card rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div className="inline-flex items-center gap-2 font-display text-base font-bold text-[#1D1D1F]">
-              <TrendingUp className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+              <TrendingUp className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
               <span>Recent Payment Activity</span>
             </div>
             <button
               type="button"
               onClick={() => onJumpToTab('Payments')}
-              className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+              className="text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
             >
               Open Payments
             </button>
@@ -378,7 +378,7 @@ export function AdminSuiteOverview({
       {/* Integrity Banner */}
       <div className="rounded-2xl bg-white/80 border border-[#E8E8ED] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#6E6E73]">
         <div className="flex items-center gap-2">
-          <Users className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+          <Users className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
           <span>
             Client Portfolio Integrity: Displays{' '}
             <strong className="text-[#1D1D1F]">{kpis.reportedClientsHandled} Clients Currently Handled</strong>{' '}

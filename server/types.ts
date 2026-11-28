@@ -91,6 +91,7 @@ export interface SuiteUser {
   createdAt: string;
   updatedAt: string;
   lastLoginAt: string;
+  passwordChangedAt?: string;
 }
 
 export type PublicSuiteUser = Omit<SuiteUser, 'passwordHash'>;
@@ -143,6 +144,7 @@ export interface CrmLead {
   convertedClientId: string;
   duplicateWarning: string;
   sourcePage: string;
+  createdByUserId?: string;
   activities: LeadActivityEntry[];
 }
 
@@ -165,6 +167,7 @@ export interface ClientRecord {
   wordmarkStyle: 'sans' | 'serif' | 'mono';
   internalShowcaseRoute?: string;
   sourceLeadId?: string;
+  createdByUserId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -292,6 +295,7 @@ export interface QuotationRecord {
   convertedInvoiceId: string;
   revisions: QuotationRevision[];
   createdBy: string;
+  createdByUserId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -431,6 +435,7 @@ export interface SuiteAppointmentRecord {
   calendarEventId: string;
   linkedLeadId?: string;
   invoiceId?: string;
+  createdByUserId?: string;
   updatedAt: string;
 }
 

@@ -248,7 +248,7 @@ export function AdminRevenueReportsPanel() {
                       <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                       <YAxis tick={{ fontSize: 11 }} />
                       <Tooltip />
-                      <Bar dataKey="net" name="Net Collections" fill="#0071E3" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="net" name="Net Collections" fill="#1D1D1F" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

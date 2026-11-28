@@ -73,7 +73,7 @@ export function AdminLoginPage({
   };
 
   const inputCls =
-    'w-full rounded-xl border border-white/85 bg-white/75 backdrop-blur-sm px-3.5 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15';
+    'w-full rounded-xl border border-white/85 bg-white/75 backdrop-blur-sm px-3.5 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/15';
 
   return (
     <div className="min-h-screen surface-silver-gradient text-[#1D1D1F] flex flex-col justify-between p-4 sm:p-8">
@@ -98,9 +98,9 @@ export function AdminLoginPage({
               <AkyinLogo size="sm" />
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F]">
                 {configured ? (
-                  <Lock className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <Lock className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                 ) : (
-                  <UserPlus className="w-3.5 h-3.5 text-[#0071E3]" aria-hidden="true" />
+                  <UserPlus className="w-3.5 h-3.5 text-[#1D1D1F]" aria-hidden="true" />
                 )}
                 <span>{configured ? 'Suite Sign In' : 'Initial Super Admin Setup'}</span>
               </div>
@@ -178,7 +178,7 @@ export function AdminLoginPage({
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
                   placeholder="Enter password (min 8 characters)"
-                  className="w-full rounded-xl border border-white/85 bg-white/75 backdrop-blur-sm pl-3.5 pr-10 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15"
+                  className="w-full rounded-xl border border-white/85 bg-white/75 backdrop-blur-sm pl-3.5 pr-10 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:bg-white focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/15"
                 />
                 <button
                   type="button"
@@ -239,7 +239,7 @@ export function AdminLoginPage({
           </form>
 
           <div className="flex items-start gap-2.5 rounded-2xl bg-[#FFFFFF]/80 border border-[#E8E8ED] p-3.5 text-[11px] text-[#6E6E73]">
-            <ShieldCheck className="w-4 h-4 text-[#0071E3] shrink-0 mt-0.5" aria-hidden="true" />
+            <ShieldCheck className="w-4 h-4 text-[#1D1D1F] shrink-0 mt-0.5" aria-hidden="true" />
             <span>
               Protected by scrypt password hashing, SHA-256 server session hashes, and RBAC permission guards. Session tokens reside strictly in JavaScript memory (no browser storage persistence).
             </span>

@@ -55,7 +55,7 @@ export function VerifiedClientPartners({
         {/* Header */}
         <EditorialReveal className="text-center max-w-2xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E8E8ED] text-xs font-semibold text-[#1D1D1F] shadow-xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#0071E3]" />
+            <ShieldCheck className="w-3.5 h-3.5 text-[#1D1D1F]" />
             <span className="uppercase tracking-[0.08em] text-[#6E6E73]">
               Verified Client Portfolio · {reportedCount} Clients Currently Handled
             </span>
@@ -82,10 +82,10 @@ export function VerifiedClientPartners({
               return (
                 <div
                   key={client.id}
-                  className="group relative bg-[#FFFFFF] rounded-2xl p-5 border border-[#E8E8ED] flex flex-col items-center justify-center text-center aspect-[4/3] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#0071E3]/30 overflow-hidden"
+                  className="group relative bg-[#FFFFFF] rounded-2xl p-5 border border-[#E8E8ED] flex flex-col items-center justify-center text-center aspect-[4/3] transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:border-[#1D1D1F]/30 overflow-hidden"
                   title={`${client.name} — ${client.category}`}
                 >
-                  <div className="absolute inset-0 bg-gradient-to-b from-[#0071E3]/0 to-[#0071E3]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-[#1D1D1F]/0 to-[#1D1D1F]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
 
                   <div className="transform transition-transform duration-300 group-hover:scale-105 space-y-1.5 z-10">
                     <span
@@ -93,13 +93,13 @@ export function VerifiedClientPartners({
                     >
                       {client.name}
                     </span>
-                    <p className="text-[10px] uppercase tracking-wider text-[#86868B] group-hover:text-[#0071E3] transition-colors">
+                    <p className="text-[10px] uppercase tracking-wider text-[#86868B] group-hover:text-[#1D1D1F] transition-colors">
                       {client.category}
                     </p>
                   </div>
 
                   <div className="absolute bottom-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0071E3]" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#1D1D1F]" />
                   </div>
                 </div>
               );

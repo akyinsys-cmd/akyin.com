@@ -381,7 +381,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
   }
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:border-[#0071E3] focus:ring-2 focus:ring-[#0071E3]/15';
+    'w-full rounded-xl border border-[#E8E8ED] bg-[#FFFFFF] px-3.5 py-2.5 text-sm text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F] focus:ring-2 focus:ring-[#1D1D1F]/15';
 
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col lg:flex-row">
@@ -389,7 +389,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
       <div className="lg:hidden liquid-glass-nav px-4 h-14 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-2">
           <AkyinLogo size="sm" />
-          <span className="font-mono-num text-[11px] font-semibold text-[#0071E3]">SUITE</span>
+          <span className="font-mono-num text-[11px] font-semibold text-[#6E6E73]">SUITE</span>
         </div>
         <button
           type="button"
@@ -414,7 +414,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
               <p className="text-[11px] font-semibold text-[#6E6E73] truncate">
                 {currentUser.name}
               </p>
-              <span className="px-2 py-0.5 rounded-md bg-[#F5F5F7] border border-[#E8E8ED] font-mono-num text-[10px] font-bold text-[#0071E3] shrink-0">
+              <span className="px-2 py-0.5 rounded-md bg-[#F5F5F7] border border-[#E8E8ED] font-mono-num text-[10px] font-bold text-[#1D1D1F] shrink-0">
                 {currentUser.role}
               </span>
             </div>
@@ -880,7 +880,7 @@ export function AdminPage({ onNavigate }: AdminPageProps) {
                               uaeGatewayEnabled: e.target.checked,
                             })
                           }
-                          className="accent-[#0071E3] w-4 h-4"
+                          className="accent-[#1D1D1F] w-4 h-4"
                         />
                         <span>Enable UAE Gateway Checkout</span>
                       </label>

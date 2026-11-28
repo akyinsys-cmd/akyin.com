@@ -116,7 +116,7 @@ export function EthicalGrowthProofSection({
         <GlassPanel className="rounded-3xl p-8 sm:p-10 lg:p-12 border border-[#E8E8ED] space-y-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-7 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
                 {OFFICIAL_CONTACT.regionIndicator} · Strategic Advisory &amp; Growth Execution
               </p>
               <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#1D1D1F] text-balance leading-[1.08]">
@@ -143,7 +143,7 @@ export function EthicalGrowthProofSection({
                         : slotSummary.statusText}
                     </p>
                   </div>
-                  <CalendarCheck2 className="w-5 h-5 text-[#0071E3] shrink-0 mt-0.5" aria-hidden="true" />
+                  <CalendarCheck2 className="w-5 h-5 text-[#1D1D1F] shrink-0 mt-0.5" aria-hidden="true" />
                 </div>
 
                 {slotSummary.firstSlotLabel && (

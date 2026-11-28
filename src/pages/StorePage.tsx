@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, ShoppingBag, Tag } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
-import { IMAGES } from '../data/akyinData';
+import { BRAND_LOGOS, IMAGES } from '../data/akyinData';
 import { ContactDispatcher } from '../components/ContactDispatcher';
 import { EditorialReveal } from '../components/EditorialReveal';
 import { GlassButton, GlassImageFrame, GlassPanel } from '../components/liquid-glass';
@@ -32,12 +32,17 @@ export function StorePage() {
             transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6 space-y-6"
           >
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
-              <span>AKYIN STORE</span>
-              <span aria-hidden="true">·</span>
-              <span className="text-[#1D1D1F]">AKYIN THRIFT</span>
-              <span aria-hidden="true">·</span>
-              <span>Affordable Fashion. Exceptional Discounts.</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#E8E8ED] p-1 overflow-hidden shadow-xs">
+                <img src={BRAND_LOGOS.store} alt="AKYIN Store logo" className="w-full h-full object-contain" />
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
+                <span>AKYIN STORE</span>
+                <span aria-hidden="true">·</span>
+                <span className="text-[#1D1D1F]">AKYIN THRIFT</span>
+                <span aria-hidden="true">·</span>
+                <span>Affordable Fashion. Exceptional Discounts.</span>
+              </div>
             </div>
 
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-[-0.025em] leading-[1.06] text-[#1D1D1F] text-balance">

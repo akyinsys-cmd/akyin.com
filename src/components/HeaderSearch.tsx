@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Briefcase,
+  Calculator,
   FileText,
   Layers,
   Search,
@@ -17,9 +18,10 @@ import {
   VENTURES_PORTFOLIO,
 } from '../data/akyinData';
 import { SuiteServiceItem, suiteApi } from '../services/suiteApi';
+import { PORTAL_TOOL_SEARCH_ITEMS } from '../utils/serviceSearchIndex';
 import { sanitizeHref } from '../utils/security';
 
-type SearchCategory = 'all' | 'service' | 'venture' | 'page' | 'book';
+type SearchCategory = 'all' | 'service' | 'venture' | 'tool' | 'page' | 'book';
 
 interface SearchEntry {
   id: string;
@@ -173,8 +175,19 @@ const DIGITAL_PRODUCT_SEARCH_ENTRIES: SearchEntry[] = GUMROAD_DIGITAL_PRODUCTS.m
   keywords: `${product.shortTitle} ${product.title} ${product.description} gumroad digital guide tool resume money scroll`.toLowerCase(),
 }));
 
+const TOOL_SEARCH_ENTRIES: SearchEntry[] = PORTAL_TOOL_SEARCH_ITEMS.map((tool) => ({
+  id: tool.id,
+  title: tool.name,
+  subtitle: tool.description,
+  category: 'tool',
+  categoryLabel: tool.category,
+  route: tool.url as AppRoute,
+  keywords: `${tool.name} ${tool.category} ${tool.description} ${(tool.keywords || []).join(' ')}`.toLowerCase(),
+}));
+
 const ALL_SEARCH_ENTRIES: SearchEntry[] = [
   ...VENTURE_SEARCH_ENTRIES,
+  ...TOOL_SEARCH_ENTRIES,
   ...CORPORATE_SEARCH_ENTRIES,
   ...BOOK_SEARCH_ENTRIES,
   ...DIGITAL_PRODUCT_SEARCH_ENTRIES,
@@ -184,15 +197,16 @@ const QUICK_FEATURED_IDS = [
   'venture-publishing',
   'venture-marketing',
   'venture-automotive',
+  'tool-suite',
   'page-pricing',
   'page-advisory',
-  'page-about',
 ];
 
 const CATEGORY_TABS: { id: SearchCategory; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'service', label: 'Services' },
   { id: 'venture', label: 'Ventures' },
+  { id: 'service', label: 'Services' },
+  { id: 'tool', label: 'Business Tools' },
   { id: 'page', label: 'Info Pages' },
   { id: 'book', label: 'Books' },
 ];
@@ -340,13 +354,16 @@ export function HeaderSearch({ open, onClose, onNavigate }: HeaderSearchProps) {
 
   const renderIcon = (category: Exclude<SearchCategory, 'all'>) => {
     if (category === 'service') {
-      return <Layers className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />;
+      return <Layers className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />;
     }
     if (category === 'venture') {
-      return <Briefcase className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />;
+      return <Briefcase className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />;
+    }
+    if (category === 'tool') {
+      return <Calculator className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />;
     }
     if (category === 'book') {
-      return <BookOpen className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />;
+      return <BookOpen className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />;
     }
     return <FileText className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />;
   };
@@ -460,7 +477,7 @@ export function HeaderSearch({ open, onClose, onNavigate }: HeaderSearchProps) {
                         {...keyHandlers}
                         className={`flex items-center justify-between gap-3 px-3.5 py-3 rounded-2xl transition-all text-left ${
                           isHighlighted
-                            ? 'bg-white shadow-xs border border-[#0071E3]/25'
+                            ? 'bg-white shadow-xs border border-[#1D1D1F]/20'
                             : 'hover:bg-white/75 border border-transparent'
                         }`}
                       >
@@ -470,7 +487,7 @@ export function HeaderSearch({ open, onClose, onNavigate }: HeaderSearchProps) {
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 text-[11px] text-[#6E6E73]">
-                              <span className="font-semibold text-[#0071E3]">
+                              <span className="font-semibold text-[#3A3A3F]">
                                 {entry.categoryLabel}
                               </span>
                             </div>
@@ -482,7 +499,7 @@ export function HeaderSearch({ open, onClose, onNavigate }: HeaderSearchProps) {
                             </p>
                           </div>
                         </div>
-                        <ArrowUpRight className="w-4 h-4 text-[#0071E3] shrink-0" aria-hidden="true" />
+                        <ArrowUpRight className="w-4 h-4 text-[#1D1D1F] shrink-0" aria-hidden="true" />
                       </a>
                     );
                   }

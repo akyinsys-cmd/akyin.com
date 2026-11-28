@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, Menu, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Clock, Menu, Search, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AppRoute,
@@ -11,11 +11,12 @@ import { ServiceCategoryRecord, SuiteServiceItem, suiteApi } from '../services/s
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { isSafeImageSrc } from '../utils/security';
 import {
+  generatePortalSearchIndex,
   generateServiceSearchIndex,
   HighlightText,
-  ServiceSearchItem,
 } from '../utils/serviceSearchIndex';
 import { useSearch } from '../hooks/useSearch';
+import { useRecentSearches } from '../hooks/useRecentSearches';
 import { AkyinLogo } from './AkyinLogo';
 import { HeaderSearch } from './HeaderSearch';
 import {
@@ -73,17 +74,29 @@ export function Navbar({
   const [catalogServices, setCatalogServices] = useState<SuiteServiceItem[]>([]);
   const [catalogCategories, setCatalogCategories] = useState<ServiceCategoryRecord[]>([]);
 
-  // Client-side instant service search indexing & hooks
+  // Client-side instant portal search (ventures, services, business tools) + service-only filters
   const serviceSearchIndex = useMemo(
     () => generateServiceSearchIndex(catalogServices.length > 0 ? catalogServices : null),
     [catalogServices]
   );
-  const navHeaderSearch = useSearch(serviceSearchIndex, { limit: 8 });
+  const portalSearchIndex = useMemo(
+    () => generatePortalSearchIndex(catalogServices.length > 0 ? catalogServices : null),
+    [catalogServices]
+  );
+  const navHeaderSearch = useSearch(portalSearchIndex, { limit: 10 });
   const megaSearch = useSearch(serviceSearchIndex, { limit: 12 });
   const mobileSearch = useSearch(serviceSearchIndex, { limit: 8 });
 
   const [navDropdownOpen, setNavDropdownOpen] = useState(false);
   const [megaDropdownOpen, setMegaDropdownOpen] = useState(false);
+  const [activeNavIdx, setActiveNavIdx] = useState(-1);
+
+  const {
+    recentSearches,
+    addRecentSearch,
+    removeRecentSearch,
+    clearRecentSearches,
+  } = useRecentSearches('akyin_navbar_recent_searches', 5);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
   const servicesButtonRef = useRef<HTMLDivElement>(null);
@@ -93,6 +106,10 @@ export function Navbar({
   const navSearchInputRef = useRef<HTMLInputElement>(null);
   const megaSearchContainerRef = useRef<HTMLDivElement>(null);
   const shouldReduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    setActiveNavIdx(-1);
+  }, [navHeaderSearch.query, navDropdownOpen]);
 
   useEffect(() => {
     let active = true;
@@ -185,6 +202,13 @@ export function Navbar({
     onNavigate('/pricing#quotation-builder' as AppRoute);
   };
 
+  const commitNavSearchTerm = (term?: string) => {
+    const clean = (term ?? navHeaderSearch.query).trim();
+    if (clean.length > 0) {
+      addRecentSearch(clean);
+    }
+  };
+
   const handleClientsClick = () => {
     setDropdownOpen(false);
     setServicesMenuOpen(false);
@@ -231,7 +255,12 @@ export function Navbar({
     return grouped;
   }, [orderedCategories, menuServicesPool]);
 
-  const searchResults = megaSearch.results;
+  const visibleMegaCategories = useMemo(() => {
+    if (!megaSearch.hasQuery) return orderedCategories;
+    return orderedCategories.filter((cat) =>
+      (servicesByCategory[cat] || []).some((svc) => megaSearch.isMatchingItem(svc))
+    );
+  }, [orderedCategories, servicesByCategory, megaSearch]);
 
   const isVentureActive =
     currentRoute === '/ventures' ||
@@ -239,13 +268,14 @@ export function Navbar({
     currentRoute === '/ventures/store';
 
   const isServicesActive =
+    currentRoute === '/marketing' ||
     currentRoute === '/ventures/marketing' ||
     currentRoute === '/marketing/automotive' ||
     currentRoute === '/pricing' ||
     currentRoute.startsWith('/services/');
 
   const linkClass = (isActive: boolean) =>
-    `relative px-2.5 xl:px-3 py-1.5 rounded-full text-[12px] xl:text-[13px] font-medium transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] ${
+    `relative px-2.5 xl:px-3 py-1.5 rounded-full text-[12px] xl:text-[13px] font-medium transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] ${
       isActive
         ? 'frosted-glass-pill text-[#1D1D1F] font-semibold shadow-[0_2px_10px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,1)] border border-white/95'
         : 'text-[#1D1D1F]/85 hover:text-[#1D1D1F] hover:bg-white/70'
@@ -266,7 +296,7 @@ export function Navbar({
               e.preventDefault();
               navigateTo('/');
             }}
-            className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-xl px-1 py-0.5 transition-opacity hover:opacity-85"
+            className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] rounded-xl px-1 py-0.5 transition-opacity hover:opacity-85"
           >
             {settings.logoUrl && isSafeImageSrc(settings.logoUrl) ? (
               <img
@@ -358,7 +388,7 @@ export function Navbar({
                             <span
                               className={`font-mono-num text-[11px] ${
                                 currentRoute === venture.route
-                                  ? 'text-[#0071E3] font-bold'
+                                  ? 'text-[#1D1D1F] font-bold'
                                   : 'text-[#6E6E73]'
                               }`}
                             >
@@ -381,7 +411,7 @@ export function Navbar({
                         e.preventDefault();
                         navigateTo('/ventures');
                       }}
-                      className="block px-3.5 py-2 rounded-xl text-xs font-semibold text-[#0071E3] hover:bg-white/90 transition-colors"
+                      className="block px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1D1D1F] hover:bg-white/90 transition-colors"
                     >
                       All Ventures Overview →
                     </a>
@@ -483,19 +513,61 @@ export function Navbar({
                     setDropdownOpen(false);
                     setServicesMenuOpen(false);
                   }}
+                  onBlur={(e) => {
+                    const nextFocus = e.relatedTarget as Node | null;
+                    if (!nextFocus || !navSearchContainerRef.current?.contains(nextFocus)) {
+                      if (navHeaderSearch.query.trim().length >= 2) {
+                        addRecentSearch(navHeaderSearch.query.trim());
+                      }
+                    }
+                  }}
                   onKeyDown={(e) => {
+                    const listLength = navHeaderSearch.hasQuery
+                      ? navHeaderSearch.results.length
+                      : recentSearches.length;
+
                     if (e.key === 'Escape') {
                       setNavDropdownOpen(false);
                       navSearchInputRef.current?.blur();
-                    } else if (e.key === 'Enter' && navHeaderSearch.results.length > 0) {
-                      const first = navHeaderSearch.results[0];
-                      setNavDropdownOpen(false);
-                      navigateTo(first.url as AppRoute);
+                    } else if (e.key === 'ArrowDown' && listLength > 0) {
+                      e.preventDefault();
+                      setNavDropdownOpen(true);
+                      setActiveNavIdx((prev) => (prev + 1) % listLength);
+                    } else if (e.key === 'ArrowUp' && listLength > 0) {
+                      e.preventDefault();
+                      setNavDropdownOpen(true);
+                      setActiveNavIdx((prev) => (prev <= 0 ? listLength - 1 : prev - 1));
+                    } else if (e.key === 'Enter') {
+                      if (navHeaderSearch.hasQuery) {
+                        if (navHeaderSearch.results.length > 0) {
+                          e.preventDefault();
+                          const target =
+                            activeNavIdx >= 0 && navHeaderSearch.results[activeNavIdx]
+                              ? navHeaderSearch.results[activeNavIdx]
+                              : navHeaderSearch.results[0];
+                          commitNavSearchTerm(navHeaderSearch.query);
+                          setNavDropdownOpen(false);
+                          navigateTo(target.url as AppRoute);
+                        } else {
+                          commitNavSearchTerm(navHeaderSearch.query);
+                        }
+                      } else if (
+                        recentSearches.length > 0 &&
+                        activeNavIdx >= 0 &&
+                        recentSearches[activeNavIdx]
+                      ) {
+                        e.preventDefault();
+                        const selectedRecent = recentSearches[activeNavIdx];
+                        navHeaderSearch.setQuery(selectedRecent);
+                        addRecentSearch(selectedRecent);
+                      }
                     }
                   }}
-                  placeholder="Search services or quotes..."
-                  aria-label="Search standalone services"
-                  className="w-44 lg:w-56 xl:w-64 pl-8 pr-7 py-1.5 text-xs rounded-full border border-black/10 bg-white/75 hover:bg-white/95 focus:bg-white focus:w-56 lg:focus:w-64 xl:focus:w-72 focus:outline-none focus:ring-2 focus:ring-[#0071E3] transition-all text-[#1D1D1F] placeholder:text-[#86868B] shadow-xs"
+                  placeholder="Search ventures, services, tools..."
+                  aria-label="Search ventures, marketing services, and business tools"
+                  aria-expanded={navDropdownOpen}
+                  aria-controls="navbar-search-dropdown"
+                  className="w-48 lg:w-60 xl:w-68 pl-8 pr-7 py-1.5 text-xs rounded-full border border-black/10 bg-white/75 hover:bg-white/95 focus:bg-white focus:w-56 lg:focus:w-64 xl:focus:w-72 focus:outline-none focus:ring-2 focus:ring-[#1D1D1F] transition-all text-[#1D1D1F] placeholder:text-[#86868B] shadow-xs"
                 />
                 {navHeaderSearch.hasQuery ? (
                   <button
@@ -516,115 +588,282 @@ export function Navbar({
                 )}
               </div>
 
-              {/* Absolute liquid-glass-dropdown below input */}
+              {/* Absolute liquid-glass-dropdown below input: Recent Searches when focused/empty, Highlighted Matches when typing */}
               <AnimatePresence>
-                {navDropdownOpen && navHeaderSearch.hasQuery && (
+                {navDropdownOpen && (
                   <motion.div
+                    id="navbar-search-dropdown"
+                    role="region"
+                    aria-label={navHeaderSearch.hasQuery ? 'Service search results' : 'Recent searches'}
                     initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={shouldReduceMotion ? undefined : { opacity: 0, y: 4 }}
                     transition={{ duration: 0.15 }}
                     className="absolute right-0 top-full mt-2 w-84 sm:w-92 xl:w-96 rounded-2xl liquid-glass-dropdown p-2.5 shadow-2xl z-50 border border-white/80 max-h-[75vh] overflow-y-auto"
                   >
-                    <div className="px-2.5 py-1.5 border-b border-black/5 flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
-                        Services Matching ({navHeaderSearch.resultCount})
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          megaSearch.setQuery(navHeaderSearch.query);
-                          setServicesMenuOpen(true);
-                          setNavDropdownOpen(false);
-                        }}
-                        className="text-[11px] font-semibold text-[#0071E3] hover:underline cursor-pointer"
-                      >
-                        Filter in Mega Menu &rarr;
-                      </button>
-                    </div>
-
-                    {navHeaderSearch.resultCount === 0 ? (
-                      <div className="p-4 text-center space-y-2">
-                        <p className="text-xs text-[#6E6E73]">
-                          No services found matching &ldquo;{navHeaderSearch.query}&rdquo;.
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => navigateToQuote()}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
-                        >
-                          <span>Request Custom Quotation</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="py-1 space-y-1">
-                        {navHeaderSearch.results.map((item) => (
-                          <div
-                            key={item.id}
-                            className="group rounded-xl p-2 hover:bg-white/90 border border-transparent hover:border-[#0071E3]/20 transition-all flex items-center justify-between gap-2"
-                          >
-                            <a
-                              href={item.url}
-                              onClick={(e) => {
-                                e.preventDefault();
-                                setNavDropdownOpen(false);
-                                navigateTo(item.url as AppRoute);
-                              }}
-                              className="min-w-0 flex-1 block"
-                            >
-                              <p className="text-xs font-semibold text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors truncate">
-                                <HighlightText
-                                  text={item.name}
-                                  query={navHeaderSearch.query}
-                                  highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
-                                />
-                              </p>
-                              <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-[#6E6E73]">
-                                <span className="truncate">
-                                  <HighlightText
-                                    text={item.category}
-                                    query={navHeaderSearch.query}
-                                    highlightClassName="bg-amber-100 text-[#1D1D1F] font-semibold rounded-xs px-0.5"
-                                  />
-                                </span>
-                                {(item.oneTimePrice || item.monthlyPrice || item.packagePrice) && (
-                                  <>
-                                    <span>·</span>
-                                    <span className="font-mono-num font-medium text-[#1D1D1F]">
-                                      {item.oneTimePrice
-                                        ? `₹${item.oneTimePrice.toLocaleString('en-IN')}`
-                                        : item.monthlyPrice
-                                        ? `₹${item.monthlyPrice.toLocaleString('en-IN')}/mo`
-                                        : `₹${(item.packagePrice || 0).toLocaleString('en-IN')}`}
-                                    </span>
-                                  </>
-                                )}
-                              </div>
-                            </a>
+                    {!navHeaderSearch.hasQuery ? (
+                      <div className="space-y-1.5">
+                        <div className="px-2.5 py-1.5 border-b border-black/5 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                            <Clock className="w-3 h-3" aria-hidden="true" />
+                            <span>Recent Searches</span>
+                          </span>
+                          {recentSearches.length > 0 && (
                             <button
                               type="button"
-                              onClick={() => navigateToQuote(item.name)}
-                              title={`Request Quote for ${item.name}`}
-                              className="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-[#0071E3] bg-blue-50/80 hover:bg-[#0071E3] hover:text-white rounded-lg border border-[#0071E3]/25 transition-all cursor-pointer shadow-2xs"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                clearRecentSearches();
+                                navSearchInputRef.current?.focus();
+                              }}
+                              className="text-[11px] font-semibold text-[#6E6E73] hover:text-[#1D1D1F] cursor-pointer"
                             >
-                              Quote
+                              Clear
+                            </button>
+                          )}
+                        </div>
+
+                        {recentSearches.length > 0 ? (
+                          <div className="py-0.5 space-y-0.5">
+                            {recentSearches.map((term, idx) => (
+                              <div
+                                key={term}
+                                className={`group flex items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 transition-all ${
+                                  idx === activeNavIdx
+                                    ? 'bg-white shadow-2xs border border-[#1D1D1F]/20'
+                                    : 'hover:bg-white/85 border border-transparent'
+                                }`}
+                              >
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={() => {
+                                    navHeaderSearch.setQuery(term);
+                                    addRecentSearch(term);
+                                    setNavDropdownOpen(true);
+                                    navSearchInputRef.current?.focus();
+                                  }}
+                                  className="min-w-0 flex-1 flex items-center gap-2 text-left text-xs font-medium text-[#1D1D1F] hover:text-[#3A3A3F] cursor-pointer"
+                                >
+                                  <Clock className="w-3.5 h-3.5 text-[#86868B] shrink-0" aria-hidden="true" />
+                                  <span className="truncate">{term}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeRecentSearch(term);
+                                    navSearchInputRef.current?.focus();
+                                  }}
+                                  aria-label={`Remove ${term} from recent searches`}
+                                  className="p-1 rounded-md text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/5 opacity-70 group-hover:opacity-100 transition-opacity cursor-pointer"
+                                >
+                                  <X className="w-3 h-3" aria-hidden="true" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="px-2.5 py-3 space-y-2">
+                            <p className="text-xs text-[#6E6E73]">
+                              No recent searches yet. Try a quick topic:
+                            </p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {['Automotive Marketing', 'AICalc.in', 'ROI Calculator', 'Meta Ads'].map((sample) => (
+                                <button
+                                  key={sample}
+                                  type="button"
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  onClick={() => {
+                                    navHeaderSearch.setQuery(sample);
+                                    addRecentSearch(sample);
+                                    navSearchInputRef.current?.focus();
+                                  }}
+                                  className="px-2.5 py-1 rounded-lg bg-white/85 hover:bg-white border border-black/10 text-[11px] font-medium text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors cursor-pointer"
+                                >
+                                  {sample}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="pt-2 px-2.5 pb-1 border-t border-black/5 flex items-center justify-between text-[11px] text-[#86868B]">
+                          <span>Last 5 searches · Session storage</span>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              setServicesMenuOpen(true);
+                              setNavDropdownOpen(false);
+                              setTimeout(() => megaSearchInputRef.current?.focus(), 40);
+                            }}
+                            className="font-medium text-[#1D1D1F] hover:underline cursor-pointer"
+                          >
+                            Browse All 10 Categories &rarr;
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="px-2.5 py-1.5 border-b border-black/5 flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                            Portal Matches ({navHeaderSearch.resultCount})
+                          </span>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              commitNavSearchTerm(navHeaderSearch.query);
+                              megaSearch.setQuery(navHeaderSearch.query);
+                              setServicesMenuOpen(true);
+                              setNavDropdownOpen(false);
+                            }}
+                            className="text-[11px] font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                          >
+                            Filter Services Menu &rarr;
+                          </button>
+                        </div>
+
+                        {navHeaderSearch.resultCount === 0 ? (
+                          <div className="p-4 text-center space-y-2">
+                            <p className="text-xs text-[#6E6E73]">
+                              No ventures, services, or tools matched &ldquo;{navHeaderSearch.query}&rdquo;.
+                            </p>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => e.preventDefault()}
+                              onClick={() => {
+                                commitNavSearchTerm(navHeaderSearch.query);
+                                navigateTo('/sitemap');
+                              }}
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                            >
+                              <span>Browse Full Site Directory</span>
+                              <ArrowRight className="w-3 h-3" />
                             </button>
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        ) : (
+                          <div className="py-1 space-y-1">
+                            {navHeaderSearch.results.map((item, idx) => {
+                              const kindLabel =
+                                item.kind === 'venture'
+                                  ? 'Venture'
+                                  : item.kind === 'tool'
+                                    ? 'Tool'
+                                    : 'Service';
+                              const kindBadgeCls =
+                                item.kind === 'venture'
+                                  ? 'bg-[#6D28D9]/10 text-[#6D28D9] border-[#6D28D9]/20'
+                                  : item.kind === 'tool'
+                                    ? 'bg-[#0F766E]/10 text-[#0F766E] border-[#0F766E]/20'
+                                    : 'bg-[#1D1D1F]/8 text-[#1D1D1F] border-[#1D1D1F]/15';
+                              return (
+                                <div
+                                  key={item.id}
+                                  className={`group rounded-xl p-2 transition-all flex items-center justify-between gap-2 ${
+                                    idx === activeNavIdx
+                                      ? 'bg-white border border-[#1D1D1F]/25 shadow-2xs'
+                                      : 'hover:bg-white/90 border border-transparent hover:border-[#1D1D1F]/20'
+                                  }`}
+                                >
+                                  <a
+                                    href={item.url}
+                                    onMouseDown={(e) => e.preventDefault()}
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      commitNavSearchTerm(navHeaderSearch.query);
+                                      setNavDropdownOpen(false);
+                                      navigateTo(item.url as AppRoute);
+                                    }}
+                                    className="min-w-0 flex-1 block"
+                                  >
+                                    <div className="flex items-center gap-1.5">
+                                      <span
+                                        className={`inline-flex items-center px-1.5 py-0.5 rounded-md border text-[10px] font-semibold shrink-0 ${kindBadgeCls}`}
+                                      >
+                                        {kindLabel}
+                                      </span>
+                                      <p className="text-xs font-medium text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors truncate">
+                                        <HighlightText
+                                          text={item.name}
+                                          query={navHeaderSearch.query}
+                                          highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                        />
+                                      </p>
+                                    </div>
+                                    <div className="flex items-center gap-1.5 mt-0.5 text-[11px] text-[#6E6E73]">
+                                      <span className="truncate">
+                                        <HighlightText
+                                          text={item.category}
+                                          query={navHeaderSearch.query}
+                                          highlightClassName="bg-amber-100 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                        />
+                                      </span>
+                                      {(item.oneTimePrice || item.monthlyPrice || item.packagePrice) && (
+                                        <>
+                                          <span>·</span>
+                                          <span className="font-mono-num font-medium text-[#1D1D1F]">
+                                            {item.oneTimePrice
+                                              ? `₹${item.oneTimePrice.toLocaleString('en-IN')}`
+                                              : item.monthlyPrice
+                                              ? `₹${item.monthlyPrice.toLocaleString('en-IN')}/mo`
+                                              : `₹${(item.packagePrice || 0).toLocaleString('en-IN')}`}
+                                          </span>
+                                        </>
+                                      )}
+                                    </div>
+                                  </a>
+                                  {item.kind === 'service' ? (
+                                    <button
+                                      type="button"
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => {
+                                        commitNavSearchTerm(navHeaderSearch.query);
+                                        navigateToQuote(item.name);
+                                      }}
+                                      title={`Request Quote for ${item.name}`}
+                                      className="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] bg-[#F5F5F7] hover:bg-[#1D1D1F] hover:text-white rounded-lg border border-[#1D1D1F]/20 transition-all cursor-pointer shadow-2xs"
+                                    >
+                                      Quote
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => {
+                                        commitNavSearchTerm(navHeaderSearch.query);
+                                        setNavDropdownOpen(false);
+                                        navigateTo(item.url as AppRoute);
+                                      }}
+                                      className="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] bg-[#F5F5F7] hover:bg-[#1D1D1F] hover:text-white rounded-lg border border-[#E8E8ED] transition-all cursor-pointer"
+                                    >
+                                      Open
+                                    </button>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
 
-                    <div className="pt-2 px-2.5 pb-1 border-t border-black/5 flex items-center justify-between text-[11px] text-[#86868B]">
-                      <span>Standalone Services · No Bundles</span>
-                      <button
-                        type="button"
-                        onClick={() => navigateToQuote()}
-                        className="font-medium text-[#0071E3] hover:underline cursor-pointer"
-                      >
-                        Build Quotation &rarr;
-                      </button>
-                    </div>
+                        <div className="pt-2 px-2.5 pb-1 border-t border-black/5 flex items-center justify-between text-[11px] text-[#86868B]">
+                          <span>Ventures · Services · Business Tools</span>
+                          <button
+                            type="button"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => {
+                              commitNavSearchTerm(navHeaderSearch.query);
+                              navigateTo('/tools');
+                            }}
+                            className="font-medium text-[#1D1D1F] hover:underline cursor-pointer"
+                          >
+                            Open 20 Tools &rarr;
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -641,7 +880,7 @@ export function Navbar({
               aria-label="Search AKYIN Ventures and pages (Ctrl+K)"
               aria-expanded={searchOpen}
               aria-haspopup="dialog"
-              className="inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass-cta text-[#1D1D1F] hover:border-[#0071E3]/35 hover:text-[#0071E3] transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3]"
+              className="inline-flex items-center justify-center w-9 h-9 rounded-full liquid-glass-cta text-[#1D1D1F] hover:border-[#1D1D1F]/35 hover:text-[#3A3A3F] transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
             >
               <Search className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -654,7 +893,7 @@ export function Navbar({
                 e.preventDefault();
                 navigateTo('/contact');
               }}
-              className="hidden sm:inline-flex hover:bg-[#0071E3]"
+              className="hidden sm:inline-flex hover:bg-[#3A3A3F]"
             >
               Let&apos;s Connect
             </GlassButton>
@@ -702,7 +941,7 @@ export function Navbar({
                       onFocus={() => setMegaDropdownOpen(true)}
                       placeholder="Search services, e.g. logo, leads, PPT..."
                       aria-label="Search standalone services"
-                      className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#D2D2D7] bg-white text-xs text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                      className="w-full pl-10 pr-8 py-2 rounded-xl border border-[#D2D2D7] bg-white text-xs text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                     />
                     {megaSearch.hasQuery && (
                       <button
@@ -741,7 +980,7 @@ export function Navbar({
                                   setMegaDropdownOpen(false);
                                   navigateToQuote();
                                 }}
-                                className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
                               >
                                 Request Custom Service Quote &rarr;
                               </button>
@@ -751,183 +990,211 @@ export function Navbar({
                               {megaSearch.results.slice(0, 6).map((svc) => (
                                 <div
                                   key={svc.id}
-                                  className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-white/90 border border-transparent hover:border-[#0071E3]/20 transition-all"
+                                  className="flex items-center justify-between gap-2 p-2 rounded-xl hover:bg-white/90 border border-transparent hover:border-[#1D1D1F]/20 transition-all"
                                 >
-                                  <a
-                                    href={svc.url}
-                                    onClick={(e) => {
-                                      e.preventDefault();
-                                      setMegaDropdownOpen(false);
-                                      navigateTo(svc.url as AppRoute);
-                                    }}
-                                    className="min-w-0 flex-1 block"
-                                  >
-                                    <p className="text-xs font-semibold text-[#1D1D1F] truncate">
-                                      <HighlightText
-                                        text={svc.name}
-                                        query={megaSearch.query}
-                                        highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
-                                      />
-                                    </p>
-                                    <p className="text-[11px] text-[#6E6E73] truncate">
-                                      <HighlightText
-                                        text={svc.category}
-                                        query={megaSearch.query}
-                                        highlightClassName="bg-amber-100 text-[#1D1D1F] font-semibold rounded-xs px-0.5"
-                                      />
-                                    </p>
-                                  </a>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setMegaDropdownOpen(false);
-                                      navigateToQuote(svc.name);
-                                    }}
-                                    className="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-[#0071E3] bg-blue-50/90 hover:bg-[#0071E3] hover:text-white rounded-lg border border-[#0071E3]/30 transition-all cursor-pointer shadow-2xs"
-                                  >
-                                    Quote
-                                  </button>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  <div className="flex items-center gap-4 text-xs shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('/marketing/automotive')}
-                      className="font-semibold text-[#1D1D1F] hover:text-[#0071E3] transition-colors cursor-pointer"
-                    >
-                      Automotive Division
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigateToQuote()}
-                      className="font-semibold text-[#0071E3] hover:underline cursor-pointer"
-                    >
-                      Pricing &amp; Quotation &rarr;
-                    </button>
-                  </div>
-                </div>
-
-                {/* Live Search Results OR Full 10-Category Directory */}
-                <div className="p-5 sm:p-6 max-h-[62vh] overflow-y-auto">
-                  {megaSearch.hasQuery && megaSearch.resultCount === 0 && (
-                    <div className="mb-4 rounded-2xl border border-[#E8E8ED] bg-[#F5F5F7] p-4 text-xs text-[#6E6E73] flex items-center justify-between gap-4">
-                      <span>No matching services found for &ldquo;{megaSearch.query}&rdquo;.</span>
-                      <button
-                        type="button"
-                        onClick={() => navigateToQuote()}
-                        className="font-semibold text-[#0071E3] hover:underline cursor-pointer shrink-0"
-                      >
-                        Request Custom Service Quote &rarr;
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-5 gap-y-6">
-                    {orderedCategories.map((categoryName) => {
-                      const items = servicesByCategory[categoryName] || [];
-                      const matchingInCategory = items.filter((svc) =>
-                        megaSearch.isMatchingItem(svc)
-                      );
-                      const hasMatches = matchingInCategory.length > 0;
-
-                      return (
-                        <div key={categoryName} className="space-y-2 min-w-0">
-                          <div className="flex items-center justify-between border-b border-[#E8E8ED] pb-1.5 gap-1">
-                            <p className={`text-[11px] font-bold uppercase tracking-[0.08em] leading-tight truncate ${
-                              hasMatches ? 'text-[#0071E3]' : 'text-[#1D1D1F]'
-                            }`}>
-                              {categoryName}
-                            </p>
-                            {megaSearch.hasQuery && hasMatches && (
-                              <span className="text-[10px] font-bold text-[#0071E3] bg-blue-50 border border-[#0071E3]/30 px-1.5 py-0.2 rounded-full shrink-0">
-                                {matchingInCategory.length} match{matchingInCategory.length === 1 ? '' : 'es'}
-                              </span>
-                            )}
-                          </div>
-                          <ul className="space-y-1">
-                            {items.slice(0, 5).map((svc) => {
-                              const isMatch = megaSearch.hasQuery && megaSearch.isMatchingItem(svc);
-                              const isDimmed = megaSearch.hasQuery && !isMatch;
-
-                              return (
-                                <li key={svc.slug} className="transition-all duration-200">
-                                  <div
-                                    className={`group rounded-lg px-2 py-1 transition-all ${
-                                      isMatch
-                                        ? 'bg-gradient-to-r from-blue-50/95 via-sky-50/80 to-white border border-[#0071E3]/50 ring-2 ring-[#0071E3]/20 shadow-xs'
-                                        : isDimmed
-                                        ? 'opacity-40 hover:opacity-100'
-                                        : 'hover:bg-[#F5F5F7]/80'
-                                    }`}
-                                  >
-                                    <div className="flex items-center justify-between gap-1.5">
-                                      <a
-                                        href={`/services/${svc.slug}`}
-                                        onClick={(e) => {
-                                          e.preventDefault();
-                                          navigateTo(`/services/${svc.slug}` as AppRoute);
-                                        }}
-                                        className={`block text-[12px] leading-snug truncate flex-1 ${
-                                          isMatch
-                                            ? 'text-[#0071E3] font-semibold'
-                                            : currentRoute === `/services/${svc.slug}`
-                                            ? 'text-[#0071E3] font-semibold'
-                                            : 'text-[#4A4A4F] hover:text-[#0071E3]'
-                                        }`}
-                                      >
+                                    <a
+                                      href={svc.url}
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        addRecentSearch(megaSearch.query.trim() || svc.name);
+                                        setMegaDropdownOpen(false);
+                                        navigateTo(svc.url as AppRoute);
+                                      }}
+                                      className="min-w-0 flex-1 block"
+                                    >
+                                      <p className="text-xs font-medium text-[#1D1D1F] truncate">
                                         <HighlightText
                                           text={svc.name}
                                           query={megaSearch.query}
-                                          highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold px-0.5 rounded-xs"
+                                          highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
                                         />
-                                      </a>
+                                      </p>
+                                      <p className="text-[11px] text-[#6E6E73] truncate">
+                                        <HighlightText
+                                          text={svc.category}
+                                          query={megaSearch.query}
+                                          highlightClassName="bg-amber-100 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                        />
+                                      </p>
+                                    </a>
+                                    <button
+                                      type="button"
+                                      onMouseDown={(e) => e.preventDefault()}
+                                      onClick={() => {
+                                        addRecentSearch(megaSearch.query.trim() || svc.name);
+                                        setMegaDropdownOpen(false);
+                                        navigateToQuote(svc.name);
+                                      }}
+                                      className="shrink-0 px-2.5 py-1 text-[11px] font-semibold text-[#1D1D1F] bg-[#F5F5F7] hover:bg-[#1D1D1F] hover:text-white rounded-lg border border-[#1D1D1F]/20 transition-all cursor-pointer shadow-2xs"
+                                    >
+                                      Quote
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
 
-                                      {isMatch ? (
-                                        <button
-                                          type="button"
+                    <div className="flex items-center gap-4 text-xs shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('/marketing/automotive')}
+                        className="font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors cursor-pointer"
+                      >
+                        Automotive Division
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigateToQuote()}
+                        className="font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                      >
+                        Pricing &amp; Quotation &rarr;
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Filtered Search Results OR Full 10-Category Directory */}
+                  <div className="p-5 sm:p-6 max-h-[62vh] overflow-y-auto">
+                    {megaSearch.hasQuery && (
+                      <div className="mb-4 rounded-2xl border border-[#E8E8ED] bg-[#F5F5F7] px-4 py-2.5 text-xs text-[#6E6E73] flex items-center justify-between gap-4">
+                        {visibleMegaCategories.length === 0 ? (
+                          <span>No matching services found for &ldquo;{megaSearch.query}&rdquo;.</span>
+                        ) : (
+                          <span>
+                            Showing <strong className="text-[#1D1D1F]">{megaSearch.resultCount}</strong> filtered service match{megaSearch.resultCount === 1 ? '' : 'es'} across {visibleMegaCategories.length} categor{visibleMegaCategories.length === 1 ? 'y' : 'ies'}.
+                          </span>
+                        )}
+                        <div className="flex items-center gap-3 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              megaSearch.clearQuery();
+                              megaSearchInputRef.current?.focus();
+                            }}
+                            className="font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                          >
+                            Clear Filter
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => navigateToQuote()}
+                            className="font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                          >
+                            Custom Quote &rarr;
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-5 gap-y-6">
+                      {visibleMegaCategories.map((categoryName) => {
+                        const items = servicesByCategory[categoryName] || [];
+                        const matchingInCategory = items.filter((svc) =>
+                          megaSearch.isMatchingItem(svc)
+                        );
+                        const hasMatches = matchingInCategory.length > 0;
+                        const displayedItems = megaSearch.hasQuery
+                          ? matchingInCategory
+                          : items.slice(0, 5);
+
+                        return (
+                          <div key={categoryName} className="space-y-2 min-w-0">
+                            <div className="flex items-center justify-between border-b border-[#E8E8ED] pb-1.5 gap-1">
+                              <p
+                                className={`text-[11px] font-bold uppercase tracking-[0.08em] leading-tight truncate ${
+                                  hasMatches ? 'text-[#1D1D1F]' : 'text-[#3A3A3F]'
+                                }`}
+                              >
+                                {categoryName}
+                              </p>
+                              {megaSearch.hasQuery && hasMatches && (
+                                <span className="text-[10px] font-bold text-[#1D1D1F] bg-[#F5F5F7] border border-[#1D1D1F]/20 px-1.5 py-0.2 rounded-full shrink-0">
+                                  {matchingInCategory.length}
+                                </span>
+                              )}
+                            </div>
+                            <ul className="space-y-1">
+                              {displayedItems.map((svc) => {
+                                const isMatch = megaSearch.hasQuery && megaSearch.isMatchingItem(svc);
+
+                                return (
+                                  <li key={svc.slug} className="transition-all duration-200">
+                                    <div
+                                      className={`group rounded-lg px-2 py-1 transition-all ${
+                                        isMatch
+                                          ? 'bg-gradient-to-r from-[#F5F5F7] via-white to-white border border-[#1D1D1F]/35 ring-2 ring-[#1D1D1F]/15 shadow-xs'
+                                          : 'hover:bg-[#F5F5F7]/80'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-1.5">
+                                        <a
+                                          href={`/services/${svc.slug}`}
                                           onClick={(e) => {
                                             e.preventDefault();
-                                            e.stopPropagation();
-                                            navigateToQuote(svc.name);
+                                            if (megaSearch.hasQuery) {
+                                              addRecentSearch(megaSearch.query.trim());
+                                            }
+                                            navigateTo(`/services/${svc.slug}` as AppRoute);
                                           }}
-                                          title={`Request quote for ${svc.name}`}
-                                          className="shrink-0 text-[10px] font-bold text-[#0071E3] bg-white border border-[#0071E3]/40 hover:bg-[#0071E3] hover:text-white px-1.5 py-0.5 rounded shadow-2xs transition-colors cursor-pointer"
+                                          className={`block text-[12px] leading-snug truncate flex-1 ${
+                                            isMatch
+                                              ? 'text-[#1D1D1F] font-semibold'
+                                              : currentRoute === `/services/${svc.slug}`
+                                              ? 'text-[#1D1D1F] font-semibold'
+                                              : 'text-[#4A4A4F] hover:text-[#1D1D1F]'
+                                          }`}
                                         >
-                                          Quote
-                                        </button>
-                                      ) : null}
+                                          <HighlightText
+                                            text={svc.name}
+                                            query={megaSearch.query}
+                                            highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold px-0.5 rounded-xs"
+                                          />
+                                        </a>
+
+                                        {isMatch ? (
+                                          <button
+                                            type="button"
+                                            onClick={(e) => {
+                                              e.preventDefault();
+                                              e.stopPropagation();
+                                              addRecentSearch(megaSearch.query.trim());
+                                              navigateToQuote(svc.name);
+                                            }}
+                                            title={`Request quote for ${svc.name}`}
+                                            className="shrink-0 text-[10px] font-bold text-[#1D1D1F] bg-white border border-[#1D1D1F]/30 hover:bg-[#1D1D1F] hover:text-white px-1.5 py-0.5 rounded shadow-2xs transition-colors cursor-pointer"
+                                          >
+                                            Quote
+                                          </button>
+                                        ) : null}
+                                      </div>
                                     </div>
-                                  </div>
+                                  </li>
+                                );
+                              })}
+                              {!megaSearch.hasQuery && items.length > 5 && (
+                                <li>
+                                  <a
+                                    href="/ventures/marketing"
+                                    onClick={(e) => {
+                                      e.preventDefault();
+                                      navigateTo('/ventures/marketing');
+                                    }}
+                                    className="inline-block text-[11px] font-semibold text-[#1D1D1F] hover:underline pt-0.5 px-2"
+                                  >
+                                    +{items.length - 5} more in catalogue
+                                  </a>
                                 </li>
-                              );
-                            })}
-                            {items.length > 5 && (
-                              <li>
-                                <a
-                                  href="/ventures/marketing"
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    navigateTo('/ventures/marketing');
-                                  }}
-                                  className="inline-block text-[11px] font-semibold text-[#0071E3] hover:underline pt-0.5 px-2"
-                                >
-                                  +{items.length - 5} more in catalogue
-                                </a>
-                              </li>
-                            )}
-                          </ul>
-                        </div>
-                      );
-                    })}
+                              )}
+                            </ul>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
 
                 {/* Mega-Menu Footer Bar */}
                 <div className="px-6 py-3 border-t border-[#E8E8ED] bg-[#F5F5F7]/90 flex items-center justify-between gap-4 text-xs">
@@ -941,7 +1208,7 @@ export function Navbar({
                         e.preventDefault();
                         navigateTo('/ventures/marketing');
                       }}
-                      className="text-[#1D1D1F] hover:text-[#0071E3] transition-colors"
+                      className="text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors"
                     >
                       View All Services
                     </a>
@@ -951,7 +1218,7 @@ export function Navbar({
                         e.preventDefault();
                         navigateTo('/pricing#quotation-builder' as AppRoute);
                       }}
-                      className="text-[#0071E3] hover:underline"
+                      className="text-[#1D1D1F] hover:underline"
                     >
                       Request a Quotation
                     </a>
@@ -961,7 +1228,7 @@ export function Navbar({
                         e.preventDefault();
                         navigateTo('/contact');
                       }}
-                      className="text-[#1D1D1F] hover:text-[#0071E3] transition-colors"
+                      className="text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors"
                     >
                       Contact AKYIN
                     </a>
@@ -1034,7 +1301,7 @@ export function Navbar({
                         value={mobileSearch.query}
                         onChange={(e) => mobileSearch.setQuery(e.target.value)}
                         placeholder="Search services..."
-                        className="w-full pl-8 pr-3 py-2 rounded-xl border border-[#D2D2D7] bg-white text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                        className="w-full pl-8 pr-3 py-2 rounded-xl border border-[#D2D2D7] bg-white text-xs text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]"
                       />
                     </div>
 
@@ -1046,14 +1313,25 @@ export function Navbar({
                             href={svc.url}
                             onClick={(e) => {
                               e.preventDefault();
+                              addRecentSearch(mobileSearch.query.trim() || svc.name);
                               navigateTo(svc.url as AppRoute);
                             }}
                             className="block px-2.5 py-2 rounded-xl bg-white/85 text-xs"
                           >
-                            <span className="font-semibold text-[#1D1D1F] block truncate">
-                              <HighlightText text={svc.name} query={mobileSearch.query} />
+                            <span className="font-medium text-[#1D1D1F] block truncate">
+                              <HighlightText
+                                text={svc.name}
+                                query={mobileSearch.query}
+                                highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                              />
                             </span>
-                            <span className="text-[11px] text-[#6E6E73] block truncate">{svc.category}</span>
+                            <span className="text-[11px] text-[#6E6E73] block truncate">
+                              <HighlightText
+                                text={svc.category}
+                                query={mobileSearch.query}
+                                highlightClassName="bg-amber-100 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                              />
+                            </span>
                           </a>
                         ))}
                         {mobileSearch.resultCount === 0 && (
@@ -1061,7 +1339,37 @@ export function Navbar({
                         )}
                       </div>
                     ) : (
-                      <div className="space-y-1">
+                      <div className="space-y-2">
+                        {recentSearches.length > 0 && (
+                          <div className="rounded-xl bg-white/80 border border-[#E8E8ED]/80 p-2.5 space-y-1.5">
+                            <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wider text-[#6E6E73]">
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="w-3 h-3" aria-hidden="true" />
+                                <span>Recent Searches</span>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={clearRecentSearches}
+                                className="hover:text-[#1D1D1F] cursor-pointer"
+                              >
+                                Clear
+                              </button>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5">
+                              {recentSearches.map((term) => (
+                                <button
+                                  key={term}
+                                  type="button"
+                                  onClick={() => mobileSearch.setQuery(term)}
+                                  className="px-2 py-1 rounded-lg bg-[#F5F5F7] text-[11px] font-medium text-[#1D1D1F] hover:text-[#3A3A3F] cursor-pointer"
+                                >
+                                  {term}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        <div className="space-y-1">
                         {orderedCategories.map((cat) => {
                           const items = servicesByCategory[cat] || [];
                           const expanded = mobileExpandedCategory === cat;
@@ -1092,7 +1400,7 @@ export function Navbar({
                                         e.preventDefault();
                                         navigateTo(`/services/${svc.slug}` as AppRoute);
                                       }}
-                                      className="block py-1 text-xs text-[#4A4A4F] hover:text-[#0071E3]"
+                                      className="block py-1 text-xs text-[#4A4A4F] hover:text-[#1D1D1F]"
                                     >
                                       {svc.name}
                                     </a>
@@ -1102,6 +1410,7 @@ export function Navbar({
                             </div>
                           );
                         })}
+                        </div>
                       </div>
                     )}
 
@@ -1122,7 +1431,7 @@ export function Navbar({
                           e.preventDefault();
                           navigateTo('/pricing#quotation-builder' as AppRoute);
                         }}
-                        className="text-[#0071E3] hover:underline"
+                        className="text-[#1D1D1F] hover:underline"
                       >
                         Request Quotation &rarr;
                       </a>
@@ -1164,7 +1473,7 @@ export function Navbar({
                     e.preventDefault();
                     navigateTo('/ventures');
                   }}
-                  className="block px-3.5 py-1.5 text-xs font-semibold text-[#0071E3] hover:underline"
+                  className="block px-3.5 py-1.5 text-xs font-semibold text-[#1D1D1F] hover:underline"
                 >
                   All Ventures Overview →
                 </a>
@@ -1230,7 +1539,7 @@ export function Navbar({
               </a>
 
               <div className="pt-3 border-t border-[#E8E8ED] space-y-2.5">
-                <p className="px-3.5 text-[11px] font-semibold tracking-wide text-[#0071E3]">
+                <p className="px-3.5 text-[11px] font-semibold tracking-wide text-[#6E6E73]">
                   {OFFICIAL_CONTACT.regionIndicator} · {OFFICIAL_CONTACT.internationalSupportLine}
                 </p>
                 <div className="px-3.5 space-y-2">

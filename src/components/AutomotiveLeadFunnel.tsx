@@ -57,8 +57,8 @@ const FUNNEL_STAGES: FunnelStage[] = [
     retentionPercent: 86,
     barWidthPercent: 88,
     icon: PhoneCall,
-    accentBg: 'bg-indigo-100',
-    accentText: 'text-indigo-700',
+    accentBg: 'bg-[#F5F5F7]',
+    accentText: 'text-[#1D1D1F]',
     headline: '90-Second Automated WhatsApp & OTP Verification',
     description:
       'Car buyers typically contact 2–3 nearby showrooms in the same hour. Instant automated engagement locks in buyer attention while validating genuine phone numbers before human screening begins.',

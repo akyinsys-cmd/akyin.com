@@ -50,6 +50,7 @@ interface GlassButtonProps {
   variant?: 'primary' | 'glass' | 'subtle';
   size?: 'sm' | 'md' | 'lg';
   href?: string;
+  download?: string | boolean;
   onClick?: (e: React.MouseEvent) => void;
   type?: 'button' | 'submit' | 'reset';
   disabled?: boolean;
@@ -64,6 +65,7 @@ export function GlassButton({
   variant = 'glass',
   size = 'md',
   href,
+  download,
   onClick,
   type = 'button',
   disabled = false,
@@ -92,6 +94,7 @@ export function GlassButton({
     return (
       <a
         href={href}
+        download={download}
         target={target}
         rel={rel}
         onClick={onClick}

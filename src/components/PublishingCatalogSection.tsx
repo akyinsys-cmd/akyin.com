@@ -17,19 +17,19 @@ export function PublishingCatalogSection({
   return (
     <section
       id={sectionId}
-      className="relative py-20 lg:py-28 bg-gradient-to-b from-[#FFFFFF] via-[#F8FAFC] to-[#F5F5F7] border-t border-[#E8E8ED] overflow-hidden"
+      className="relative py-20 lg:py-28 bg-gradient-to-b from-[#FFFFFF] via-[#FBFBFD] to-[#F5F5F7] border-t border-[#E8E8ED] overflow-hidden"
     >
-      {/* Subtle Apple-inspired silver & blue ambient daylight glow */}
+      {/* Subtle Apple-inspired silver ambient daylight glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-[#0071E3]/[0.045] blur-3xl"
+        className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[360px] rounded-full bg-[#1D1D1F]/[0.03] blur-3xl"
       />
 
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-2xl space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#0071E3]">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[#6E6E73]">
               <BookOpen className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>AKYIN PUBLISHING</span>
               <span aria-hidden="true" className="text-[#A1A1A6]">·</span>
@@ -52,10 +52,10 @@ export function PublishingCatalogSection({
               rel="noopener noreferrer"
               variant="glass"
               size="md"
-              className="border-[#0071E3]/20 hover:border-[#0071E3]/40"
+              className="border-[#1D1D1F]/20 hover:border-[#1D1D1F]/35"
             >
               <span>Amazon Author Store</span>
-              <ArrowUpRight className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+              <ArrowUpRight className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
             </GlassButton>
           </div>
         </div>
@@ -83,11 +83,11 @@ export function PublishingCatalogSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`View ${book.title} by ${book.author} on Amazon (opens in a new tab)`}
-                  className="group h-full liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[#0071E3]/35 hover:shadow-[0_24px_56px_rgba(0,113,227,0.11),0_4px_16px_rgba(0,0,0,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2"
+                  className="group h-full liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 hover:border-[#1D1D1F]/30 hover:shadow-[0_24px_56px_rgba(29,29,31,0.08),0_4px_16px_rgba(0,0,0,0.04)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-2"
                 >
                   <div>
                     {/* Consistent 2:3 Studio Cover Frame */}
-                    <div className="relative aspect-[2/3] w-full bg-gradient-to-b from-[#F4F6F9] to-[#FFFFFF] border-b border-[#E8E8ED]/80 overflow-hidden p-3 sm:p-4">
+                    <div className="relative aspect-[2/3] w-full bg-gradient-to-b from-[#F5F5F7] to-[#FFFFFF] border-b border-[#E8E8ED]/80 overflow-hidden p-3 sm:p-4">
                       <div className="w-full h-full rounded-xl overflow-hidden shadow-[0_8px_22px_rgba(0,0,0,0.08)] bg-[#FFFFFF]">
                         <ResilientImage
                           src={book.coverImage}
@@ -103,7 +103,7 @@ export function PublishingCatalogSection({
                     {/* Clean Typography & Verified Metadata */}
                     <div className="p-4 sm:p-5 space-y-2">
                       <div className="flex items-center justify-between gap-2 text-[11px] text-[#6E6E73]">
-                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#0071E3]">
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-[#1D1D1F]">
                           <span
                             aria-hidden="true"
                             className="inline-flex items-center justify-center w-4 h-4 rounded bg-[#1D1D1F] text-white font-mono-num text-[9px] font-bold leading-none"
@@ -117,7 +117,7 @@ export function PublishingCatalogSection({
                         </span>
                       </div>
 
-                      <h3 className="font-editorial text-[16px] font-bold tracking-[-0.01em] leading-snug text-[#1D1D1F] group-hover:text-[#0071E3] transition-colors line-clamp-2 min-h-[2.75rem]">
+                      <h3 className="font-editorial text-[16px] font-bold tracking-[-0.01em] leading-snug text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors line-clamp-2 min-h-[2.75rem]">
                         {book.title}
                       </h3>
 
@@ -133,7 +133,7 @@ export function PublishingCatalogSection({
 
                   {/* Unified Glassmorphism View on Amazon CTA */}
                   <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#1D1D1F]/8">
-                    <span className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold liquid-glass-cta text-[#1D1D1F] group-hover:bg-[#0071E3] group-hover:text-white group-hover:border-[#0071E3] group-hover:shadow-[0_12px_26px_rgba(0,113,227,0.22)] transition-all duration-200 whitespace-nowrap shrink-0">
+                    <span className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-semibold liquid-glass-cta text-[#1D1D1F] group-hover:bg-[#1D1D1F] group-hover:text-white group-hover:border-[#1D1D1F] group-hover:shadow-[0_12px_26px_rgba(29,29,31,0.16)] transition-all duration-200 whitespace-nowrap shrink-0">
                       <span>View on Amazon</span>
                       <ArrowUpRight
                         className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

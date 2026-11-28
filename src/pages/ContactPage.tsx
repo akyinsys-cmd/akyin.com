@@ -31,7 +31,7 @@ export function ContactPage({
       <section className="surface-silver-gradient text-[#1D1D1F] pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-[#E8E8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0071E3]">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
               AKYIN Ventures · {OFFICIAL_CONTACT.regionIndicator} · {OFFICIAL_CONTACT.internationalSupportLine}
             </p>
             <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.025em] text-balance">

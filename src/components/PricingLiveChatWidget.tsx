@@ -195,7 +195,7 @@ export function PricingLiveChatWidget({ onStartEnquiry }: PricingLiveChatWidgetP
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 print:hidden flex flex-col items-end gap-3">
+    <div className="fixed bottom-5 right-5 sm:bottom-7 sm:right-7 z-40 print:hidden flex flex-col items-end gap-3">
       <AnimatePresence>
         {isOpen && (
           <motion.div

@@ -141,7 +141,7 @@ export function AdminClientsPanel({ onChanged }: AdminClientsPanelProps) {
   };
 
   const inputCls =
-    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#0071E3]';
+    'w-full rounded-xl border border-[#E8E8ED] bg-white px-3 py-2 text-xs text-[#1D1D1F] focus:outline-none focus:border-[#1D1D1F]';
 
   return (
     <div className="space-y-6">
@@ -478,7 +478,7 @@ export function AdminClientsPanel({ onChanged }: AdminClientsPanelProps) {
                   type="checkbox"
                   checked={Boolean(editing.showInTicker)}
                   onChange={(e) => setEditing({ ...editing, showInTicker: e.target.checked })}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Display in Public Portfolio Ticker</span>
               </label>
@@ -487,7 +487,7 @@ export function AdminClientsPanel({ onChanged }: AdminClientsPanelProps) {
                   type="checkbox"
                   checked={Boolean(editing.verified)}
                   onChange={(e) => setEditing({ ...editing, verified: e.target.checked })}
-                  className="accent-[#0071E3]"
+                  className="accent-[#1D1D1F]"
                 />
                 <span>Verified Identity</span>
               </label>

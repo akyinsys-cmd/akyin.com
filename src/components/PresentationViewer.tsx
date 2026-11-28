@@ -19,7 +19,7 @@ import { GlassButton, GlassPanel } from './liquid-glass';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
-interface PresentationDeckViewerProps {
+interface PresentationViewerProps {
   sectionId?: string;
   eyebrow?: string;
   heading?: string;
@@ -31,23 +31,48 @@ interface PresentationDeckViewerProps {
 
 type ViewMode = 'canvas' | 'native';
 
-export function PresentationDeckViewer({
+function getDeckPalette(deckId: PresentationDeckConfig['id']) {
+  if (deckId === 'all-businesses') {
+    return {
+      // Teal / Mint / Aqua / Soft Coral identity
+      accentText: 'text-[#0F766E]',
+      accentBadgeBg: 'bg-[#14B8A6]/12 border-[#14B8A6]/25 text-[#0F766E]',
+      accentRing: 'border-[#0F766E] ring-1 ring-[#14B8A6]/25',
+      accentTopBar: 'from-[#0D9488] via-[#2DD4BF] to-[#FB7185]',
+      accentPillBg: 'bg-[#0F766E] text-white',
+      accentLink: 'text-[#0F766E] hover:text-[#115E59]',
+      accentSurfaceTint: 'from-[#F0FDFA]/80 via-white to-[#FFF1F2]/50',
+    };
+  }
+  return {
+    // Lavender / Soft Purple / Peach identity
+    accentText: 'text-[#6D28D9]',
+    accentBadgeBg: 'bg-[#8B5CF6]/12 border-[#8B5CF6]/25 text-[#6D28D9]',
+    accentRing: 'border-[#6D28D9] ring-1 ring-[#8B5CF6]/25',
+    accentTopBar: 'from-[#7C3AED] via-[#A78BFA] to-[#FDBA74]',
+    accentPillBg: 'bg-[#6D28D9] text-white',
+    accentLink: 'text-[#6D28D9] hover:text-[#5B21B6]',
+    accentSurfaceTint: 'from-[#F5F3FF]/80 via-white to-[#FFF7ED]/60',
+  };
+}
+
+export function PresentationViewer({
   sectionId = 'presentation-viewer',
-  eyebrow = 'Official 19-Slide Presentation Viewer',
+  eyebrow = 'Official 11-Slide Presentation Viewer',
   heading = 'Explore Our Company Presentation',
-  subheading = 'Browse every slide directly inside the page, zoom in, expand to full-screen reader mode, or download the PDF.',
+  subheading = 'Browse every slide of the official 11-slide presentation directly, zoom in, expand to full-screen reader mode, open in a new tab, or download the PDF.',
   decks,
   initialDeckId,
   backgroundClass = 'bg-[#F5F5F7]',
-}: PresentationDeckViewerProps) {
+}: PresentationViewerProps) {
   const [selectedDeckId, setSelectedDeckId] = useState<PresentationDeckConfig['id']>(
-    initialDeckId ?? decks[0]?.id ?? 'automotive'
+    initialDeckId ?? decks[0]?.id ?? 'all-businesses'
   );
-  const activeDeck =
-    decks.find((d) => d.id === selectedDeckId) ?? decks[0];
+  const activeDeck = decks.find((d) => d.id === selectedDeckId) ?? decks[0];
+  const palette = getDeckPalette(activeDeck.id);
 
   const [activeSlide, setActiveSlide] = useState<number>(1);
-  const [totalPages, setTotalPages] = useState<number>(activeDeck.slides.length || 19);
+  const [totalPages, setTotalPages] = useState<number>(activeDeck.slides.length || 11);
   const [zoom, setZoom] = useState<number>(1);
   const [viewMode, setViewMode] = useState<ViewMode>('canvas');
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -62,6 +87,7 @@ export function PresentationDeckViewer({
   const viewerRootRef = useRef<HTMLDivElement | null>(null);
   const wasNativeFsRef = useRef<boolean>(false);
   const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null);
+  const renderSequenceRef = useRef<number>(0);
 
   // Switch deck resets to slide 1 & default zoom
   const handleSelectDeck = (deckId: PresentationDeckConfig['id']) => {
@@ -69,6 +95,19 @@ export function PresentationDeckViewer({
     setActiveSlide(1);
     setZoom(1);
   };
+
+  // Helper to safely cancel an active render task before cleanup or re-render
+  const cancelActiveRender = useCallback(async () => {
+    const currentTask = renderTaskRef.current;
+    if (!currentTask) return;
+    renderTaskRef.current = null;
+    try {
+      currentTask.cancel();
+      await currentTask.promise.catch(() => {});
+    } catch {
+      // Ignore already cancelled or completed render tasks
+    }
+  }, []);
 
   // Load PDF document whenever activeDeck.pdfUrl changes
   useEffect(() => {
@@ -95,10 +134,9 @@ export function PresentationDeckViewer({
       .then((doc) => {
         window.clearTimeout(loadTimeoutId);
         if (cancelled) {
-          void doc.cleanup();
+          void loadingTask.destroy().catch(() => {});
           return;
         }
-        loadedDoc = doc;
         setPdfDoc(doc);
         setTotalPages(doc.numPages);
         setActiveSlide((prev) => Math.min(Math.max(1, prev), doc.numPages));
@@ -114,14 +152,13 @@ export function PresentationDeckViewer({
 
     return () => {
       cancelled = true;
+      renderSequenceRef.current += 1;
       window.clearTimeout(loadTimeoutId);
-      if (loadedDoc) {
-        void loadedDoc.cleanup();
-      } else {
-        void loadingTask.destroy();
-      }
+      void cancelActiveRender().then(() => {
+        void loadingTask.destroy().catch(() => {});
+      });
     };
-  }, [activeDeck.pdfUrl]);
+  }, [activeDeck.pdfUrl, cancelActiveRender]);
 
   // Sync browser Fullscreen API state with React UI
   useEffect(() => {
@@ -193,26 +230,23 @@ export function PresentationDeckViewer({
     };
   }, [isFullscreen, totalPages]);
 
-  // Helper to paint a PDF page onto the stage canvas cleanly
+  // Paint a PDF page onto the stage canvas safely without overlapping renders
   const renderPageToCanvas = useCallback(
     async (
       doc: pdfjsLib.PDFDocumentProxy,
       pageNum: number,
       canvas: HTMLCanvasElement,
-      taskSlot: React.MutableRefObject<pdfjsLib.RenderTask | null>,
       zoomLevel: number,
       fullscreenMode: boolean
     ) => {
-      if (taskSlot.current) {
-        try {
-          taskSlot.current.cancel();
-        } catch {
-          // ignore cancelled render
-        }
-      }
+      const mySeq = ++renderSequenceRef.current;
+      await cancelActiveRender();
+      if (mySeq !== renderSequenceRef.current) return;
 
       try {
         const page = await doc.getPage(pageNum);
+        if (mySeq !== renderSequenceRef.current) return;
+
         const scrollBox = stageScrollRef.current;
         const containerWidth =
           scrollBox?.clientWidth ||
@@ -228,7 +262,7 @@ export function PresentationDeckViewer({
           const heightScale = (containerHeight - 24) / baseViewport.height;
           fitScale = Math.max(0.5, Math.min(widthScale, heightScale));
         } else {
-          fitScale = Math.max(0.6, (containerWidth - 4) / baseViewport.width);
+          fitScale = Math.max(0.45, (containerWidth - 4) / baseViewport.width);
         }
 
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -241,23 +275,29 @@ export function PresentationDeckViewer({
         canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
 
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx || mySeq !== renderSequenceRef.current) return;
 
         const task = page.render({
           canvasContext: ctx,
           viewport,
           canvas,
         });
-        taskSlot.current = task;
+        renderTaskRef.current = task;
         await task.promise;
+        if (renderTaskRef.current === task) {
+          renderTaskRef.current = null;
+        }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);
-        if (!msg.includes('Rendering cancelled')) {
+        if (
+          !msg.includes('Rendering cancelled') &&
+          !msg.includes('worker was destroyed')
+        ) {
           console.error('PDF page render error:', err);
         }
       }
     },
-    []
+    [cancelActiveRender]
   );
 
   // Paint stage canvas on slide, zoom, mode, or fullscreen transitions
@@ -269,12 +309,14 @@ export function PresentationDeckViewer({
         pdfDoc,
         activeSlide,
         inlineCanvasRef.current,
-        renderTaskRef,
         zoom,
         isFullscreen
       );
     });
-    return () => window.cancelAnimationFrame(rafId);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      renderSequenceRef.current += 1;
+    };
   }, [pdfDoc, activeSlide, zoom, viewMode, isFullscreen, renderPageToCanvas]);
 
   // Re-render on window resize so canvas stays fitted smoothly
@@ -286,7 +328,6 @@ export function PresentationDeckViewer({
           pdfDoc,
           activeSlide,
           inlineCanvasRef.current,
-          renderTaskRef,
           zoom,
           isFullscreen
         );
@@ -348,7 +389,7 @@ export function PresentationDeckViewer({
     };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (isFullscreen) return; // Handled cleanly by window listener when expanded
+    if (isFullscreen) return;
     if (e.key === 'ArrowLeft') {
       e.preventDefault();
       prevSlide();
@@ -361,20 +402,32 @@ export function PresentationDeckViewer({
   const viewerContent = (
     <div
       className={
-        isFullscreen
-          ? 'flex flex-col flex-1 min-h-0 gap-4'
-          : 'space-y-6'
+        isFullscreen ? 'flex flex-col flex-1 min-h-0 gap-4' : 'space-y-6'
       }
     >
-      {/* Top Controls Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E8E8ED] shrink-0">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="font-mono-num tabular-nums text-xs sm:text-sm font-bold bg-[#1D1D1F] text-white px-3.5 py-1.5 rounded-xl whitespace-nowrap">
+      {/* Deck Identity Gradient Accent Bar */}
+      <div className={`h-1.5 w-full rounded-full bg-gradient-to-r ${palette.accentTopBar} shrink-0`} />
+
+      {/* Liquid-Glass Control Bar */}
+      <div className="liquid-glass-nav rounded-2xl px-3.5 py-3 flex flex-wrap items-center justify-between gap-3 border border-white/80 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span
+            className={`font-mono-num tabular-nums text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-xl whitespace-nowrap ${palette.accentPillBg}`}
+          >
             Slide {activeSlide} of {totalPages}
           </span>
-          <div className="text-xs text-[#6E6E73]">
-            <span className="font-semibold text-[#1D1D1F]">{activeDeck.label}</span>
-            <span className="hidden sm:inline"> · {activeDeck.downloadFilename}</span>
+          <div className="flex flex-wrap items-center gap-2 min-w-0 text-xs text-[#6E6E73]">
+            <span className="font-semibold text-[#1D1D1F] shrink-0">{activeDeck.label}</span>
+            <span
+              title={activeDeck.downloadFilename}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/80 border border-[#E8E8ED] font-mono-num text-[11px] font-medium text-[#1D1D1F] max-w-[210px] sm:max-w-[300px]"
+            >
+              <FileText className="w-3 h-3 text-[#6E6E73] shrink-0" aria-hidden="true" />
+              <span className="truncate">{activeDeck.downloadFilename}</span>
+            </span>
+            <span className="font-mono-num tabular-nums inline-flex items-center px-2.5 py-1 rounded-lg bg-white/80 border border-[#E8E8ED] text-[11px] font-semibold text-[#1D1D1F] whitespace-nowrap">
+              {totalPages} {totalPages === 1 ? 'Page' : 'Pages'}
+            </span>
           </div>
         </div>
 
@@ -383,7 +436,7 @@ export function PresentationDeckViewer({
           <div
             role="group"
             aria-label="Presentation render mode"
-            className="inline-flex p-1 rounded-xl bg-white border border-[#E8E8ED]"
+            className="inline-flex p-1 rounded-xl bg-white/90 border border-[#E8E8ED]"
           >
             <button
               type="button"
@@ -409,9 +462,9 @@ export function PresentationDeckViewer({
             </button>
           </div>
 
-          {/* Zoom Controls (in Slide Reader mode) */}
+          {/* Zoom Controls (accessible on both mobile and desktop) */}
           {viewMode === 'canvas' && (
-            <div className="hidden sm:inline-flex items-center gap-1 bg-white border border-[#E8E8ED] rounded-xl px-1.5 py-1">
+            <div className="inline-flex items-center gap-1 bg-white/90 border border-[#E8E8ED] rounded-xl px-1.5 py-1">
               <button
                 type="button"
                 aria-label="Zoom out"
@@ -447,11 +500,11 @@ export function PresentationDeckViewer({
           )}
 
           {/* Prev / Next */}
-          <GlassButton variant="glass" size="sm" onClick={prevSlide}>
+          <GlassButton variant="glass" size="sm" onClick={prevSlide} ariaLabel="Previous slide">
             <ChevronLeft className="w-4 h-4" />
             <span className="hidden sm:inline">Previous</span>
           </GlassButton>
-          <GlassButton variant="glass" size="sm" onClick={nextSlide}>
+          <GlassButton variant="glass" size="sm" onClick={nextSlide} ariaLabel="Next slide">
             <span className="hidden sm:inline">Next</span>
             <ChevronRight className="w-4 h-4" />
           </GlassButton>
@@ -463,8 +516,7 @@ export function PresentationDeckViewer({
             onClick={() => {
               void toggleFullscreen();
             }}
-            aria-pressed={isFullscreen}
-            aria-label={
+            ariaLabel={
               isFullscreen
                 ? 'Exit full-screen presentation viewer'
                 : 'Expand presentation viewer to full screen'
@@ -480,16 +532,29 @@ export function PresentationDeckViewer({
             </span>
           </GlassButton>
 
-          {/* Download PDF Button */}
-          <button
+          {/* Open PDF in New Tab */}
+          <a
+            href={activeDeck.pdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-white/90 border border-[#E8E8ED] text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors shadow-2xs cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden lg:inline">Open in New Tab</span>
+          </a>
+
+          {/* Download Button */}
+          <GlassButton
             type="button"
+            variant="primary"
+            size="sm"
             onClick={handleDownloadPdf}
             disabled={downloading}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-[#1D1D1F] text-white hover:bg-[#1D1D1F]/90 transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0"
+            ariaLabel={`Download ${activeDeck.downloadFilename}`}
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{downloading ? 'Preparing...' : 'Download PDF'}</span>
-          </button>
+            <span>{downloading ? 'Downloading...' : 'Download'}</span>
+          </GlassButton>
         </div>
       </div>
 
@@ -497,9 +562,7 @@ export function PresentationDeckViewer({
       {viewMode === 'canvas' ? (
         <div
           className={
-            isFullscreen
-              ? 'flex flex-col flex-1 min-h-0 gap-3'
-              : 'space-y-4'
+            isFullscreen ? 'flex flex-col flex-1 min-h-0 gap-3' : 'space-y-4'
           }
         >
           <div
@@ -507,15 +570,16 @@ export function PresentationDeckViewer({
               isFullscreen ? 'flex flex-col flex-1 min-h-0' : ''
             }`}
           >
-            {/* Subtle Apple-style Viewer Guidance & Zoom Indicator */}
             <div className="bg-[#F5F5F7]/85 backdrop-blur-md border-b border-[#1D1D1F]/8 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6E73] shrink-0">
               <div className="inline-flex items-center gap-2">
                 <Move className="w-3.5 h-3.5 text-[#1D1D1F]/70 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="font-semibold text-[#1D1D1F]">Interactive PDF Preview:</span>{' '}
+                  <span className="font-semibold text-[#1D1D1F]">
+                    {totalPages}-Slide Presentation Viewer:
+                  </span>{' '}
                   {zoom > 1
-                    ? 'Scroll horizontally or vertically to inspect slide details'
-                    : 'Zoom in and scroll within the preview frame'}
+                    ? 'Scroll to inspect slide details'
+                    : 'Zoom in or navigate slides seamlessly'}
                 </span>
               </div>
               <div className="inline-flex items-center gap-2 font-mono-num tabular-nums text-[11px] text-[#1D1D1F]">
@@ -524,7 +588,7 @@ export function PresentationDeckViewer({
                   <button
                     type="button"
                     onClick={() => setZoom(1.25)}
-                    className="font-sans font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                    className={`font-sans font-semibold hover:underline cursor-pointer ${palette.accentLink}`}
                   >
                     Zoom 125%
                   </button>
@@ -550,7 +614,9 @@ export function PresentationDeckViewer({
               {!loadingPdf && pdfError && (
                 <div className="aspect-[16/9] w-full bg-gradient-to-br from-[#F5F5F7] to-[#E8E8ED] p-8 sm:p-12 flex flex-col justify-between">
                   <div className="flex items-center justify-between text-xs text-[#6E6E73]">
-                    <span>Slide {activeSlide} · {activeDeck.label}</span>
+                    <span>
+                      Slide {activeSlide} · {activeDeck.label}
+                    </span>
                     <span className="font-mono-num font-bold">{totalPages} Slides Total</span>
                   </div>
                   <div className="space-y-3 my-auto max-w-2xl">
@@ -582,7 +648,7 @@ export function PresentationDeckViewer({
 
               <div
                 className={`flex justify-center items-center ${
-                  isFullscreen ? 'min-h-0 m-auto' : 'min-h-[260px]'
+                  isFullscreen ? 'min-h-0 m-auto' : 'min-h-[240px]'
                 } ${loadingPdf || pdfError ? 'hidden' : 'block'}`}
               >
                 <canvas
@@ -594,7 +660,6 @@ export function PresentationDeckViewer({
             </div>
           </div>
 
-          {/* Current Slide Caption Strip */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 shrink-0">
             <div className="min-w-0">
               <p className="font-display text-sm font-bold text-[#1D1D1F] truncate">
@@ -602,14 +667,25 @@ export function PresentationDeckViewer({
               </p>
               <p className="text-xs text-[#6E6E73] truncate">{currentMeta.subtitle}</p>
             </div>
-            <a
-              href={activeDeck.pdfUrl}
-              download={activeDeck.downloadFilename}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-purple-700 hover:text-purple-800 whitespace-nowrap shrink-0"
-            >
-              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Direct PDF Link</span>
-            </a>
+            <div className="flex items-center gap-4 shrink-0">
+              <a
+                href={activeDeck.pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${palette.accentLink}`}
+              >
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Open PDF in New Tab</span>
+              </a>
+              <a
+                href={activeDeck.pdfUrl}
+                download={activeDeck.downloadFilename}
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${palette.accentLink}`}
+              >
+                <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Direct PDF Link</span>
+              </a>
+            </div>
           </div>
         </div>
       ) : (
@@ -623,17 +699,17 @@ export function PresentationDeckViewer({
               <Move className="w-3.5 h-3.5 text-[#1D1D1F]/70 shrink-0" aria-hidden="true" />
               <span>
                 <span className="font-semibold text-[#1D1D1F]">Embedded PDF Reader:</span>{' '}
-                Scroll pages and adjust zoom directly inside the document frame
+                Scroll pages directly inside the document frame
               </span>
             </div>
             <span className="font-mono-num tabular-nums text-[11px] text-[#1D1D1F]">
-              Page {activeSlide} of {totalPages}
+              Slide {activeSlide} of {totalPages}
             </span>
           </div>
           <iframe
             key={`${activeDeck.pdfUrl}-${activeSlide}`}
             src={`${activeDeck.pdfUrl}#page=${activeSlide}&view=FitH`}
-            title={`${activeDeck.title} — Page ${activeSlide}`}
+            title={`${activeDeck.title} — Slide ${activeSlide}`}
             className={
               isFullscreen
                 ? 'w-full flex-1 min-h-0 border-0'
@@ -643,7 +719,7 @@ export function PresentationDeckViewer({
         </div>
       )}
 
-      {/* Slide Quick-Jump Strip (1–19) */}
+      {/* Slide Quick-Jump Strip (1–11) */}
       <div className="space-y-1.5 pt-1 shrink-0">
         <div className="flex items-center justify-between text-xs text-[#6E6E73]">
           <span>
@@ -666,7 +742,7 @@ export function PresentationDeckViewer({
                 aria-current={isActive ? 'page' : undefined}
                 className={`min-w-[38px] px-3 py-1.5 rounded-xl text-xs font-mono-num tabular-nums font-bold transition-all shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-[#1D1D1F] text-white shadow-xs'
+                    ? `${palette.accentPillBg} shadow-xs`
                     : 'bg-white text-[#6E6E73] hover:bg-white/80 hover:text-[#1D1D1F] border border-[#E8E8ED]'
                 }`}
               >
@@ -696,24 +772,27 @@ export function PresentationDeckViewer({
           <p className="text-base text-[#6E6E73] leading-relaxed">{subheading}</p>
         </div>
 
-        {/* Deck Selector (shown cleanly when multiple decks are available) */}
+        {/* Deck Selector */}
         {decks.length > 1 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
             {decks.map((deck) => {
               const selected = deck.id === activeDeck.id;
+              const deckPalette = getDeckPalette(deck.id);
               return (
                 <button
                   key={deck.id}
                   type="button"
                   onClick={() => handleSelectDeck(deck.id)}
-                  className={`text-left rounded-2xl p-5 transition-all cursor-pointer border ${
+                  className={`text-left rounded-2xl p-5 transition-all cursor-pointer border bg-gradient-to-br ${
                     selected
-                      ? 'liquid-glass-panel border-[#1D1D1F] shadow-md bg-white'
-                      : 'bg-white/75 border-[#E8E8ED] hover:bg-white'
+                      ? `liquid-glass-panel ${deckPalette.accentRing} shadow-md ${deckPalette.accentSurfaceTint}`
+                      : 'bg-white/75 from-white to-white border-[#E8E8ED] hover:bg-white'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-purple-700">
+                    <span
+                      className={`inline-flex items-center gap-2 text-xs font-semibold px-2.5 py-0.5 rounded-full border ${deckPalette.accentBadgeBg}`}
+                    >
                       <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{deck.badge}</span>
                     </span>
@@ -725,7 +804,7 @@ export function PresentationDeckViewer({
                       {selected ? 'Active Deck' : 'Select Deck'}
                     </span>
                   </div>
-                  <p className="font-display text-base sm:text-lg font-bold text-[#1D1D1F] mt-1.5">
+                  <p className="font-display text-base sm:text-lg font-bold text-[#1D1D1F] mt-2">
                     {deck.label}
                   </p>
                   <p className="text-xs text-[#6E6E73] mt-1 line-clamp-2">
@@ -737,7 +816,7 @@ export function PresentationDeckViewer({
           </div>
         )}
 
-        {/* Viewer Container: Embedded Card or Full-Viewport Expansion */}
+        {/* Viewer Container */}
         <div
           ref={viewerRootRef}
           tabIndex={0}
@@ -748,7 +827,7 @@ export function PresentationDeckViewer({
           className={
             isFullscreen
               ? 'fixed inset-0 z-[70] w-screen h-[100dvh] bg-[#1D1D1F]/92 backdrop-blur-2xl p-3 sm:p-5 flex flex-col focus-visible:outline-none'
-              : 'rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-600/30'
+              : 'rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]/20'
           }
         >
           {isFullscreen ? (

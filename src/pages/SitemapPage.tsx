@@ -528,7 +528,7 @@ export function SitemapPage({ onNavigate }: SitemapPageProps) {
                             e.preventDefault();
                             onNavigate(`/services/${svc.slug}` as AppRoute);
                           }}
-                          className="inline-flex items-center justify-between w-full text-xs sm:text-sm text-[#1D1D1F] hover:text-[#0071E3] py-1 transition-colors"
+                          className="inline-flex items-center justify-between w-full text-xs sm:text-sm text-[#1D1D1F] hover:text-[#3A3A3F] hover:underline py-1 transition-colors"
                         >
                           <span>{svc.name}</span>
                           <span className="font-mono-num text-[11px] text-[#6E6E73]">

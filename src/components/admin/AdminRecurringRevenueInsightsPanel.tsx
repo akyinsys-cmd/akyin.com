@@ -118,7 +118,7 @@ export function AdminRecurringRevenueInsightsPanel({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <div className="liquid-glass-card rounded-2xl p-4 space-y-1">
               <p className="text-[11px] font-semibold text-[#6E6E73]">Creative Services MRR</p>
-              <p className="font-mono-num text-2xl font-bold text-[#0071E3] tabular-nums">
+              <p className="font-mono-num text-2xl font-bold text-[#1D1D1F] tabular-nums">
                 {fmtInr(data.summary.activeCreativeMrr)}
               </p>
               <p className="text-[11px] text-[#6E6E73]">Base monthly recurring (INR)</p>
@@ -173,7 +173,7 @@ export function AdminRecurringRevenueInsightsPanel({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="font-display text-base font-bold text-[#1D1D1F] flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                  <TrendingUp className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                   <span>Monthly Recurring Revenue (MRR) Trend — Subscribed Creative Services</span>
                 </h3>
                 <p className="text-[11px] text-[#6E6E73] mt-0.5">
@@ -188,7 +188,7 @@ export function AdminRecurringRevenueInsightsPanel({
             {!hasChartActivity && (
               <div className="rounded-2xl bg-[#F5F5F7] border border-[#E8E8ED] p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                 <div className="flex items-start gap-2.5">
-                  <Sparkles className="w-4 h-4 text-[#0071E3] shrink-0 mt-0.5" aria-hidden="true" />
+                  <Sparkles className="w-4 h-4 text-[#1D1D1F] shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <p className="font-bold text-[#1D1D1F]">
                       No active creative subscriptions enrolled yet
@@ -235,9 +235,9 @@ export function AdminRecurringRevenueInsightsPanel({
                     type="monotone"
                     dataKey="creativeMrr"
                     name="Creative Services MRR (Base)"
-                    stroke="#0071E3"
+                    stroke="#1D1D1F"
                     strokeWidth={2.5}
-                    dot={{ r: 3.5, fill: '#0071E3' }}
+                    dot={{ r: 3.5, fill: '#1D1D1F' }}
                     activeDot={{ r: 5.5 }}
                   />
                   <Line
@@ -266,7 +266,7 @@ export function AdminRecurringRevenueInsightsPanel({
           <div className="liquid-glass-card rounded-3xl overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E8E8ED] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-[#0071E3]" aria-hidden="true" />
+                <Users className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
                 <h3 className="font-display text-base font-bold text-[#1D1D1F]">
                   Subscribed Creative Services Breakdown ({data.byCreativeService.length})
                 </h3>
@@ -275,7 +275,7 @@ export function AdminRecurringRevenueInsightsPanel({
                 <button
                   type="button"
                   onClick={onJumpToRecurring}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer whitespace-nowrap"
                 >
                   <span>Manage Subscriptions</span>
                   <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -309,7 +309,7 @@ export function AdminRecurringRevenueInsightsPanel({
                       <td className="py-3 px-4 text-right font-mono-num text-[#6E6E73] tabular-nums">
                         {row.pausedCount}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono-num font-bold text-[#0071E3] tabular-nums">
+                      <td className="py-3 px-4 text-right font-mono-num font-bold text-[#1D1D1F] tabular-nums">
                         {fmtInr(row.mrrInr)}
                       </td>
                     </tr>

@@ -167,6 +167,8 @@ export function AdminRouteSeoPanel({
         description: cleanDesc,
         ...(ogTitleDraft.trim() ? { ogTitle: ogTitleDraft.trim() } : {}),
         ...(ogDescDraft.trim() ? { ogDescription: ogDescDraft.trim() } : {}),
+        ...(currentMeta?.ogSiteName ? { ogSiteName: currentMeta.ogSiteName } : {}),
+        ...(currentMeta?.twitterCard ? { twitterCard: currentMeta.twitterCard } : {}),
         structuredData: parsed as Record<string, unknown>,
       };
 
@@ -299,7 +301,7 @@ export function AdminRouteSeoPanel({
                       {modified && (
                         <span
                           className={`text-[10px] font-sans font-semibold ${
-                            active ? 'text-white/80' : 'text-[#0071E3]'
+                            active ? 'text-white/80' : 'text-[#1D1D1F]'
                           }`}
                         >
                           Edited
@@ -370,7 +372,7 @@ export function AdminRouteSeoPanel({
               <p className="text-[11px] font-medium text-[#6E6E73]">
                 Search Engine Preview · {canonicalPreviewUrl}
               </p>
-              <p className="text-sm font-semibold text-[#1A0DAB] truncate">
+              <p className="text-sm font-semibold text-[#1D1D1F] underline underline-offset-2 truncate">
                 {titleDraft || 'Untitled Page'}
               </p>
               <p className="text-xs text-[#4D5156] line-clamp-2 leading-relaxed">
@@ -462,7 +464,7 @@ export function AdminRouteSeoPanel({
                 value={jsonDraft}
                 onChange={(e) => setJsonDraft(e.target.value)}
                 spellCheck={false}
-                className="w-full rounded-xl border border-[#E8E8ED] bg-[#1D1D1F] text-[#F5F5F7] font-mono tabular-nums p-4 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#0071E3]/35"
+                className="w-full rounded-xl border border-[#E8E8ED] bg-[#1D1D1F] text-[#F5F5F7] font-mono tabular-nums p-4 text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]/35"
               />
             </div>
 

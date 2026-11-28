@@ -279,7 +279,7 @@ export function AdminConfigDashboard({
                         {route}
                       </span>
                       {customized && (
-                        <span className="text-[11px] font-semibold text-[#0071E3]">
+                        <span className="text-[11px] font-semibold text-[#1D1D1F]">
                           Customized
                         </span>
                       )}
