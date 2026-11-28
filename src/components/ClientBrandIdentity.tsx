@@ -30,9 +30,12 @@ export function ClientBrandIdentity({ clientId, compact = false }: { clientId: s
           <path d={design.motif} />
         </svg>
       </span>
-      <span className="min-w-0">
-        <span className={`block truncate text-[#1D1D1F] ${compact ? 'text-sm' : 'text-lg'} font-semibold tracking-tight`}>{client.name}</span>
-        {!compact && <span className="block text-[10px] uppercase tracking-[0.13em] text-[#86868B] mt-0.5">Brand identity concept</span>}
+      <span className="min-w-0 flex flex-col">
+        <svg role="img" aria-label={`${client.name} concept wordmark`} viewBox={`0 0 ${Math.max(120, client.name.length * 11)} 30`} className="h-7 max-w-full" preserveAspectRatio="xMinYMid meet">
+          <title>{client.name} — concept wordmark</title>
+          <text x="1" y="21" fill="#20242B" fontSize="17" fontWeight="650" letterSpacing="-0.4" fontFamily="Inter, Arial, sans-serif">{client.name}</text>
+        </svg>
+        {!compact && <span className="block text-[10px] uppercase tracking-[0.13em] text-[#86868B] mt-0.5">Original concept identity · not an official trademark</span>}
       </span>
     </div>
   );
