@@ -269,6 +269,30 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
         </div>
       </section>
 
+      {/* Real Estate Marketing Dedicated Division Banner */}
+      <section className="py-8 sm:py-10 bg-white border-b border-[#E8E8ED]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <GlassPanel className="p-7 sm:p-9 flex flex-col lg:flex-row items-center justify-between gap-6 bg-gradient-to-r from-[#EEF4F7] via-white to-[#F5F0E8]">
+            <div className="flex items-center gap-5 max-w-3xl">
+              <div className="hidden sm:flex w-16 h-16 rounded-2xl bg-white border border-[#E8E8ED] items-center justify-center shadow-sm shrink-0">
+                <svg viewBox="0 0 48 48" className="w-10 h-10" fill="none" aria-hidden="true">
+                  <path d="M7 40V19L24 7l17 12v21H7Z" stroke="#34495E" strokeWidth="2.4" strokeLinejoin="round"/>
+                  <path d="M18 40V27h12v13M13 22h5m12 0h5" stroke="#34495E" strokeWidth="2.4" strokeLinecap="round"/>
+                </svg>
+              </div>
+              <div className="space-y-2">
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">Specialised Industry Division · Real Estate</span>
+                <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1D1D1F]">AKYIN Realty — Marketing That Moves Property Enquiries Forward.</h2>
+                <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">Campaigns, qualified buyer and tenant enquiries, project storytelling and site-visit coordination for developers, property consultants and real estate agencies.</p>
+              </div>
+            </div>
+            <GlassButton href="/marketing/real-estate" variant="primary" size="lg" onClick={(e: React.MouseEvent) => { e.preventDefault(); safeNavigate('/marketing/real-estate'); }}>
+              <span>Explore AKYIN Realty</span><ArrowRight className="w-4 h-4"/>
+            </GlassButton>
+          </GlassPanel>
+        </div>
+      </section>
+
       {/* 2. About AKYIN MARKETINGS */}
       <section className="py-20 lg:py-24 bg-[#F5F5F7]">
         <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
