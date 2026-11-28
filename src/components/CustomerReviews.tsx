@@ -31,7 +31,7 @@ export interface CustomerReviewItem {
 const INITIAL_REVIEWS: CustomerReviewItem[] = [
   {
     id: 'rev-01',
-    name: 'Praveen Rajagopalan',
+    name: 'Sample customer 01',
     role: 'Managing Director',
     companyOrContext: 'AutoClub Multi-Brand Dealership Network',
     location: 'Bengaluru, India',
@@ -45,13 +45,13 @@ const INITIAL_REVIEWS: CustomerReviewItem[] = [
   },
   {
     id: 'rev-02',
-    name: 'Dr. Marcus Vance',
+    name: 'Sample reader 02',
     role: 'Executive Coach & Author',
     companyOrContext: 'Reader of "THE DISCIPLINE CODE"',
     location: 'London, United Kingdom',
     vertical: 'publishing',
     verticalLabel: 'AKYIN Publishing',
-    rating: 5,
+    rating: 4,
     quote:
       'THE DISCIPLINE CODE cuts through the typical motivational fluff. The framework is grounded, actionable, and brilliantly concise. Buying it via Google Play Books was seamless, and the principles have directly reshaped how I plan my quarterly business operations.',
     engagementTag: 'Sample · Reader feedback',
@@ -59,7 +59,7 @@ const INITIAL_REVIEWS: CustomerReviewItem[] = [
   },
   {
     id: 'rev-03',
-    name: 'Sunil Krishnamurthy',
+    name: 'Sample advisory client 03',
     role: 'Founder & CEO',
     companyOrContext: 'Apex Retail Ventures',
     location: 'Hyderabad, India',
@@ -73,13 +73,13 @@ const INITIAL_REVIEWS: CustomerReviewItem[] = [
   },
   {
     id: 'rev-04',
-    name: 'Aanya Mathur',
+    name: 'Sample shopper 04',
     role: 'Brand Stylist',
     companyOrContext: 'Customer at AKYIN THRIFT',
     location: 'Mumbai, India',
     vertical: 'store',
     verticalLabel: 'AKYIN Store / Thrift',
-    rating: 5,
+    rating: 4,
     quote:
       'Finding contemporary, well-tailored menswear and womenswear with genuine discounts without digging through low-quality overstock is rare. AKYIN Thrift delivers on fabric quality, sizing accuracy, and prompt delivery. Easily my go-to for wardrobe essentials.',
     engagementTag: 'Sample · Retail feedback',
@@ -87,7 +87,7 @@ const INITIAL_REVIEWS: CustomerReviewItem[] = [
   },
   {
     id: 'rev-05',
-    name: 'Ramesh Patel',
+    name: 'Sample B2B partner 05',
     role: 'Wholesale Logistics Director',
     companyOrContext: 'Gujarat Commercial Trade',
     location: 'Ahmedabad, India',
@@ -101,13 +101,13 @@ const INITIAL_REVIEWS: CustomerReviewItem[] = [
   },
   {
     id: 'rev-06',
-    name: 'Sahil Tariq',
+    name: 'Sample product user 06',
     role: 'Product Lead',
     companyOrContext: 'FinEdge Analytics',
     location: 'Pune, India',
     vertical: 'tech-b2b',
     verticalLabel: 'Client Platform · AICalc.in',
-    rating: 5,
+    rating: 4,
     quote:
       'AICalc.in has replaced three different calculation spreadsheet templates for our daily financial modeling. Being able to type queries in natural language and verify the math with manual keypad controls is remarkably well executed.',
     engagementTag: 'Sample · Product feedback',
@@ -115,7 +115,7 @@ const INITIAL_REVIEWS: CustomerReviewItem[] = [
   },
   {
     id: 'rev-07',
-    name: 'Priya Nambiar',
+    name: 'Sample business client 07',
     role: 'Managing Partner',
     companyOrContext: 'BizNXT Consulting Cohort',
     location: 'Chennai, India',
@@ -129,7 +129,7 @@ const INITIAL_REVIEWS: CustomerReviewItem[] = [
   },
   {
     id: 'rev-08',
-    name: 'Kavita Deshmukh',
+    name: 'Sample shopper 08',
     role: 'Household Budget Manager',
     companyOrContext: 'Customer at Budget Bazaar',
     location: 'Vijayawada, India',
@@ -207,7 +207,7 @@ export function CustomerReviews({ onNavigate }: CustomerReviewsProps) {
               <span>Customer Feedback Showcase · AKYIN Ventures</span>
             </div>
             <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#1D1D1F] text-balance">
-              Trusted Across Industries &amp; Operating Verticals.
+              Customer Experiences Across Our Operating Verticals.
             </h2>
             <p className="text-base text-[#6E6E73] leading-relaxed">
               Sample feedback layout. Replace these entries with customer-approved reviews before publishing them as endorsements.
