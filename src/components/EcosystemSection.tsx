@@ -18,6 +18,7 @@ import { sanitizeHref } from '../utils/security';
 import { suiteApi } from '../services/suiteApi';
 import { EditorialReveal } from './EditorialReveal';
 import { GlassPanel } from './liquid-glass';
+import { ClientBrandIdentity } from './ClientBrandIdentity';
 
 interface EcosystemSectionProps {
   onNavigate: (route: AppRoute) => void;
@@ -204,9 +205,28 @@ function GenericBrandTickerCard({
     <div className="liquid-glass-card rounded-2xl px-5 py-3.5 min-w-[240px] sm:min-w-[264px] border border-[#E8E8ED] transition-transform duration-200 hover:-translate-y-0.5 bg-white/90 backdrop-blur-md">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className={`text-sm sm:text-[15px] text-[#1D1D1F] whitespace-nowrap ${wordmarkClass}`}>
-            {entry.name}
-          </p>
+          {entry.category === 'client' && entry.id.startsWith('eco-') ? (
+            <ClientBrandIdentity
+              compact
+              clientId={({
+                'eco-biznxt': 'biznxt',
+                'eco-kartigo': 'kartigo',
+                'eco-thrift-store': 'thrift-store',
+                'eco-budget-bazaar': 'budget-bazaar',
+                'eco-autoclub': 'autoclub',
+                'eco-arosco': 'arosco-ventures',
+                'eco-mei-cosmetics': 'mei-cosmetics',
+                'eco-krutika-cosmetics': 'krutika-cosmetics',
+                'eco-nyika-traders': 'nyika-traders',
+                'eco-ns-traders': 'ns-traders',
+                'eco-aicalc': 'aicalc',
+              } as Record<string, string>)[entry.id] || ''}
+            />
+          ) : (
+            <p className={`text-sm sm:text-[15px] text-[#1D1D1F] whitespace-nowrap ${wordmarkClass}`}>
+              {entry.name}
+            </p>
+          )}
           <div className="flex items-center gap-1.5 mt-0.5">
             <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${badgeColor}`}>
               {entry.category === 'venture'

@@ -31,7 +31,7 @@ export const CLIENT_STATS = {
   clientCount: '58 Clients Currently Handled',
   clientSupportText: '11 featured verified brands displayed below; remaining client identities are privately held in the AKYIN directory.',
   clientDisclaimer:
-    'Clients are independent businesses supported by AKYIN for marketing, technology, or commercial growth; they are not owned subsidiaries or internal brands.',
+    'Clients are independent businesses supported by AKYIN for marketing, technology, or commercial growth; they are not owned subsidiaries or internal brands. The visual marks shown are original AKYIN-created concept identities for this showcase, not approved official client trademarks.',
 } as const;
 
 /**

@@ -13,6 +13,8 @@ import { AppRoute } from '../data/akyinData';
 import { EditorialReveal } from './EditorialReveal';
 import { GlassPanel } from './liquid-glass';
 import { sanitizeHref } from '../utils/security';
+import { ClientBrandIdentity } from './ClientBrandIdentity';
+import { ResilientImage } from './ResilientImage';
 
 interface OurClientsSectionProps {
   id?: string;
@@ -43,6 +45,20 @@ export function OurClientsSection({
     { id: 'retail-trade', label: 'Retail, Trade & Commerce' },
     { id: 'tech-advisory', label: 'Tech & Advisory' },
   ];
+
+  const clientVisuals: Record<string, { image: string; alt: string }> = {
+    biznxt: { image: '/src/assets/images/apple_biznxt_compass_1795345424719.jpg', alt: 'Minimal strategy compass and consulting workspace' },
+    kartigo: { image: '/src/assets/images/apple_kartigo_cubes_1795345421779.jpg', alt: 'Geometric wholesale logistics and supply cubes' },
+    'thrift-store': { image: '/src/assets/images/apple_store_thrift_hanger_1795345421581.jpg', alt: 'Curated thrift fashion on a minimalist hanger' },
+    'budget-bazaar': { image: '/src/assets/images/apple_budget_bazaar_goods_1795345421332.jpg', alt: 'Curated everyday value retail products' },
+    aicalc: { image: '/src/assets/images/apple_aicalc_hardware_1795345421860.jpg', alt: 'AI calculator digital workspace' },
+    autoclub: { image: '/src/assets/images/apple_sales_coaching_1795345420916.jpg', alt: 'Premium automotive showroom and sales coaching' },
+    'arosco-ventures': { image: '/src/assets/images/apple_ventures_stack_1795345421049.jpg', alt: 'Modern business venture architecture' },
+    'mei-cosmetics': { image: '/src/assets/images/apple_budget_bazaar_goods_1795345421332.jpg', alt: 'Beauty and personal care retail display' },
+    'krutika-cosmetics': { image: '/src/assets/images/apple_budget_bazaar_goods_1795345421332.jpg', alt: 'Beauty and cosmetics product display' },
+    'nyika-traders': { image: '/src/assets/images/apple_kartigo_cubes_1795345421779.jpg', alt: 'Wholesale trading and distribution visual' },
+    'ns-traders': { image: '/src/assets/images/apple_kartigo_cubes_1795345421779.jpg', alt: 'Wholesale supply and trade visual' },
+  };
 
   const filteredClients = AKYIN_CLIENTS.filter((client) => {
     if (activeCategoryFilter === 'all') return true;
@@ -179,14 +195,20 @@ export function OurClientsSection({
                       </span>
                     </div>
 
-                    {/* Client Name & Wordmark */}
-                    <div>
-                      <h3 className={`text-xl sm:text-2xl text-[#1D1D1F] ${wordmarkClass}`}>
-                        {client.name}
-                      </h3>
-                      <p className="text-xs text-[#0071E3] font-medium mt-0.5">
-                        {client.supportScope}
-                      </p>
+                    {/* Concept identity and brand visual */}
+                    <div className="space-y-3">
+                      <div className="relative overflow-hidden rounded-2xl aspect-[16/7] bg-[#F5F5F7] border border-[#E8E8ED]">
+                        <ResilientImage
+                          src={clientVisuals[client.id]?.image || '/src/assets/images/apple_ventures_stack_1795345421049.jpg'}
+                          alt={clientVisuals[client.id]?.alt || `${client.name} brand showcase image`}
+                          loading="lazy"
+                          className="w-full h-full"
+                          imageClassName="object-cover group-hover:scale-[1.04] transition-transform duration-500"
+                        />
+                        <span className="absolute bottom-2 right-2 px-2 py-1 rounded-full bg-white/85 backdrop-blur text-[9px] font-semibold text-[#6E6E73]">Brand visual</span>
+                      </div>
+                      <ClientBrandIdentity clientId={client.id} />
+                      <p className="text-xs text-[#0071E3] font-medium">{client.supportScope}</p>
                     </div>
 
                     {/* Summary */}
