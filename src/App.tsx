@@ -559,21 +559,6 @@ export const ROUTE_META: Record<StaticRoute, RouteMetadata> = {
       ],
     },
   },
-  '/marketing/real-estate': {
-    title: 'AKYIN Realty — Real Estate Marketing & Qualified Property Enquiries',
-    description: 'Real estate marketing support for developers, property consultants and agencies: project campaigns, buyer and tenant lead qualification, site-visit coordination, creative content and enquiry reporting.',
-    structuredData: {
-      '@context': 'https://schema.org',
-      '@type': 'ProfessionalService',
-      name: 'AKYIN Realty — Real Estate Marketing',
-      url: 'https://akyin.com/marketing/real-estate',
-      parentOrganization: { '@type': 'Organization', name: 'AKYIN Ventures' },
-      description: 'Marketing and enquiry-management services for real estate developers, property consultants and agencies.',
-      serviceType: ['Real Estate Marketing', 'Property Lead Generation', 'Buyer and Tenant Enquiry Qualification', 'Site Visit Coordination'],
-      areaServed: ['IN', 'AE'],
-      email: 'connect@akyin.com',
-    },
-  },
   '/marketing/automotive': {
     title: 'Car Dealership Marketing & Test-Drive Leads | AKYIN',
     description:
@@ -1293,7 +1278,7 @@ function AppShell() {
       case '/marketing/automotive':
         return <AutomotiveMarketingPage onNavigate={navigate} />;
       case '/marketing/real-estate':
-        return <RealtyMarketingPage onNavigate={navigate} />;
+        return <RealtyMarketingPage />;
       case '/ventures/store':
         return <StorePage />;
       case '/ventures/aicalc':
