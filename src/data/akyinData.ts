@@ -6,6 +6,7 @@ export type AppRoute =
   | '/ventures/marketing'
   | '/marketing/automotive'
   | '/marketing/real-estate'
+  | '/marketing/real-estate'
   | '/ventures/store'
   | '/ventures/aicalc'
   | '/ventures/kartigo'
@@ -1456,6 +1457,7 @@ export const BUSINESS_VERTICAL_OPTIONS = [
 export const ENQUIRY_TYPE_OPTIONS: string[] = [
   'General Consultation / Proposal',
   'Automotive Dealership Marketing & Sales Strategy',
+  'AKYIN Realty & Real Estate Marketing',
   'Meta Ads Management',
   'Online Lead Generation Campaigns',
   'Lead Filtering & Qualification',
