@@ -114,7 +114,7 @@ export function StorePage() {
         id="thrift-collections"
         className="py-20 lg:py-24 bg-[#F5F5F7] border-t border-[#E8E8ED]"
       >
-        <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
               Featured Clothing Collections
@@ -192,7 +192,7 @@ export function StorePage() {
 
       {/* 6. Fashion Deals & Why Shop AKYIN THRIFT */}
       <section className="py-20 lg:py-24 surface-silver-gradient border-t border-[#E8E8ED]">
-        <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-6 space-y-5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
               <Tag className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />
@@ -237,12 +237,12 @@ export function StorePage() {
               </div>
             ))}
           </div>
-        </EditorialReveal>
+        </div>
       </section>
 
       {/* Shopping CTA Banner */}
       <section className="py-14 bg-[#FFFFFF] border-t border-[#E8E8ED]">
-        <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <GlassPanel className="p-7 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
               <div className="w-11 h-11 rounded-2xl bg-[#FFFFFF] border border-[#E8E8ED] flex items-center justify-center shrink-0 shadow-xs">
@@ -267,7 +267,7 @@ export function StorePage() {
               Enquire About Current Stock
             </GlassButton>
           </GlassPanel>
-        </EditorialReveal>
+        </div>
       </section>
 
       {/* 8. Contact & Shopping Enquiries */}
@@ -280,7 +280,7 @@ export function StorePage() {
           heading="AKYIN STORE &amp; AKYIN THRIFT Enquiries."
           subheading="Reach out for current discounted clothing collections, sizing availability, or retail collaborations."
         />
-      </EditorialReveal>
+      </div>
     </div>
   );
 }
