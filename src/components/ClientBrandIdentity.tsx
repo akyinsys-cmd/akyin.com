@@ -16,8 +16,13 @@ const BRAND_DESIGNS: Record<string, { mark: string; accent: string; background: 
 
 export function ClientBrandIdentity({ clientId, compact = false }: { clientId: string; compact?: boolean }) {
   const client = AKYIN_CLIENTS.find((item) => item.id === clientId);
-  const design = BRAND_DESIGNS[clientId];
-  if (!client || !design) return null;
+  if (!client) return null;
+  const design = BRAND_DESIGNS[clientId] || {
+    mark: client.name.slice(0, 2).toUpperCase(),
+    accent: '#596579',
+    background: '#EEF1F5',
+    motif: 'M4 6h16v12H4z M8 10h8 M8 14h5',
+  };
 
   return (
     <div className={`flex items-center gap-3 min-w-0 ${compact ? '' : 'py-1'}`} aria-label={`${client.name} concept brand identity`}>
