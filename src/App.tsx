@@ -53,6 +53,9 @@ const MarketingPage = lazyPage(() => import('./pages/MarketingPage').then((m) =>
 const AutomotiveMarketingPage = lazyPage(() =>
   import('./pages/AutomotiveMarketingPage').then((m) => m.AutomotiveMarketingPage)
 );
+const RealtyMarketingPage = lazyPage(() =>
+  import('./pages/RealtyMarketingPage').then((m) => m.RealtyMarketingPage)
+);
 const PricingPage = lazyPage(() => import('./pages/PricingPage').then((m) => m.PricingPage));
 const PublishingPage = lazyPage(() =>
   import('./pages/PublishingPage').then((m) => m.PublishingPage)
@@ -77,6 +80,7 @@ const VALID_ROUTES: StaticRoute[] = [
   '/ventures/publishing',
   '/ventures/marketing',
   '/marketing/automotive',
+  '/marketing/real-estate',
   '/ventures/store',
   '/ventures/aicalc',
   '/ventures/kartigo',
@@ -528,6 +532,29 @@ export const ROUTE_META: Record<StaticRoute, RouteMetadata> = {
             },
           ],
         },
+      ],
+    },
+  },
+  '/marketing/real-estate': {
+    title: 'Real Estate Marketing & Property Lead Generation | AKYIN Realty',
+    description:
+      'Real estate growth marketing for developers, builders, brokers and property consultants: project campaigns, qualified buyer enquiries, site-visit coordination and AI-assisted follow-up.',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: 'AKYIN Realty — Real Estate Marketing Division',
+      url: 'https://akyin.com/marketing/real-estate',
+      parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+      description:
+        'Real estate marketing and enquiry management services for developers, builders, brokers and property consultants.',
+      email: 'connect@akyin.com',
+      areaServed: ['IN', 'AE'],
+      serviceType: [
+        'Real estate project marketing',
+        'Property lead generation',
+        'Buyer and seller enquiry qualification',
+        'Site visit enquiry coordination',
+        'Real estate content and campaign management',
       ],
     },
   },
@@ -1249,6 +1276,8 @@ function AppShell() {
         return <MarketingPage onNavigate={navigate} />;
       case '/marketing/automotive':
         return <AutomotiveMarketingPage onNavigate={navigate} />;
+      case '/marketing/real-estate':
+        return <RealtyMarketingPage onNavigate={navigate} />;
       case '/ventures/store':
         return <StorePage />;
       case '/ventures/aicalc':
