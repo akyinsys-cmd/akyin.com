@@ -25,6 +25,7 @@ import {
   LiquidGlassHeader,
 } from './liquid-glass';
 import { SocialLinks } from './SocialLinks';
+import { MarketSwitcher } from './MarketSwitcher';
 
 interface NavbarProps {
   currentRoute: AppRoute;
@@ -464,6 +465,7 @@ export function Navbar({
 
           {/* Right: Integrated Search Bar + Primary Let's Connect CTA */}
           <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:block"><MarketSwitcher /></div>
             {/* Integrated Desktop Navbar Search Bar with Absolute liquid-glass-dropdown */}
             <div ref={navSearchContainerRef} className="relative hidden md:block">
               <div className="relative flex items-center">
@@ -1241,6 +1243,8 @@ export function Navbar({
                   <SocialLinks variant="icon-row" />
                 </div>
               </div>
+
+              <div className="pt-3 px-3.5"><MarketSwitcher compact /></div>
 
               <div className="pt-3">
                 <GlassButton
