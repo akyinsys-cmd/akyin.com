@@ -53,6 +53,7 @@ const MarketingPage = lazyPage(() => import('./pages/MarketingPage').then((m) =>
 const AutomotiveMarketingPage = lazyPage(() =>
   import('./pages/AutomotiveMarketingPage').then((m) => m.AutomotiveMarketingPage)
 );
+const RealtyMarketingPage = lazyPage(() => import('./pages/RealtyMarketingPage').then((m) => m.RealtyMarketingPage));
 const RealtyMarketingPage = lazyPage(() =>
   import('./pages/RealtyMarketingPage').then((m) => m.RealtyMarketingPage)
 );
@@ -80,6 +81,7 @@ const VALID_ROUTES: StaticRoute[] = [
   '/ventures/publishing',
   '/ventures/marketing',
   '/marketing/automotive',
+  '/marketing/real-estate',
   '/marketing/real-estate',
   '/ventures/store',
   '/ventures/aicalc',
@@ -556,6 +558,21 @@ export const ROUTE_META: Record<StaticRoute, RouteMetadata> = {
         'Site visit enquiry coordination',
         'Real estate content and campaign management',
       ],
+    },
+  },
+  '/marketing/real-estate': {
+    title: 'AKYIN Realty — Real Estate Marketing & Qualified Property Enquiries',
+    description: 'Real estate marketing support for developers, property consultants and agencies: project campaigns, buyer and tenant lead qualification, site-visit coordination, creative content and enquiry reporting.',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      name: 'AKYIN Realty — Real Estate Marketing',
+      url: 'https://akyin.com/marketing/real-estate',
+      parentOrganization: { '@type': 'Organization', name: 'AKYIN Ventures' },
+      description: 'Marketing and enquiry-management services for real estate developers, property consultants and agencies.',
+      serviceType: ['Real Estate Marketing', 'Property Lead Generation', 'Buyer and Tenant Enquiry Qualification', 'Site Visit Coordination'],
+      areaServed: ['IN', 'AE'],
+      email: 'connect@akyin.com',
     },
   },
   '/marketing/automotive': {
@@ -1276,6 +1293,8 @@ function AppShell() {
         return <MarketingPage onNavigate={navigate} />;
       case '/marketing/automotive':
         return <AutomotiveMarketingPage onNavigate={navigate} />;
+      case '/marketing/real-estate':
+        return <RealtyMarketingPage onNavigate={navigate} />;
       case '/marketing/real-estate':
         return <RealtyMarketingPage onNavigate={navigate} />;
       case '/ventures/store':
