@@ -53,7 +53,6 @@ const MarketingPage = lazyPage(() => import('./pages/MarketingPage').then((m) =>
 const AutomotiveMarketingPage = lazyPage(() =>
   import('./pages/AutomotiveMarketingPage').then((m) => m.AutomotiveMarketingPage)
 );
-const RealtyMarketingPage = lazyPage(() => import('./pages/RealtyMarketingPage').then((m) => m.RealtyMarketingPage));
 const RealtyMarketingPage = lazyPage(() =>
   import('./pages/RealtyMarketingPage').then((m) => m.RealtyMarketingPage)
 );
@@ -1293,8 +1292,6 @@ function AppShell() {
         return <MarketingPage onNavigate={navigate} />;
       case '/marketing/automotive':
         return <AutomotiveMarketingPage onNavigate={navigate} />;
-      case '/marketing/real-estate':
-        return <RealtyMarketingPage onNavigate={navigate} />;
       case '/marketing/real-estate':
         return <RealtyMarketingPage onNavigate={navigate} />;
       case '/ventures/store':
