@@ -216,6 +216,22 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
       {/* Verified Client Partners Section */}
       <VerifiedClientPartners />
 
+      {/* AKYIN Realty Dedicated Division Banner */}
+      <section className="py-10 bg-white border-b border-[#E8E8ED]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <GlassPanel className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 bg-gradient-to-r from-emerald-50/70 via-white to-stone-50">
+            <div className="space-y-2 max-w-2xl">
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800">Specialised Industry Division</span>
+              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1D1D1F]">AKYIN Realty · Real Estate Marketing &amp; Growth</h2>
+              <p className="text-sm sm:text-base text-[#6E6E73]">A focused marketing division for developers, builders, brokers and property consultants — from project visibility and qualified enquiries to site-visit coordination.</p>
+            </div>
+            <GlassButton href="/marketing/real-estate" variant="primary" size="lg" onClick={(e: React.MouseEvent) => { e.preventDefault(); safeNavigate('/marketing/real-estate'); }}>
+              <span>Explore AKYIN Realty</span><ArrowRight className="w-4 h-4" />
+            </GlassButton>
+          </GlassPanel>
+        </div>
+      </section>
+
       {/* Automotive Marketing Dedicated Division Banner */}
       <section className="py-10 bg-white border-b border-[#E8E8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
