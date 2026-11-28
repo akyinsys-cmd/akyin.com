@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, Building2, CheckCircle2, ClipboardCheck, Globe2, Headset, MapPin, Megaphone, MessageSquareText, PhoneCall, Search, Sparkles, Target, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, Building2, CheckCircle2, ClipboardCheck, Globe2, Headset, MapPin, Megaphone, MessageSquareText, PhoneCall, Search, Sparkles, Target, Users } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ContactDispatcher } from '../components/ContactDispatcher';
 import { GlassCard, GlassImageFrame, GlassButton } from '../components/liquid-glass';
@@ -46,7 +46,7 @@ export function RealtyMarketingPage({ onNavigate }: RealtyMarketingPageProps) {
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#6E6E73]">Real Estate Marketing &amp; Growth Division</p>
           <h1 className="font-display text-4xl sm:text-5xl lg:text-[58px] font-bold tracking-[-0.035em] leading-[1.04]">Make Every Property Enquiry Count.</h1>
           <p className="text-base sm:text-lg text-[#6E6E73] leading-relaxed max-w-xl">AKYIN Realty helps developers, builders, brokers and property consultants create stronger digital visibility, generate relevant enquiries and organise the journey from first contact to site-visit request.</p>
-          <div className="flex flex-wrap gap-3 pt-1"><GlassButton variant="primary" size="lg" onClick={() => jumpToEnquiry('Real Estate Marketing & Growth Proposal')}>Discuss Your Project <ArrowRight className="w-4 h-4" /></GlassButton><GlassButton variant="glass" size="lg" href="#realty-services">Explore Services</GlassButton></div>
+          <div className="flex flex-wrap gap-3 pt-1"><GlassButton variant="primary" size="lg" onClick={() => jumpToEnquiry('Real Estate Marketing & Growth Proposal')}>Discuss Your Project <ArrowRight className="w-4 h-4" /></GlassButton><GlassButton variant="glass" size="lg" href="#realty-services">Explore Services</GlassButton><GlassButton variant="glass" size="lg" href="#realty-campaign-planner"><BarChart3 className="w-4 h-4" /> Build a Campaign Plan</GlassButton></div>
           <p className="text-xs text-[#86868B]">Marketing and enquiry-management services. Property transactions, brokerage and legal due diligence remain with the appointed property professionals.</p>
         </motion.div>
         <div className="lg:col-span-6 space-y-4">
