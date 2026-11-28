@@ -1,14 +1,11 @@
 import { useState } from 'react';
 import { ArrowRight, CheckCircle2, ShoppingBag, Tag } from 'lucide-react';
-import { motion, useReducedMotion } from 'motion/react';
 import { IMAGES } from '../data/akyinData';
 import { ContactDispatcher } from '../components/ContactDispatcher';
-import { EditorialReveal } from '../components/EditorialReveal';
 import { GlassButton, GlassImageFrame, GlassPanel } from '../components/liquid-glass';
 import { ResilientImage } from '../components/ResilientImage';
 
 export function StorePage() {
-  const shouldReduceMotion = useReducedMotion();
   const [selectedCollection, setSelectedCollection] = useState(
     'AKYIN THRIFT — Catalogue & Discounted Fashion Enquiry'
   );
@@ -26,12 +23,7 @@ export function StorePage() {
       {/* 1. Fashion Retail Liquid Glass Hero */}
       <section className="surface-silver-gradient text-[#1D1D1F] pt-12 pb-16 lg:pt-16 lg:pb-24 border-b border-[#E8E8ED]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 space-y-6"
-          >
+          <div className="lg:col-span-6 space-y-6">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
               <span>AKYIN STORE</span>
               <span aria-hidden="true">·</span>
@@ -63,14 +55,9 @@ export function StorePage() {
                 Explore Collections
               </GlassButton>
             </div>
-          </motion.div>
+          </div>
 
-          <motion.div
-            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.985 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6"
-          >
+          <div className="lg:col-span-6">
             <GlassImageFrame>
               <div className="aspect-[4/3] bg-[#FFFFFF] overflow-hidden">
                 <ResilientImage
@@ -83,13 +70,13 @@ export function StorePage() {
                 />
               </div>
             </GlassImageFrame>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* 2. About AKYIN THRIFT */}
       <section className="py-20 lg:py-24 bg-[#FFFFFF]">
-        <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           <div className="lg:col-span-6 space-y-5">
             <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
               AKYIN STORE · Retail Brand Architecture
@@ -119,7 +106,7 @@ export function StorePage() {
               </div>
             </GlassImageFrame>
           </div>
-        </EditorialReveal>
+        </div>
       </section>
 
       {/* 3. Featured Clothing Collections */}
@@ -200,7 +187,7 @@ export function StorePage() {
               </button>
             </article>
           </div>
-        </EditorialReveal>
+        </div>
       </section>
 
       {/* 6. Fashion Deals & Why Shop AKYIN THRIFT */}
@@ -284,7 +271,7 @@ export function StorePage() {
       </section>
 
       {/* 8. Contact & Shopping Enquiries */}
-      <EditorialReveal>
+      <div>
         <ContactDispatcher
           sectionId="store-contact"
           defaultCategory="Retail and Store Enquiry"
