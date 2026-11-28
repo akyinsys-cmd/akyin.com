@@ -5,7 +5,7 @@ import { ContactDispatcher } from '../components/ContactDispatcher';
 import { GlassCard, GlassImageFrame, GlassButton } from '../components/liquid-glass';
 import { ResilientImage } from '../components/ResilientImage';
 
-interface RealtyMarketingPageProps { onNavigate: (route: any) => void; }
+interface RealtyMarketingPageProps { onNavigate?: (route: import('../data/akyinData').AppRoute) => void; }
 const SERVICES = [
   { icon: Megaphone, title: 'Project & Property Campaigns', text: 'Campaign strategy and creative for residential, commercial, plotted-development and rental inventory.' },
   { icon: Target, title: 'Buyer & Seller Lead Generation', text: 'Build enquiry pipelines around location, property type, budget range and campaign intent.' },
@@ -28,8 +28,9 @@ const PROCESS = [
   ['03', 'Qualify enquiries', 'Capture budget, location, requirements and preferred contact or visit window.'],
   ['04', 'Route to your team', 'Share structured enquiries and support timely follow-up and reporting.'],
 ];
-export function RealtyMarketingPage() {
+export function RealtyMarketingPage({ onNavigate }: RealtyMarketingPageProps) {
   const reduceMotion = useReducedMotion();
+  void onNavigate;
   const [selectedService, setSelectedService] = useState('Real Estate Marketing & Growth Proposal');
   const jumpToEnquiry = (service: string) => {
     setSelectedService(service);
