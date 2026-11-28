@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { ArrowRight, BarChart3, FileCheck2, Wallet } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ResilientImage } from './ResilientImage';
+import { useAkyinMarket } from './MarketSwitcher';
 
 interface RealtyCampaignPlannerProps {
   onBuildBrief: (brief: string) => void;
 }
 
-const formatBudget = (amount: number) =>
-  new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+const formatBudget = (amount: number, market: 'IN' | 'AE') =>
+  new Intl.NumberFormat(market === 'IN' ? 'en-IN' : 'en-AE', { style: 'currency', currency: market === 'IN' ? 'INR' : 'AED', maximumFractionDigits: 0 }).format(amount);
 
 export function RealtyCampaignPlanner({ onBuildBrief }: RealtyCampaignPlannerProps) {
   const reduceMotion = useReducedMotion();
+  const market = useAkyinMarket();
   const [propertyType, setPropertyType] = useState('Residential apartments');
   const [campaignGoal, setCampaignGoal] = useState('Qualified buyer enquiries');
   const [campaignBudget, setCampaignBudget] = useState(75000);
@@ -27,7 +29,8 @@ export function RealtyCampaignPlanner({ onBuildBrief }: RealtyCampaignPlannerPro
     'AKYIN Realty campaign planning request',
     'Property type: ' + propertyType,
     'Primary objective: ' + campaignGoal,
-    'Indicative monthly campaign budget: ' + formatBudget(campaignBudget),
+    'Market: ' + (market === 'IN' ? 'India' : 'UAE'),
+    'Indicative monthly campaign budget: ' + formatBudget(campaignBudget, market),
     'Target market: ' + (targetMarket.trim() || 'To be discussed'),
     'Preferred campaign timeline: ' + campaignTimeline,
     'Please review the scope, channel mix, deliverables and final commercial proposal.',
@@ -52,12 +55,12 @@ export function RealtyCampaignPlanner({ onBuildBrief }: RealtyCampaignPlannerPro
             <label className="space-y-2"><span className="text-sm font-semibold">Primary campaign goal</span><select value={campaignGoal} onChange={(e) => setCampaignGoal(e.target.value)} className="w-full rounded-xl border border-[#DADAE0] bg-white px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"><option>Qualified buyer enquiries</option><option>Site-visit requests</option><option>Project awareness</option></select></label>
             <label className="space-y-2 sm:col-span-2"><span className="text-sm font-semibold">Target city / micro-market</span><input value={targetMarket} onChange={(e) => setTargetMarket(e.target.value)} placeholder="e.g. Kalaburagi, Whitefield, Pune West" maxLength={100} className="w-full rounded-xl border border-[#DADAE0] bg-white px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700" /></label>
             <label className="space-y-2"><span className="text-sm font-semibold">Campaign duration</span><select value={campaignTimeline} onChange={(e) => setCampaignTimeline(e.target.value)} className="w-full rounded-xl border border-[#DADAE0] bg-white px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"><option>30 days</option><option>60 days</option><option>90 days</option><option>6 months</option></select></label>
-            <div className="space-y-2"><div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Indicative monthly budget</span><span className="text-sm font-bold text-emerald-900 tabular-nums">{formatBudget(campaignBudget)}</span></div><input aria-label="Indicative monthly campaign budget" type="range" min={15000} max={300000} step={5000} value={campaignBudget} onChange={(e) => setCampaignBudget(Number(e.target.value))} className="w-full accent-emerald-800 mt-3" /><div className="flex justify-between text-[11px] text-[#86868B]"><span>₹15,000</span><span>₹3,00,000</span></div></div>
+            <div className="space-y-2"><div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Indicative monthly budget</span><span className="text-sm font-bold text-emerald-900 tabular-nums">{formatBudget(campaignBudget, market)}</span></div><input aria-label="Indicative monthly campaign budget" type="range" min={15000} max={300000} step={5000} value={campaignBudget} onChange={(e) => setCampaignBudget(Number(e.target.value))} className="w-full accent-emerald-800 mt-3" /><div className="flex justify-between text-[11px] text-[#86868B]"><span>{formatBudget(15000, market)}</span><span>{formatBudget(300000, market)}</span></div></div>
           </div>
           <div className="rounded-2xl bg-[#F7F8F6] border border-[#E9ECE7] p-4 sm:p-5 space-y-4">
             <div className="flex items-center gap-2"><Wallet className="w-4 h-4 text-emerald-800" /><h4 className="text-sm font-bold">Illustrative budget allocation</h4></div>
             <div className="h-3 rounded-full overflow-hidden flex bg-[#E5E7E2]">{budgetSplit.map((item) => <div key={item.label} style={{ width: item.percent + '%' }} className="h-full bg-emerald-700 even:bg-emerald-500" title={item.label + ': ' + item.percent + '%'} />)}</div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">{budgetSplit.map((item) => <div key={item.label} className="flex items-center justify-between gap-3 text-xs"><span className="text-[#6E6E73]">{item.label} · {item.percent}%</span><span className="font-semibold tabular-nums">{formatBudget(Math.round(campaignBudget * item.percent / 100))}</span></div>)}</div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-3">{budgetSplit.map((item) => <div key={item.label} className="flex items-center justify-between gap-3 text-xs"><span className="text-[#6E6E73]">{item.label} · {item.percent}%</span><span className="font-semibold tabular-nums">{formatBudget(Math.round(campaignBudget * item.percent / 100), market)}</span></div>)}</div>
             <p className="text-[11px] text-[#86868B] leading-relaxed">Planning illustration only. Final channel mix, platform spend, agency fees, taxes and deliverables are confirmed after discovery. No lead volume or sales outcome is guaranteed.</p>
           </div>
           <button type="button" onClick={createBrief} className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1D1D1F] text-white px-6 py-3.5 text-sm font-semibold hover:bg-emerald-900 transition-colors">Use this brief in my enquiry <ArrowRight className="w-4 h-4" /></button>
