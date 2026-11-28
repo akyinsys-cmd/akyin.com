@@ -21,6 +21,10 @@ const ROUTE_BREADCRUMBS: Record<Exclude<AppRoute, '/'>, BreadcrumbItem[]> = {
     { label: 'AKYIN Marketing', route: '/ventures/marketing' },
     { label: 'Automotive Marketing' },
   ],
+  '/marketing/real-estate': [
+    { label: 'AKYIN Marketing', route: '/ventures/marketing' },
+    { label: 'AKYIN Realty' },
+  ],
   '/ventures/store': [
     { label: 'Our Ventures', route: '/ventures' },
     { label: 'AKYIN Store' },
