@@ -38,16 +38,16 @@ const CORPORATE_SEARCH_ENTRIES: SearchEntry[] = [
   {
     id: 'page-home',
     title: 'Home — AKYIN Ventures',
-    subtitle: 'Corporate overview, 58+ business ecosystem, ROI tools & 7 operating verticals',
+    subtitle: 'Corporate overview across Ventures, Digital Products, Marketing & Partners',
     category: 'page',
     categoryLabel: 'Information Page',
     route: '/',
-    keywords: 'home corporate group overview ecosystem reviews pricing summary akyin ventures roi calculator budget planner service finder autoclub arosco mei krutika nyika ns traders',
+    keywords: 'home corporate group overview ecosystem digital products marketing tsm partners akyin ventures roi calculator budget planner',
   },
   {
     id: 'page-about',
     title: 'About Us & Corporate Profile',
-    subtitle: 'Diversified business architecture, 16-year track record & FAQs',
+    subtitle: 'Four-division architecture, 16-year track record & FAQs',
     category: 'page',
     categoryLabel: 'Information Page',
     route: '/about',
@@ -55,12 +55,21 @@ const CORPORATE_SEARCH_ENTRIES: SearchEntry[] = [
   },
   {
     id: 'page-ventures',
-    title: 'Our Businesses Directory',
-    subtitle: 'Compare all seven operating ventures under AKYIN Ventures',
+    title: 'AKYIN Ventures Directory',
+    subtitle: '4 Primary Ventures: Thrift Store, AICalc, Kartigo, BizNXT',
     category: 'page',
     categoryLabel: 'Directory',
     route: '/ventures',
-    keywords: 'businesses portfolio directory verticals ventures comparison',
+    keywords: 'businesses portfolio directory ventures thrift store aicalc kartigo biznxt',
+  },
+  {
+    id: 'page-digital-products',
+    title: 'AKYIN Digital Products',
+    subtitle: 'E-books on Amazon, downloadable PDF Products & Digital Bundles on Gumroad',
+    category: 'page',
+    categoryLabel: 'Digital Products',
+    route: '/digital-products',
+    keywords: 'digital products ebooks books pdf products digital bundles gumroad amazon kindle',
   },
   {
     id: 'venture-automotive',
@@ -70,6 +79,33 @@ const CORPORATE_SEARCH_ENTRIES: SearchEntry[] = [
     categoryLabel: 'Agency Division',
     route: '/marketing/automotive',
     keywords: 'automotive marketing car dealership test drive leads roi calculator showroom coaching',
+  },
+  {
+    id: 'venture-business-tsm',
+    title: 'Business Marketing & Dedicated TSM',
+    subtitle: 'Modular B2B & retail marketing + custom Territory Sales Manager proposals',
+    category: 'venture',
+    categoryLabel: 'Agency Division',
+    route: '/marketing/business',
+    keywords: 'business marketing dedicated tsm territory sales manager custom proposal growth',
+  },
+  {
+    id: 'venture-realty',
+    title: 'AKYIN Realty (India & UAE)',
+    subtitle: 'Real estate lead workflows, 12-slide presentation & property campaign planner',
+    category: 'venture',
+    categoryLabel: 'Agency Division',
+    route: '/marketing/real-estate',
+    keywords: 'real estate marketing akyin realty india uae inr aed campaign planner buyers investors',
+  },
+  {
+    id: 'page-partners',
+    title: 'AKYIN Partners — Commercial Network',
+    subtitle: 'Our Network Continues to Grow · Verified Partners & Onboarding Application',
+    category: 'page',
+    categoryLabel: 'Partner Network',
+    route: '/partners',
+    keywords: 'partners budgetbazaar autoclub ns traders nyika traders arusoco singapore ns corporation lr restaurant al falah become a partner',
   },
   {
     id: 'page-pricing',
@@ -357,7 +393,7 @@ export function HeaderSearch({ open, onClose, onNavigate }: HeaderSearchProps) {
       return <Layers className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />;
     }
     if (category === 'venture') {
-      return <Briefcase className="w-4 h-4 text-[#6D28D9]" aria-hidden="true" />;
+      return <Briefcase className="w-4 h-4 text-[#1D1D1F]" aria-hidden="true" />;
     }
     if (category === 'tool') {
       return <Calculator className="w-4 h-4 text-[#0F766E]" aria-hidden="true" />;

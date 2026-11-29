@@ -13,25 +13,25 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     id: 'group-architecture',
     category: 'Group Structure',
-    question: 'How does AKYIN Ventures operate its business ventures and client relationships?',
+    question: 'How is AKYIN Ventures structured across its business divisions?',
     answer:
-      'AKYIN Ventures serves as the parent corporate group operating three core businesses: AKYIN Publishing, AKYIN Marketing (including its specialized Automotive Division), and AKYIN Store (AKYIN Thrift). Concurrently, AKYIN acts as a growth, digital solutions, and marketing partner for 58+ client businesses—including AICalc, Kartigo, BizNXT, Budget Bazaar, and AutoClub—which remain independent businesses supported by our services.',
+      'AKYIN Ventures is organized into four distinct divisions: AKYIN Ventures (Thrift Store, AICalc, Kartigo, BizNXT), AKYIN Digital Products (E-books on Amazon/Google Play, PDF Products, and Digital Bundles on Gumroad), AKYIN Marketing (Automotive, Businesses & Dedicated TSM, and Real Estate — AKYIN Realty), and AKYIN Partners supporting commercial collaborators across India, the UAE, and Singapore.',
   },
   {
     id: 'ecosystem-distinction',
     category: 'Ecosystem & Attribution',
     question:
-      'How do owned ventures, clients, and third-party platforms differ in the ecosystem?',
+      'How do AKYIN Ventures, Digital Products, Marketing, and Partners remain distinct?',
     answer:
-      'We maintain strict attribution across every relationship shown on AKYIN.com: (1) AKYIN Ventures (Publishing, Marketing Agency, and Store) are owned and operated directly by AKYIN; (2) Our Clients (including AICalc, Kartigo, BizNXT, Budget Bazaar, AutoClub, Arosco Ventures, MEI Cosmetics, Krutika Cosmetics, Nyika Traders, and NS Traders) are independent business clients supported by AKYIN; and (3) Platforms & Ecosystem (Amazon, Google Play Books, Shopify, YouTube, etc.) are third-party distribution channels we leverage.',
+      'We maintain clear boundaries across every division on AKYIN.com: AKYIN Ventures groups our core retail and platform brands (Thrift Store, AICalc, Kartigo, BizNXT); Digital Products organizes books and downloadable PDFs/bundles; AKYIN Marketing houses industry growth teams (Automotive, Businesses & TSM, Realty); and AKYIN Partners showcases external commercial partners without mixing marketing services with partner brands.',
   },
   {
     id: 'dedicated-platforms',
     category: 'Platform Strategy',
     question:
-      'How do independent client businesses work alongside AKYIN Ventures?',
+      'How can businesses work with AKYIN Marketing or request a Dedicated TSM?',
     answer:
-      'AICalc (aicalc.in), Kartigo, BizNXT, and Budget Bazaar are independent client businesses with their own distinct operations and customer bases, while AKYIN provides external digital solutions, marketing execution, and growth strategy.',
+      'Companies can commission individual marketing services across 10 standalone categories, plan Automotive or Real Estate (India/UAE) growth campaigns, or request a custom Dedicated Territory Sales Manager (TSM) proposal scoped by industry, city, and responsibilities with transparent written quotation terms.',
   },
   {
     id: 'advisory-marketing',

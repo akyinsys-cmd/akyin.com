@@ -60,7 +60,7 @@ export const ROUTE_SEO_META: Record<string, ServerRouteSeoMeta> = {
           url: 'https://akyin.com/',
           logo: 'https://akyin.com/assets/aistudio/akyin_logo_clean.png',
           description:
-            'Multi-business parent group and full-service marketing agency operating core ventures in publishing, performance marketing, and fashion retail while supporting 58+ client businesses across AI utilities, B2B wholesale trade, automotive growth, and business consulting.',
+            'Multi-business parent group structured across four corporate divisions: AKYIN Ventures (Thrift Store, AICalc, Kartigo, BizNXT), Digital Products, AKYIN Marketing (Automotive, Businesses & Dedicated TSM, Real Estate), and AKYIN Partners.',
           email: 'connect@akyin.com',
           founder: { '@type': 'Person', name: 'Shaikh Nazir' },
           areaServed: ['IN', 'AE'],
@@ -301,6 +301,33 @@ export const ROUTE_SEO_META: Record<string, ServerRouteSeoMeta> = {
       ],
     },
   },
+  '/marketing': {
+    title: 'AKYIN MARKETINGS — Full-Service Growth Marketing Agency',
+    description:
+      'Build Visibility. Attract Customers. Grow Your Business. Full-service digital marketing agency delivering lead generation, qualification, creative suites, and growth solutions.',
+    h1: 'AKYIN Marketing — Multi-Sector Agency, Automotive & Real Estate Growth',
+    summary:
+      'Standalone marketing services across 10 specialized categories alongside dedicated industry divisions for Automotive Dealerships and AKYIN Realty across India and the UAE.',
+    highlights: [
+      { label: 'Automotive Marketing Division', href: '/marketing/automotive' },
+      { label: 'AKYIN Realty (India & UAE)', href: '/marketing/real-estate' },
+      { label: 'Standalone Rate Card & Quotation Builder', href: '/pricing#quotation-builder' },
+    ],
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      '@id': 'https://akyin.com/marketing#service',
+      name: 'AKYIN Marketing Agency',
+      alternateName: 'AKYIN MARKETINGS',
+      url: 'https://akyin.com/marketing',
+      parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+      description:
+        'Full-service digital marketing agency delivering Meta & Google lead generation, AI-assisted lead qualification, creative suites, Automotive Marketing, and AKYIN Realty.',
+      priceRange: '₹3,000 - ₹99,998',
+      areaServed: ['IN', 'AE', 'US', 'GB'],
+      email: 'connect@akyin.com',
+    },
+  },
   '/ventures/marketing': {
     title: 'AKYIN MARKETINGS — Standalone Marketing & Business Services',
     description:
@@ -458,6 +485,158 @@ export const ROUTE_SEO_META: Record<string, ServerRouteSeoMeta> = {
       ],
     },
   },
+  '/digital-products': {
+    title: 'AKYIN Digital Products — E-books, PDF Products & Digital Bundles',
+    description:
+      'Explore authored Amazon E-books alongside instant-download PDF guides, career toolkits, and personal finance bundles hosted on Gumroad.',
+    h1: 'AKYIN Digital Products — E-books, PDF Toolkits & Personal Finance Bundles',
+    summary:
+      'Structured digital publishing across eight authored Amazon books and instant-download PDF workbooks and multi-template bundles distributed on Gumroad.',
+    highlights: [
+      { label: 'Published E-books Catalog', href: '/digital-products#ebooks-catalog' },
+      { label: 'PDF Products & Career Kits', href: '/digital-products#pdf-products' },
+      { label: 'Personal Finance Bundles', href: '/digital-products#digital-bundles' },
+    ],
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'AKYIN Digital Products',
+      url: 'https://akyin.com/digital-products',
+      description:
+        'Three digital product categories from AKYIN: E-books on Amazon Kindle & Google Play, PDF Products, and Digital Bundles on Gumroad.',
+    },
+  },
+  '/marketing/business': {
+    title: 'AKYIN Business Marketing & Dedicated TSM | AKYIN',
+    description:
+      'Modular Meta & Google Ads, social media management, branding, conversion websites, and custom Dedicated Territory Sales Manager (TSM) proposals tailored to your business.',
+    h1: 'Business Marketing Growth & Dedicated Territory Sales Manager (TSM)',
+    summary:
+      'Standalone digital acquisition, brand creative suites, conversion websites, and custom Dedicated TSM proposals structured around your industry, city, and scope.',
+    highlights: [
+      { label: 'Dedicated TSM Service', href: '/marketing/business#dedicated-tsm' },
+      { label: '10-Category Marketing Marketplace', href: '/ventures/marketing' },
+      { label: 'Transparent Standalone Rate Card', href: '/pricing' },
+    ],
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      '@id': 'https://akyin.com/marketing/business#service',
+      name: 'AKYIN Business Marketing & Dedicated TSM',
+      url: 'https://akyin.com/marketing/business',
+      parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+      description:
+        'Full-service business marketing, creative production, conversion landing pages, and custom Dedicated TSM coordination across India, UAE, and Singapore.',
+      areaServed: ['IN', 'AE', 'SG'],
+      email: 'connect@akyin.com',
+    },
+  },
+  '/marketing/real-estate': {
+    title: 'AKYIN Realty — Real Estate Growth Platform (India & UAE) | AKYIN',
+    description:
+      'Real Estate Growth, Made Simpler. An AI-assisted operating platform for real estate agencies in India and the UAE — from first enquiry to agent follow-up and property viewing.',
+    h1: 'Real Estate Growth, Made Simpler — AKYIN Realty (India & UAE)',
+    summary:
+      'An AI-assisted operating platform for real estate agencies in India (INR) and the UAE (AED) — featuring the 12-slide presentation, customer profiles, six-step lead journey, authorised inventory matching, and campaign planner.',
+    highlights: [
+      { label: 'Automotive Marketing Division', href: '/marketing/automotive' },
+      { label: 'Standalone Pricing & Quotation Builder', href: '/pricing#quotation-builder' },
+      { label: 'Book a Consultation', href: '/contact' },
+    ],
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ProfessionalService',
+          '@id': 'https://akyin.com/marketing/real-estate#service',
+          name: 'AKYIN Realty — Real Estate Growth Division',
+          url: 'https://akyin.com/marketing/real-estate',
+          parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+          description:
+            'AI-assisted operating platform and property agency growth services for real estate agencies in India (INR) and the UAE (AED).',
+          priceRange: '₹24,000 - ₹79,998',
+          areaServed: ['IN', 'AE'],
+          email: 'connect@akyin.com',
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': 'https://akyin.com/marketing/real-estate#realty-faq',
+          name: 'AKYIN Realty — India & UAE Real Estate Platform FAQ',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How does AKYIN Realty support real estate agencies across India and the UAE?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'AKYIN Realty structures lead intake from approved sources, unified buyer profiles in INR or AED, follow-up ownership reminders, property shortlisting, agent handover, and agency manager oversight—supporting professional real estate agents rather than replacing their judgement.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Can property agencies configure campaigns separately for India (INR) and the UAE (AED)?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. The AKYIN Realty Campaign Planner supports dedicated India INR budgets with city/locality and move-in readiness targeting alongside UAE AED budgets with Emirate, community, building, and overseas investor targeting.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Does AKYIN Realty replace property agents, or is human control preserved?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Human control is strictly preserved at every milestone. AI calling and messaging assist with initial intake and callback qualification with explicit opt-in and DND compliance, while licensed real estate advisors review every property shortlist and conduct all in-person or showroom viewings.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What enquiry sources and acquisition channels are supported for lead intake?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'AKYIN Realty captures inbound enquiries from agency and project websites, Meta Lead Ads (Facebook & Instagram), high-intent Google Search campaigns, WhatsApp Connect automated triage, and verified property portal feeds, attributing each lead to its verified source without unconsented scraping.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How does authorised property shortlisting work with agency inventory?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Shortlists match qualified buyer profiles exclusively from agency-authorised inventory—including RERA-registered developments, secondary resale homes, commercial spaces, and rental units—preventing unverified listings from reaching prospects.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What is the six-stage rollout sequence for deploying the Realty platform?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'The platform follows a disciplined six-stage implementation roadmap: 01 Discovery (audit current sources and branch structure), 02 Configuration (set INR/AED parameters and inventory rules), 03 Compliance Check (validate DND, TRAI, and UAE TDRA regulations), 04 Integration Test (sandbox lead capture and WhatsApp alerts), 05 Pilot (controlled single-branch or project run), and 06 Go-Live Review (full team handover and manager reporting sign-off).',
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  '/partners': {
+    title: 'AKYIN Partners — Our Network Continues to Grow | AKYIN',
+    description:
+      'AKYIN works with businesses across different industries and markets. Explore our expanding partner network across India, the UAE, and Singapore or apply to partner.',
+    h1: 'AKYIN Partners — Our Network Continues to Grow',
+    summary:
+      'Featuring BudgetBazaar, Autoclub, N S Traders, NYIKA Traders, Arusoco Ventures — Singapore, N S Corporation, L R Restaurant, Al Falah Developer, and more.',
+    highlights: [
+      { label: 'Apply to Become a Partner', href: '/partners#become-a-partner' },
+      { label: 'Explore AKYIN Marketing', href: '/marketing' },
+      { label: 'Explore Dedicated TSM Service', href: '/marketing/business' },
+    ],
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'AKYIN Partners',
+      url: 'https://akyin.com/partners',
+      description:
+        'Verified commercial partner network collaborating with AKYIN Ventures across India, UAE, and Singapore.',
+    },
+  },
   '/ventures/store': {
     title: 'AKYIN Store & AKYIN Thrift — Value Fashion Retail',
     description:
@@ -547,9 +726,77 @@ export const ROUTE_SEO_META: Record<string, ServerRouteSeoMeta> = {
     ],
     structuredData: {
       '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name: 'Standalone Service Pricing & Quotation Builder — AKYIN Ventures',
-      url: 'https://akyin.com/pricing',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: 'Standalone Service Pricing & Quotation Builder — AKYIN Ventures',
+          url: 'https://akyin.com/pricing',
+          mainEntity: {
+            '@type': 'OfferCatalog',
+            name: 'AKYIN Ventures Commercial Standalone Rate Card',
+            itemListElement: [
+              {
+                '@type': 'Offer',
+                name: 'Meta Ads Management',
+                price: '40000',
+                priceCurrency: 'INR',
+              },
+              {
+                '@type': 'Offer',
+                name: 'Lead Filtering & Qualification',
+                price: '24000',
+                priceCurrency: 'INR',
+              },
+              {
+                '@type': 'Offer',
+                name: 'Bulk SMS Marketing (10,000 Credits)',
+                price: '3000',
+                priceCurrency: 'INR',
+              },
+              {
+                '@type': 'Offer',
+                name: 'WhatsApp Business Messaging Setup (One-Time Setup)',
+                price: '4999',
+                priceCurrency: 'INR',
+              },
+              {
+                '@type': 'Offer',
+                name: 'Commercial & Dealership Sales Training',
+                price: '50000',
+                priceCurrency: 'INR',
+              },
+              {
+                '@type': 'Offer',
+                name: '1-on-1 Business Advisory (30 min IST)',
+                price: '3998',
+                priceCurrency: 'INR',
+              },
+            ],
+          },
+        },
+        {
+          '@type': 'FAQPage',
+          name: 'AKYIN Commercial Pricing & Service Policy FAQs',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Are AKYIN services sold as standalone offerings or forced bundles?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Every service across the AKYIN commercial rate card is 100% standalone with zero mandatory bundles.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What payment methods and gateways are supported?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Online payments process via Razorpay supporting UPI, NetBanking, cards, and corporate transfers, with AED and USD quotations available on request.',
+              },
+            },
+          ],
+        },
+      ],
     },
   },
   '/tools': {
@@ -879,8 +1126,12 @@ function buildShellRootHtml(opts: {
             <a href="/">Home</a> ·
             <a href="/about">About</a> ·
             <a href="/ventures">Our Ventures</a> ·
+            <a href="/digital-products">Digital Products</a> ·
             <a href="/ventures/marketing">Marketing Services</a> ·
             <a href="/marketing/automotive">Automotive Marketing</a> ·
+            <a href="/marketing/business">Business Marketing &amp; TSM</a> ·
+            <a href="/marketing/real-estate">AKYIN Realty</a> ·
+            <a href="/partners">Partners</a> ·
             <a href="/pricing">Pricing</a> ·
             <a href="/tools">Business Tools</a> ·
             <a href="/advisory">Advisory</a> ·
@@ -1072,9 +1323,13 @@ export function buildDynamicSitemapXml(db: SuiteDatabase): string {
     { path: '/', changefreq: 'weekly', priority: '1.0' },
     { path: '/about', changefreq: 'monthly', priority: '0.9' },
     { path: '/ventures', changefreq: 'weekly', priority: '0.9' },
+    { path: '/digital-products', changefreq: 'weekly', priority: '0.9' },
     { path: '/ventures/publishing', changefreq: 'monthly', priority: '0.8' },
     { path: '/ventures/marketing', changefreq: 'weekly', priority: '0.95' },
     { path: '/marketing/automotive', changefreq: 'weekly', priority: '0.95' },
+    { path: '/marketing/business', changefreq: 'weekly', priority: '0.95' },
+    { path: '/marketing/real-estate', changefreq: 'weekly', priority: '0.95' },
+    { path: '/partners', changefreq: 'weekly', priority: '0.9' },
     { path: '/ventures/store', changefreq: 'monthly', priority: '0.8' },
     { path: '/ventures/aicalc', changefreq: 'monthly', priority: '0.8' },
     { path: '/ventures/kartigo', changefreq: 'monthly', priority: '0.8' },

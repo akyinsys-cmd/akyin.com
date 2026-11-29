@@ -40,28 +40,27 @@ const CORPORATE_ROUTES: CorporateRouteItem[] = [
     route: '/',
     title: 'Home — AKYIN Ventures Group Portal',
     description:
-      'Parent corporate overview introducing AKYIN Ventures, 3 core operating divisions, 58+ client ecosystem, and group enquiry gateway.',
+      'Parent corporate overview introducing AKYIN Ventures across its four core divisions: Ventures, Digital Products, Multi-Industry Marketing, and Partners.',
     sections: [
       'Liquid Glass Hero Introduction (Building Ideas Into Businesses)',
-      'About AKYIN Ventures',
-      'Our Business Portfolio (3 Core Operating Divisions)',
-      'Our Clients (Businesses That Trust AKYIN for Their Growth & 58 Clients Metric)',
-      'Interactive Business Toolkit (ROI, Budget Planner, Assessment, Service Finder & Booking)',
-      'Explore Our Ventures',
-      'Our Approach to Business',
-      'Featured Products & Direct Gateways',
-      'Customer & Client Endorsements (Verified Reviews & Feedback)',
-      'Official Channels (@akyinventures) & Contact Desk',
+      'Four Core Corporate Divisions Directory',
+      'AKYIN Ventures (Thrift Store, AICalc, Kartigo, BizNXT)',
+      'AKYIN Digital Products (E-books, PDF Products & Digital Bundles)',
+      'AKYIN Marketing (Automotive, Businesses & TSM, Real Estate)',
+      'Dedicated TSM Service & Custom Proposal Form',
+      'AKYIN Partners — Our Network Continues to Grow',
+      'Interactive Business Toolkit & Standalone Rate Card Preview',
+      'Official Channels (@akyinventures) & Direct Contact Desk',
     ],
   },
   {
     route: '/about',
     title: 'About Us — Corporate Profile & FAQs',
     description:
-      'Corporate orientation, diversified business model architecture, purpose of each operating vertical, and answers to common business group questions.',
+      'Corporate orientation, four-division architecture, vertical purposes, leadership background, and answers to common business group questions.',
     sections: [
       'Corporate Profile Header',
-      'Group Orientation & Diversified Initiatives',
+      'Group Orientation Across Four Divisions',
       'Interactive Growth Milestones Timeline',
       'Venture Architecture & Vertical Purpose',
       'Security & Integrity Standards',
@@ -70,13 +69,81 @@ const CORPORATE_ROUTES: CorporateRouteItem[] = [
   },
   {
     route: '/ventures',
-    title: 'Our Businesses — Venture Portfolio Directory',
+    title: 'AKYIN Ventures — 4 Primary Operating Ventures',
     description:
-      'Structured directory comparing all seven operating divisions with direct links to dedicated vertical pages, live external domains, and vertical enquiries.',
+      'Focused directory presenting the four core AKYIN ventures (Thrift Store, AICalc, Kartigo, BizNXT) alongside gateways to Digital Products, Marketing, and Partners.',
     sections: [
-      'Portfolio Directory Overview',
-      '7-Vertical Comparison Grid',
-      'Direct Vertical Enquiry Triggers',
+      'Primary Ventures Overview',
+      '4-Venture Directory (Thrift Store, AICalc, Kartigo, BizNXT)',
+      'Cross-Division Navigation Gateways',
+    ],
+  },
+  {
+    route: '/digital-products',
+    title: 'AKYIN Digital Products — E-books, PDFs & Bundles',
+    description:
+      'Structured catalog spanning published Amazon books, downloadable PDF toolkits on Gumroad, and multi-template personal finance bundles.',
+    sections: [
+      'Category Filter (E-books, PDF Products, Digital Bundles)',
+      'Published Books on Amazon & Google Play Books',
+      'PDF Products Listing & Interactive Detail Preview',
+      'Digital Bundles & Customer Support Information',
+    ],
+  },
+  {
+    route: '/marketing',
+    title: 'AKYIN Marketing — Automotive, Businesses & Real Estate',
+    description:
+      'Full-service performance marketing hub organizing 10 standalone service categories, Dedicated TSM solutions, and three industry divisions.',
+    sections: [
+      'Three Industry Marketing Divisions Showcase',
+      'Dedicated TSM Service & Custom Proposal Builder',
+      '10-Category Standalone Service Marketplace (/services/:slug)',
+      'Individual INR Rate Card & Sales Training Workshops',
+    ],
+  },
+  {
+    route: '/marketing/automotive',
+    title: 'AKYIN Automotive Marketing — Dealership Growth',
+    description:
+      'Dedicated automotive division featuring dealership test-drive lead campaigns, BDC qualification, 11-slide auto presentation, and Lead Impact Tracker.',
+    sections: [
+      'Automotive Dealership Growth Hero & 11-Slide Presentation',
+      'Lead Impact Tracker & 30-Day Moving Average Chart',
+      'Showroom Launch, Exchange Drives & Sales Coaching',
+    ],
+  },
+  {
+    route: '/marketing/business',
+    title: 'AKYIN Business Marketing & Dedicated TSM',
+    description:
+      'Modular digital marketing, creative design, conversion websites, and custom Dedicated Territory Sales Manager support for growing enterprises.',
+    sections: [
+      'Business Marketing Capabilities Overview',
+      'Dedicated TSM Service & 10-Field Proposal Form',
+      'Direct Enquiry & Standalone Consultation Links',
+    ],
+  },
+  {
+    route: '/marketing/real-estate',
+    title: 'AKYIN Realty — Real Estate Growth Platform (India & UAE)',
+    description:
+      'AI-assisted operating platform for property agencies across India (INR) and the UAE (AED), featuring the 12-slide presentation, 6-step journey, and campaign planner.',
+    sections: [
+      'Real Estate Growth Hero & 12-Slide PDF Presentation Preview',
+      'Customer Profiles, 6-Step Journey & Authorised Inventory Matching',
+      'Segmented India (INR) & UAE (AED) Divisions & Campaign Planner',
+    ],
+  },
+  {
+    route: '/partners',
+    title: 'AKYIN Partners — Verified Partner Network',
+    description:
+      'Our partner network continues to expand across commercial enterprises in India, the UAE, and Singapore—featuring verified partners and an interactive onboarding form.',
+    sections: [
+      'Our Network Continues to Grow',
+      'Verified Partners Directory (8 Named Partners & Expanding)',
+      'Become a Partner Application Form',
     ],
   },
   {
@@ -324,7 +391,9 @@ export function SitemapPage({ onNavigate }: SitemapPageProps) {
             A structured overview of all AKYIN Ventures corporate pages, dedicated vertical destinations, key content sections, and verified external platforms.
           </p>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 text-xs font-medium text-[#6E6E73]">
-            <span className="font-mono-num font-bold text-[#1D1D1F]">11 Corporate Pages</span>
+            <span className="font-mono-num font-bold text-[#1D1D1F]">
+              {CORPORATE_ROUTES.length} Portal &amp; Division Routes
+            </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-num font-bold text-[#1D1D1F]">
               {VENTURES_PORTFOLIO.length} Operating Verticals

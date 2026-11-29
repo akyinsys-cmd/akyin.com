@@ -21,14 +21,14 @@ export interface ClientEcosystemRecord {
 }
 
 export const ECOSYSTEM_STATS = {
-  heading: 'Businesses Growing With AKYIN',
+  heading: 'Our Network Continues to Grow',
   subheading:
-    'Building relationships, enabling growth and supporting businesses across multiple industries.',
-  tickerHeading: 'OUR CLIENTS & BUSINESS ECOSYSTEM',
-  clientsHandledCount: '58 Clients Currently Handled',
-  clientsHandledLabel: 'Verified Client Portfolio & Growth Mandates',
+    'AKYIN works with businesses across different industries and markets. Our partner network continues to expand.',
+  tickerHeading: 'AKYIN PARTNERS & ECOSYSTEM',
+  clientsHandledCount: 'Verified Partners & Ventures',
+  clientsHandledLabel: 'AKYIN Corporate Network',
   clientsHandledFootnote:
-    'Displaying 11 identified client brands; remaining 47 client records managed privately by AKYIN admin.',
+    'Featuring AKYIN-owned ventures alongside verified commercial partners across India, UAE, and Singapore.',
 } as const;
 
 /**

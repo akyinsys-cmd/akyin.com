@@ -1,5 +1,7 @@
-import { ArrowUp, ArrowUpRight, Globe, Mail, MessageCircle } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, Bookmark, Globe, Mail, MessageCircle, Trash2, X } from 'lucide-react';
 import { AppRoute, OFFICIAL_CONTACT } from '../data/akyinData';
+import { useMarket } from '../context/MarketContext';
+import { useRealtyShortlist } from '../context/RealtyShortlistContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { sanitizeHref } from '../utils/security';
 import { AkyinLogo } from './AkyinLogo';
@@ -20,6 +22,8 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   const { settings } = useSiteConfig();
+  const { regionLabel } = useMarket();
+  const { items: wishlistItems, removeItem, clearAll } = useRealtyShortlist();
   const displayEmail = settings.contactEmail || OFFICIAL_CONTACT.email;
   const whatsappHref = sanitizeHref(OFFICIAL_CONTACT.whatsappUrl, OFFICIAL_CONTACT.whatsappChannelUrl);
   const safeEmailHref = sanitizeHref(`mailto:${displayEmail}`, `mailto:${OFFICIAL_CONTACT.email}`, true);
@@ -30,18 +34,6 @@ export function Footer({ onNavigate }: FooterProps) {
   const handleLink = (e: React.MouseEvent, route: AppRoute) => {
     e.preventDefault();
     onNavigate(route);
-  };
-
-  const handleEcosystemScroll = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (window.location.pathname !== '/') {
-      onNavigate('/');
-      window.setTimeout(() => {
-        document.getElementById('our-ecosystem')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 260);
-    } else {
-      document.getElementById('our-ecosystem')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   };
 
   const handleBackToTop = () => {
@@ -58,7 +50,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <div className="space-y-2">
               <AkyinLogo wordmark={settings.brandWordmark || 'AKYIN'} size="sm" showSubtext />
               <p className="text-sm font-semibold text-[#1D1D1F]">
-                Building Businesses. Creating Opportunities.
+                Building Ideas Into Businesses. Creating Lasting Opportunities.
               </p>
               <p className="text-xs text-[#6E6E73]">
                 {footerDescription}
@@ -70,13 +62,98 @@ export function Footer({ onNavigate }: FooterProps) {
               </span>
               <span className="hidden sm:inline text-[#A1A1A6]" aria-hidden="true">|</span>
               <span className="text-[#6E6E73]">
-                {OFFICIAL_CONTACT.internationalSupportLine}
+                {regionLabel}
               </span>
             </div>
           </div>
 
+          {/* Local-State AKYIN Realty Wishlist Panel */}
+          <div
+            id="footer-wishlist"
+            aria-label="Real Estate Wishlist Panel"
+            className="mb-8 rounded-2xl bg-white/75 backdrop-blur-sm border border-[#E8E8ED] p-5 space-y-4"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-xl bg-[#F5F5F7] border border-[#E8E8ED] flex items-center justify-center text-[#1D1D1F] shrink-0">
+                  <Bookmark className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <h3 className="font-display text-sm font-bold text-[#1D1D1F]">
+                    Realty Wishlist{' '}
+                    <span className="font-mono-num text-xs font-semibold text-[#6E6E73]">
+                      ({wishlistItems.length})
+                    </span>
+                  </h3>
+                  <p className="text-xs text-[#6E6E73]">
+                    {wishlistItems.length > 0
+                      ? 'Shortlisted property categories and campaign types saved in local browser state.'
+                      : 'Shortlist property categories or campaign types on AKYIN Realty to build your consultation brief.'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                {wishlistItems.length > 0 ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate('/marketing/real-estate#realty-consultation' as AppRoute)}
+                      className="px-3.5 py-1.5 rounded-full bg-[#1D1D1F] text-[#FFFFFF] text-xs font-semibold hover:bg-[#3A3A3F] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Enquire With Wishlist &rarr;
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearAll}
+                      aria-label="Clear all saved wishlist items"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#F5F5F7] border border-[#E8E8ED] text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Trash2 className="w-3 h-3" aria-hidden="true" />
+                      <span>Clear</span>
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('/marketing/real-estate#realty-shortlist' as AppRoute)}
+                    className="px-3.5 py-1.5 rounded-full bg-[#F5F5F7] border border-[#E8E8ED] text-xs font-semibold text-[#1D1D1F] hover:bg-[#ECECF0] transition-colors cursor-pointer whitespace-nowrap"
+                  >
+                    Open Realty Shortlist &rarr;
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {wishlistItems.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2 border-t border-[#E8E8ED]">
+                {wishlistItems.map((entry) => (
+                  <div
+                    key={entry.id}
+                    className="rounded-xl bg-[#F5F5F7] border border-[#E8E8ED] px-3.5 py-2.5 flex items-start justify-between gap-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-[#6E6E73]">
+                        {entry.kind} · {entry.market === 'UAE' ? 'UAE (AED)' : 'India (INR)'}
+                      </p>
+                      <p className="text-xs font-bold text-[#1D1D1F] truncate">{entry.title}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeItem(entry.id)}
+                      aria-label={`Remove ${entry.title} from wishlist`}
+                      className="p-1 rounded-lg text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#E8E8ED] transition-colors cursor-pointer shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-            {/* COLUMN 1 – AKYIN VENTURES */}
+            {/* COLUMN 1 – AKYIN VENTURES (4 PRIMARY VENTURES) */}
             <div className="space-y-4">
               <h3 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
                 AKYIN Ventures
@@ -84,38 +161,39 @@ export function Footer({ onNavigate }: FooterProps) {
               <ul className="space-y-2.5 text-sm text-[#1D1D1F]">
                 <li>
                   <a
-                    href="/ventures/publishing"
-                    onClick={(e) => handleLink(e, '/ventures/publishing')}
-                    className="hover:text-[#3A3A3F] transition-colors"
-                  >
-                    AKYIN Publishing
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/ventures/marketing"
-                    onClick={(e) => handleLink(e, '/ventures/marketing')}
-                    className="hover:text-[#3A3A3F] transition-colors"
-                  >
-                    AKYIN Marketing
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/marketing/automotive"
-                    onClick={(e) => handleLink(e, '/marketing/automotive')}
-                    className="hover:text-[#3A3A3F] transition-colors text-xs text-[#6E6E73] hover:text-[#3A3A3F]"
-                  >
-                    ↳ Automotive Marketing Division
-                  </a>
-                </li>
-                <li>
-                  <a
                     href="/ventures/store"
                     onClick={(e) => handleLink(e, '/ventures/store')}
                     className="hover:text-[#3A3A3F] transition-colors"
                   >
-                    AKYIN Store (AKYIN Thrift)
+                    Thrift Store (AKYIN Store)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/ventures/aicalc"
+                    onClick={(e) => handleLink(e, '/ventures/aicalc')}
+                    className="inline-flex items-center gap-1.5 hover:text-[#3A3A3F] transition-colors"
+                  >
+                    <span>AICalc</span>
+                    <ArrowUpRight className="w-3 h-3 text-[#A1A1A6]" aria-hidden="true" />
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/ventures/kartigo"
+                    onClick={(e) => handleLink(e, '/ventures/kartigo')}
+                    className="hover:text-[#3A3A3F] transition-colors"
+                  >
+                    Kartigo
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/ventures/biznxt"
+                    onClick={(e) => handleLink(e, '/ventures/biznxt')}
+                    className="hover:text-[#3A3A3F] transition-colors"
+                  >
+                    BizNXT
                   </a>
                 </li>
                 <li className="pt-2 border-t border-[#E8E8ED]">
@@ -124,7 +202,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleLink(e, '/ventures')}
                     className="text-xs font-semibold text-[#1D1D1F] hover:underline"
                   >
-                    All Ventures Portfolio →
+                    All Primary Ventures &rarr;
                   </a>
                 </li>
                 <li>
@@ -139,70 +217,82 @@ export function Footer({ onNavigate }: FooterProps) {
               </ul>
             </div>
 
-            {/* COLUMN 2 – OUR CLIENTS */}
+            {/* COLUMN 2 – DIGITAL PRODUCTS & PARTNERS */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                  Our Clients
-                </h3>
-                <span className="text-[10px] font-semibold text-[#1D1D1F] bg-[#1D1D1F]/8 px-2 py-0.5 rounded-full">
-                  58 Clients
-                </span>
-              </div>
+              <h3 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                Digital Products &amp; Partners
+              </h3>
               <ul className="space-y-2.5 text-sm text-[#1D1D1F]">
                 <li>
                   <a
-                    href="/ventures/aicalc"
-                    onClick={(e) => handleLink(e, '/ventures/aicalc')}
-                    className="inline-flex items-center gap-1.5 hover:text-[#3A3A3F] transition-colors"
+                    href="/digital-products"
+                    onClick={(e) => handleLink(e, '/digital-products')}
+                    className="hover:text-[#3A3A3F] transition-colors"
                   >
-                    <span>AICalc</span>
-                    <span className="text-[10px] text-[#6E6E73]">(AI &amp; Tech)</span>
-                    <ArrowUpRight className="w-3 h-3 text-[#A1A1A6]" />
+                    Digital Products Overview
                   </a>
                 </li>
-                <li className="inline-flex items-center gap-1.5 w-full">
-                  <span>Kartigo</span>
-                  <span className="text-[10px] text-[#6E6E73]">(B2B Stock)</span>
-                </li>
-                <li className="inline-flex items-center gap-1.5 w-full">
-                  <span>BizNXT</span>
-                  <span className="text-[10px] text-[#6E6E73]">(Consulting)</span>
-                </li>
-                <li className="inline-flex items-center gap-1.5 w-full">
-                  <span>Budget Bazaar</span>
-                  <span className="text-[10px] text-[#6E6E73]">(E-commerce)</span>
+                <li>
+                  <a
+                    href="/digital-products#ebooks-catalog"
+                    onClick={(e) => handleLink(e, '/digital-products#ebooks-catalog' as AppRoute)}
+                    className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] transition-colors"
+                  >
+                    ↳ E-books (Amazon &amp; Google Play)
+                  </a>
                 </li>
                 <li>
-                  <span className="text-xs text-[#6E6E73]">
-                    AutoClub · Arosco Ventures · MEI Cosmetics
-                  </span>
+                  <a
+                    href="/digital-products#pdf-products"
+                    onClick={(e) => handleLink(e, '/digital-products#pdf-products' as AppRoute)}
+                    className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] transition-colors"
+                  >
+                    ↳ PDF Products (Gumroad)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/digital-products#digital-bundles"
+                    onClick={(e) => handleLink(e, '/digital-products#digital-bundles' as AppRoute)}
+                    className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] transition-colors"
+                  >
+                    ↳ Digital Bundles
+                  </a>
                 </li>
                 <li className="pt-2 border-t border-[#E8E8ED]">
                   <a
-                    href="/#our-clients"
-                    onClick={handleEcosystemScroll}
+                    href="/partners"
+                    onClick={(e) => handleLink(e, '/partners')}
+                    className="font-medium hover:text-[#3A3A3F] transition-colors"
+                  >
+                    AKYIN Partners Directory
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/partners#become-a-partner"
+                    onClick={(e) => handleLink(e, '/partners#become-a-partner' as AppRoute)}
                     className="text-xs font-semibold text-[#1D1D1F] hover:underline"
                   >
-                    View All 58 Clients Directory →
+                    Become a Partner &rarr;
                   </a>
                 </li>
               </ul>
             </div>
 
-            {/* COLUMN 3 – SERVICES */}
+            {/* COLUMN 3 – AKYIN MARKETING & TOOLS */}
             <div className="space-y-4">
               <h3 className="font-display text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                Services
+                AKYIN Marketing &amp; Tools
               </h3>
               <ul className="space-y-2.5 text-sm text-[#1D1D1F]">
                 <li>
                   <a
-                    href="/ventures/marketing"
-                    onClick={(e) => handleLink(e, '/ventures/marketing')}
+                    href="/marketing"
+                    onClick={(e) => handleLink(e, '/marketing')}
                     className="hover:text-[#3A3A3F] transition-colors"
                   >
-                    Growth Marketing Packages
+                    Marketing Division Overview
                   </a>
                 </li>
                 <li>
@@ -211,25 +301,25 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleLink(e, '/marketing/automotive')}
                     className="hover:text-[#3A3A3F] transition-colors"
                   >
-                    Automotive Dealership Growth
+                    Automotive Marketing
                   </a>
                 </li>
                 <li>
                   <a
-                    href="/ventures/marketing"
-                    onClick={(e) => handleLink(e, '/ventures/marketing')}
+                    href="/marketing/business"
+                    onClick={(e) => handleLink(e, '/marketing/business')}
                     className="hover:text-[#3A3A3F] transition-colors"
                   >
-                    Lead Generation &amp; Vetting
+                    Business Marketing &amp; TSM
                   </a>
                 </li>
                 <li>
                   <a
-                    href="/ventures/marketing"
-                    onClick={(e) => handleLink(e, '/ventures/marketing')}
+                    href="/marketing/real-estate"
+                    onClick={(e) => handleLink(e, '/marketing/real-estate')}
                     className="hover:text-[#3A3A3F] transition-colors"
                   >
-                    Creative &amp; Brand Collateral
+                    AKYIN Realty (India &amp; UAE)
                   </a>
                 </li>
                 <li>
@@ -256,7 +346,7 @@ export function Footer({ onNavigate }: FooterProps) {
                     onClick={(e) => handleLink(e, '/pricing')}
                     className="text-xs font-semibold text-[#1D1D1F] hover:underline"
                   >
-                    Pricing &amp; Rate Card →
+                    Pricing &amp; Rate Card &rarr;
                   </a>
                 </li>
               </ul>

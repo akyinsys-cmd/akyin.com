@@ -321,7 +321,6 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
   const [liveTickerClients, setLiveTickerClients] = useState<EcosystemBrandEntry[]>(
     ECOSYSTEM_CLIENTS_TICKER
   );
-  const [reportedClientsCount, setReportedClientsCount] = useState<number>(58);
   const brandRowRef = useRef<HTMLDivElement>(null);
   const categoryRowRef = useRef<HTMLDivElement>(null);
   const platformRowRef = useRef<HTMLDivElement>(null);
@@ -336,7 +335,6 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
       .fetchPublicTicker()
       .then((res) => {
         if (!active || !res?.clients) return;
-        setReportedClientsCount(res.reportedClientsHandled || 58);
         setLiveTickerClients(
           res.clients.map((c) => ({
             id: c.id,
@@ -376,7 +374,7 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
       className="py-20 lg:py-28 surface-silver-gradient border-t border-[#E8E8ED]"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-        {/* 1. CLIENT ECOSYSTEM HEADER & 58+ STATISTIC */}
+        {/* 1. CLIENT ECOSYSTEM HEADER */}
         <EditorialReveal>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8 space-y-3">
@@ -394,11 +392,11 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
             <div className="lg:col-span-4">
               <GlassPanel className="rounded-3xl p-5 sm:p-6 border border-[#E8E8ED] space-y-1.5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-mono-num text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">
-                    {reportedClientsCount} Clients Currently Handled
+                  <span className="font-mono-num text-xl sm:text-2xl font-bold tracking-tight text-[#1D1D1F]">
+                    {ECOSYSTEM_STATS.clientsHandledCount}
                   </span>
                   <span className="text-xs font-semibold text-[#1D1D1F] whitespace-nowrap">
-                    Verified Portfolio
+                    Expanding Network
                   </span>
                 </div>
                 <p className="font-display text-sm font-bold text-[#1D1D1F]">
@@ -426,8 +424,7 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
             {/* CATEGORY A: OUR VENTURES */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-[#6E6E73] px-1">
-                <span className="font-semibold uppercase tracking-[0.06em] text-[#1D1D1F] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
+                <span className="font-semibold uppercase tracking-[0.06em] text-[#1D1D1F]">
                   Category A · OUR VENTURES (Genuinely Owned &amp; Operated by AKYIN)
                 </span>
                 <span className="text-[11px] font-medium text-[#1D1D1F]">
@@ -471,12 +468,11 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
             {/* CATEGORY B: OUR CLIENTS */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-[#6E6E73] px-1">
-                <span className="font-semibold uppercase tracking-[0.06em] text-[#3A3A3F] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#3A3A3F]" />
-                  Category B · OUR CLIENTS (Independent Businesses Supported for Growth)
+                <span className="font-semibold uppercase tracking-[0.06em] text-[#3A3A3F]">
+                  Category B · OUR PARTNERS &amp; CLIENTS (Independent Businesses Supported for Growth)
                 </span>
                 <span className="text-[11px] font-semibold text-[#3A3A3F]">
-                  {reportedClientsCount} Clients Currently Handled · {liveTickerClients.length} Shown
+                  {liveTickerClients.length} Highlighted Partners
                 </span>
               </div>
 
@@ -515,8 +511,7 @@ export function EcosystemSection({ onNavigate }: EcosystemSectionProps) {
             {/* CATEGORY C: OUR PLATFORMS & ECOSYSTEM */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs text-[#6E6E73] px-1">
-                <span className="font-semibold uppercase tracking-[0.06em] text-[#6E6E73] flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#6E6E73]" />
+                <span className="font-semibold uppercase tracking-[0.06em] text-[#6E6E73]">
                   Category C · OUR PLATFORMS &amp; ECOSYSTEM (Marketplaces &amp; Official Channels)
                 </span>
                 <span className="text-[11px] text-[#6E6E73]">

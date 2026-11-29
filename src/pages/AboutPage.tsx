@@ -57,10 +57,10 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
               Diversified Initiatives Guided by Practical Demand.
             </h2>
             <p className="text-base text-[#6E6E73] leading-relaxed">
-              AKYIN Ventures focuses on operating practical ventures across seven clear domains: independent publishing reaching readers worldwide, a full-service marketing agency and commercial sales training division for brands across sectors, discounted fashion apparel through AKYIN THRIFT, value retail through Budget Bazaar, AI-enabled calculation tools at AICalc.in, B2B stock commerce on Kartigo.online, and business guidance through BizNXT.online.
+              AKYIN Ventures is organized around four clearly defined corporate divisions: AKYIN Ventures operating Thrift Store, AICalc (AICalc.in), Kartigo (Kartigo.online), and BizNXT (BizNXT.online); AKYIN Digital Products publishing authored books on Amazon and structured PDF toolkits and digital bundles on Gumroad; AKYIN Marketing spanning Automotive, Businesses (with Dedicated Territory Sales Manager proposals), and Real Estate (AKYIN Realty); and AKYIN Partners supporting growing commercial enterprises across India, the UAE, and Singapore.
             </p>
             <p className="text-base text-[#6E6E73] leading-relaxed">
-              Each venture maintains its own dedicated identity and platform while benefitting from unified entrepreneurial direction and commercial governance.
+              Each division maintains transparent boundaries and dedicated execution while benefitting from unified entrepreneurial direction and commercial governance.
             </p>
           </div>
           <div className="lg:col-span-6">

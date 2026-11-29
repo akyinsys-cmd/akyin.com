@@ -93,18 +93,18 @@ const MILESTONES: TimelineMilestone[] = [
   },
   {
     step: '06',
-    phase: 'Phase 06 · Corporate Hub & 58+ Client Relationships',
-    title: 'Strategic Growth Advisory & Unifying AKYIN.com',
+    phase: 'Phase 06 · Corporate Hub & Partner Network',
+    title: 'Four-Division Structure & Expanding AKYIN.com',
     domain: 'biznxt.online · akyin.com',
     summary:
-      'AKYIN.com unified our 3 core operating ventures with our expanding portfolio of 58+ client businesses, including advisory support for BizNXT.online, high-impact marketing packages, and Google-integrated scheduling.',
+      'AKYIN.com organized our ventures (Thrift Store, AICalc, Kartigo, BizNXT), Digital Products, multi-industry Marketing divisions with Dedicated TSM, and expanding Partner network across India, UAE, and Singapore.',
     highlights: [
-      'Three core group divisions unified at akyin.com with 58+ client engagements',
-      'Business guidance and advisory positioning for client platform BizNXT.online',
+      'Four corporate divisions clearly unified at akyin.com',
+      'Business guidance and advisory positioning for BizNXT.online & Dedicated TSM',
       'Client-side schema validation, zero-broker privacy, and streamlined advisory booking',
     ],
-    route: '/ventures/biznxt',
-    routeLabel: 'Explore Client Consulting Showcase',
+    route: '/partners',
+    routeLabel: 'Explore AKYIN Partners',
   },
 ];
 

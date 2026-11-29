@@ -27,6 +27,8 @@ import { ScrollToTopButton } from './components/ScrollToTopButton';
 import { GlobalLoadingSkeleton } from './components/GlobalLoadingSkeleton';
 import { PageErrorBoundary } from './components/PageErrorBoundary';
 import { HomePage } from './pages/HomePage';
+import { MarketProvider } from './context/MarketContext';
+import { RealtyShortlistProvider } from './context/RealtyShortlistContext';
 import { RouteMetaProvider, useRouteMeta } from './context/RouteMetaContext';
 import { SiteConfigProvider } from './context/SiteConfigContext';
 import { registerAkyinWebMcpTools } from './utils/webmcp';
@@ -72,16 +74,27 @@ const BizNXTPage = lazyPage(() => import('./pages/BizNXTPage').then((m) => m.Biz
 const BudgetBazaarPage = lazyPage(() =>
   import('./pages/BudgetBazaarPage').then((m) => m.BudgetBazaarPage)
 );
+const BusinessMarketingPage = lazyPage(() =>
+  import('./pages/BusinessMarketingPage').then((m) => m.BusinessMarketingPage)
+);
 const BusinessesPage = lazyPage(() =>
   import('./pages/BusinessesPage').then((m) => m.BusinessesPage)
 );
 const ContactPage = lazyPage(() => import('./pages/ContactPage').then((m) => m.ContactPage));
+const DigitalProductsPage = lazyPage(() =>
+  import('./pages/DigitalProductsPage').then((m) => m.DigitalProductsPage)
+);
 const InsightsPage = lazyPage(() => import('./pages/InsightsPage').then((m) => m.InsightsPage));
 const KartigoPage = lazyPage(() => import('./pages/KartigoPage').then((m) => m.KartigoPage));
 const MarketingPage = lazyPage(() => import('./pages/MarketingPage').then((m) => m.MarketingPage));
 const AutomotiveMarketingPage = lazyPage(() =>
   import('./pages/AutomotiveMarketingPage').then((m) => m.AutomotiveMarketingPage)
 );
+const BusinessMarketingWrapperRoute = BusinessMarketingPage;
+const RealEstateMarketingPage = lazyPage(() =>
+  import('./pages/RealEstateMarketingPage').then((m) => m.RealEstateMarketingPage)
+);
+const PartnersPage = lazyPage(() => import('./pages/PartnersPage').then((m) => m.PartnersPage));
 const PricingPage = lazyPage(() => import('./pages/PricingPage').then((m) => m.PricingPage));
 const PublishingPage = lazyPage(() =>
   import('./pages/PublishingPage').then((m) => m.PublishingPage)
@@ -104,9 +117,13 @@ const VALID_ROUTES: StaticRoute[] = [
   '/about',
   '/ventures',
   '/ventures/publishing',
+  '/digital-products',
   '/marketing',
   '/ventures/marketing',
   '/marketing/automotive',
+  '/marketing/business',
+  '/marketing/real-estate',
+  '/partners',
   '/ventures/store',
   '/ventures/aicalc',
   '/ventures/kartigo',
@@ -152,7 +169,7 @@ export const ROUTE_META: Record<StaticRoute, RouteMetadata> = {
           url: 'https://akyin.com/',
           logo: 'https://akyin.com/assets/aistudio/akyin_logo_clean.png',
           description:
-            'Multi-business parent group and full-service marketing agency operating core ventures in publishing, performance marketing, and fashion retail while supporting 58+ independent client businesses across AI utilities, B2B wholesale trade, automotive growth, and business consulting.',
+            'Multi-business parent group structured into four divisions: AKYIN Ventures (Thrift Store, AICalc, Kartigo, BizNXT), Digital Products (E-books, PDF Products, Digital Bundles), AKYIN Marketing (Automotive, Businesses & Dedicated TSM, AKYIN Realty), and AKYIN Partners across India, UAE, and Singapore.',
           email: 'connect@akyin.com',
           founder: { '@type': 'Person', name: 'Shaikh Nazir' },
           areaServed: ['IN', 'AE'],
@@ -280,7 +297,7 @@ export const ROUTE_META: Record<StaticRoute, RouteMetadata> = {
               name: 'What businesses operate under AKYIN Ventures?',
               acceptedAnswer: {
                 '@type': 'Answer',
-                text: 'AKYIN Ventures operates three core ventures: AKYIN Publishing, AKYIN MARKETINGS (Agency), and AKYIN Store / AKYIN Thrift, while supporting 58+ client businesses including AICalc.in, Kartigo.online, BizNXT.online, and Budget Bazaar.',
+                text: 'AKYIN Ventures is organized into four divisions: AKYIN Ventures (Thrift Store, AICalc, Kartigo, BizNXT), AKYIN Digital Products (E-books, PDF Products, Digital Bundles), AKYIN Marketing (Automotive, Businesses & Dedicated TSM, and Real Estate — AKYIN Realty), and AKYIN Partners across India, UAE, and Singapore.',
               },
             },
             {
@@ -383,6 +400,21 @@ export const ROUTE_META: Record<StaticRoute, RouteMetadata> = {
           },
         ],
       },
+    },
+  },
+  '/digital-products': {
+    title: 'AKYIN Digital Products — E-books, PDF Products & Digital Bundles',
+    description:
+      'Explore authored Amazon E-books alongside instant-download PDF guides, career kits, and personal finance bundles from AKYIN Digital Products on Gumroad.',
+    ogSiteName: 'AKYIN Ventures',
+    twitterCard: 'summary_large_image',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'AKYIN Digital Products — E-books, PDFs & Bundles',
+      url: 'https://akyin.com/digital-products',
+      description:
+        'Three digital product categories from AKYIN: E-books on Amazon Kindle & Google Play, downloadable PDF Products, and multi-template Digital Bundles on Gumroad.',
     },
   },
   '/ventures/publishing': {
@@ -733,6 +765,119 @@ export const ROUTE_META: Record<StaticRoute, RouteMetadata> = {
           ],
         },
       ],
+    },
+  },
+  '/marketing/business': {
+    title: 'AKYIN Business Marketing & Dedicated TSM | AKYIN',
+    description:
+      'Modular Meta & Google Ads, social content, creative design, conversion websites, and Dedicated Territory Sales Manager (TSM) proposals tailored to your business.',
+    ogSiteName: 'AKYIN Ventures',
+    twitterCard: 'summary_large_image',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'ProfessionalService',
+      '@id': 'https://akyin.com/marketing/business#service',
+      name: 'AKYIN Business Marketing & Dedicated TSM',
+      url: 'https://akyin.com/marketing/business',
+      parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+      description:
+        'Business marketing agency services across digital acquisition, branding, conversion websites, and Dedicated Territory Sales Manager (TSM) coordination.',
+      areaServed: ['IN', 'AE', 'SG'],
+      email: 'connect@akyin.com',
+    },
+  },
+  '/marketing/real-estate': {
+    title: 'AKYIN Realty — Real Estate Growth Platform (India & UAE) | AKYIN',
+    description:
+      'Real Estate Growth, Made Simpler. An AI-assisted operating platform for real estate agencies in India and the UAE — from first enquiry to agent follow-up and property viewing.',
+    ogSiteName: 'AKYIN Ventures',
+    twitterCard: 'summary_large_image',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ProfessionalService',
+          '@id': 'https://akyin.com/marketing/real-estate#service',
+          name: 'AKYIN Realty — Real Estate Growth Division',
+          url: 'https://akyin.com/marketing/real-estate',
+          parentOrganization: { '@type': 'Corporation', name: 'AKYIN Ventures' },
+          description:
+            'AI-assisted operating platform and property agency marketing services for real estate agencies in India (INR) and the UAE (AED).',
+          priceRange: '₹24,000 - ₹79,998',
+          areaServed: ['IN', 'AE'],
+          email: 'connect@akyin.com',
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': 'https://akyin.com/marketing/real-estate#realty-faq',
+          name: 'AKYIN Realty — India & UAE Real Estate Platform FAQ',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'How does AKYIN Realty support real estate agencies across India and the UAE?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'AKYIN Realty structures lead intake from approved sources, unified buyer profiles in INR or AED, follow-up ownership reminders, property shortlisting, agent handover, and agency manager oversight—supporting professional real estate agents rather than replacing their judgement.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Can property agencies configure campaigns separately for India (INR) and the UAE (AED)?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. The AKYIN Realty Campaign Planner supports dedicated India INR budgets with city/locality and move-in readiness targeting alongside UAE AED budgets with Emirate, community, building, and overseas investor targeting.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Does AKYIN Realty replace property agents, or is human control preserved?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Human control is strictly preserved at every milestone. AI calling and messaging assist with initial intake and callback qualification with explicit opt-in and DND compliance, while licensed real estate advisors review every property shortlist and conduct all in-person or showroom viewings.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What enquiry sources and acquisition channels are supported for lead intake?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'AKYIN Realty captures inbound enquiries from agency and project websites, Meta Lead Ads (Facebook & Instagram), high-intent Google Search campaigns, WhatsApp Connect automated triage, and verified property portal feeds, attributing each lead to its verified source without unconsented scraping.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How does authorised property shortlisting work with agency inventory?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Shortlists match qualified buyer profiles exclusively from agency-authorised inventory—including RERA-registered developments, secondary resale homes, commercial spaces, and rental units—preventing unverified listings from reaching prospects.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What is the six-stage rollout sequence for deploying the Realty platform?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'The platform follows a disciplined six-stage implementation roadmap: 01 Discovery (audit current sources and branch structure), 02 Configuration (set INR/AED parameters and inventory rules), 03 Compliance Check (validate DND, TRAI, and UAE TDRA regulations), 04 Integration Test (sandbox lead capture and WhatsApp alerts), 05 Pilot (controlled single-branch or project run), and 06 Go-Live Review (full team handover and manager reporting sign-off).',
+              },
+            },
+          ],
+        },
+      ],
+    },
+  },
+  '/partners': {
+    title: 'AKYIN Partners — Our Network Continues to Grow | AKYIN',
+    description:
+      'AKYIN works with businesses across different industries and markets. Explore our expanding verified partner network across India, UAE, and Singapore or apply to partner.',
+    ogSiteName: 'AKYIN Ventures',
+    twitterCard: 'summary_large_image',
+    structuredData: {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: 'AKYIN Partners — Commercial Partner Network',
+      url: 'https://akyin.com/partners',
+      description:
+        'AKYIN works with businesses across different industries and markets including BudgetBazaar, Autoclub, N S Traders, NYIKA Traders, Arusoco Ventures — Singapore, N S Corporation, L R Restaurant, and Al Falah Developer.',
     },
   },
   '/ventures/store': {
@@ -1467,6 +1612,12 @@ function AppShell() {
           'AKYIN Publishing',
           <PublishingPage onNavigate={navigate} />
         );
+      case '/digital-products':
+        return renderLazyRoute(
+          '/digital-products',
+          'AKYIN Digital Products',
+          <DigitalProductsPage onNavigate={navigate} />
+        );
       case '/marketing':
       case '/ventures/marketing':
         return renderLazyRoute(
@@ -1479,6 +1630,24 @@ function AppShell() {
           '/marketing/automotive',
           'Automotive Marketing',
           <AutomotiveMarketingPage onNavigate={navigate} />
+        );
+      case '/marketing/business':
+        return renderLazyRoute(
+          '/marketing/business',
+          'Business Marketing & Dedicated TSM',
+          <BusinessMarketingWrapperRoute onNavigate={navigate} />
+        );
+      case '/marketing/real-estate':
+        return renderLazyRoute(
+          '/marketing/real-estate',
+          'AKYIN Realty (India & UAE)',
+          <RealEstateMarketingPage onNavigate={navigate} />
+        );
+      case '/partners':
+        return renderLazyRoute(
+          '/partners',
+          'AKYIN Partners',
+          <PartnersPage onNavigate={navigate} />
         );
       case '/ventures/store':
         return renderLazyRoute('/ventures/store', 'AKYIN Store', <StorePage />);
@@ -1583,10 +1752,14 @@ function AppShell() {
 
 export default function App() {
   return (
-    <SiteConfigProvider>
-      <RouteMetaProvider defaultRouteMeta={ROUTE_META}>
-        <AppShell />
-      </RouteMetaProvider>
-    </SiteConfigProvider>
+    <MarketProvider>
+      <RealtyShortlistProvider>
+        <SiteConfigProvider>
+          <RouteMetaProvider defaultRouteMeta={ROUTE_META}>
+            <AppShell />
+          </RouteMetaProvider>
+        </SiteConfigProvider>
+      </RealtyShortlistProvider>
+    </MarketProvider>
   );
 }

@@ -30,9 +30,11 @@ import {
   RateCardItem,
 } from '../data/akyinData';
 import { PAYMENT_CATALOG_LIST, type PaymentSku } from '../data/paymentCatalog';
+import { useMarket } from '../context/MarketContext';
 import { AkyinBrandMarkSvg, AkyinLogo } from '../components/AkyinLogo';
 import { EditorialReveal } from '../components/EditorialReveal';
 import { InteractiveQuotationBuilder } from '../components/InteractiveQuotationBuilder';
+import { LiquidGlowCard } from '../components/LiquidGlowCard';
 import {
   GlassButton,
   GlassCard,
@@ -179,6 +181,7 @@ function QuarterDiffBadge({
 }
 
 export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
+  const { currency, isUae, formatMarketAmount } = useMarket();
   const [selectedCategory, setSelectedCategory] = useState<RateCardFilterGroup>('All');
   const [rateSearch, setRateSearch] = useState('');
   const [compareLastQuarter, setCompareLastQuarter] = useState<boolean>(false);
@@ -347,7 +350,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
               AKYIN Ventures · Transparent Commercial Schedule
             </p>
             <p className="font-display text-lg font-bold text-[#000000]">
-              Standalone Service Pricing &amp; Modular Rate Card (INR)
+              Standalone Service Pricing &amp; Modular Rate Card ({currency})
             </p>
           </div>
         </div>
@@ -365,7 +368,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
               <AkyinLogo size="sm" wordmark="AKYIN Ventures" showSubtext />
               <div className="flex items-center gap-3">
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                  Commercial Rate Card · INR
+                  Commercial Rate Card · {currency}
                 </p>
                 <button
                   type="button"
@@ -492,7 +495,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                       {RATE_CARD_ITEMS.length} Modular Services · 5 Structured Categories
                     </p>
                     <p className="text-[#6E6E73]">
-                      Default INR rates with Q3 benchmark comparison &amp; live quotes
+                      Showing {currency} equivalents with Q3 benchmark comparison &amp; live quotes
                     </p>
                   </div>
                 </div>
@@ -539,8 +542,17 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {FEATURED_STANDALONE_CARDS.map((item) => {
               const isCopied = copiedKey === `featured-${item.sku}`;
+              const unitSuffix = item.fee.includes('/ session') ? ' / session' : ' / mo';
+              const displayFee = `${formatMarketAmount(item.numericFee)}${unitSuffix}`;
+              const displayLastQuarterFee = `${formatMarketAmount(item.lastQuarterNumericFee)}${unitSuffix}`;
+              const setupNoteText =
+                item.sku === 'growth-marketing-setup'
+                  ? `Optional onboarding setup: ${formatMarketAmount(79998)} one-time`
+                  : item.sku === 'lead-filtering-setup'
+                    ? `Optional onboarding setup: ${formatMarketAmount(29998)} one-time`
+                    : item.setupNote;
               return (
-                <div
+                <LiquidGlowCard
                   key={item.sku}
                   className="liquid-glass-card rounded-3xl p-6 flex flex-col justify-between space-y-5"
                 >
@@ -570,7 +582,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                         <button
                           type="button"
                           onClick={() =>
-                            handleCopyService(`featured-${item.sku}`, item.title, `${item.fee} INR`)
+                            handleCopyService(`featured-${item.sku}`, item.title, `${displayFee} (${currency})`)
                           }
                           aria-label={`Copy ${item.title} and price to clipboard`}
                           className="print:hidden inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full frosted-glass-pill text-[11px] font-semibold text-[#1D1D1F] hover:bg-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
@@ -596,7 +608,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                       <div className="py-3 border-y border-[#1D1D1F]/10 space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="font-mono-num text-2xl font-bold text-[#1D1D1F]">
-                            {item.fee}
+                            {displayFee}
                           </p>
                           {compareLastQuarter && (
                             <QuarterDiffBadge
@@ -608,10 +620,10 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                         {compareLastQuarter && (
                           <p className="font-mono-num text-xs text-[#6E6E73]">
                             Last quarter reference:{' '}
-                            <span className="line-through">{item.lastQuarterFee}</span>
+                            <span className="line-through">{displayLastQuarterFee}</span>
                           </p>
                         )}
-                        <p className="text-xs text-[#6E6E73]">{item.setupNote}</p>
+                        <p className="text-xs text-[#6E6E73]">{setupNoteText}</p>
                       </div>
 
                       <p className="text-xs text-[#6E6E73] leading-relaxed">
@@ -637,17 +649,17 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                       sku={item.sku}
                       label={
                         item.sku === 'sales-training'
-                          ? 'Pay ₹50,000 Session Fee'
+                          ? `Pay ₹50,000 Session Fee${isUae ? ' (INR Base)' : ''}`
                           : item.sku === 'growth-marketing-setup'
-                            ? 'Pay ₹79,998 Setup Fee'
-                            : 'Pay ₹29,998 Setup Fee'
+                            ? `Pay ₹79,998 Setup Fee${isUae ? ' (INR Base)' : ''}`
+                            : `Pay ₹29,998 Setup Fee${isUae ? ' (INR Base)' : ''}`
                       }
                       variant="glass"
                       size="sm"
                       className="w-full"
                     />
                   </div>
-                </div>
+                </LiquidGlowCard>
               );
             })}
           </div>
@@ -681,7 +693,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                         handleCopyService(
                           'featured-advisory',
                           '1-on-1 Business Advisory',
-                          '₹3,998 / 30-min IST session INR'
+                          `${formatMarketAmount(3998)} / 30-min IST session (${currency})`
                         )
                       }
                       aria-label="Copy 1-on-1 Business Advisory and price to clipboard"
@@ -705,7 +717,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   </h3>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="font-mono-num text-2xl font-bold text-[#1D1D1F]">
-                      ₹3,998{' '}
+                      {formatMarketAmount(3998)}{' '}
                       <span className="text-xs font-medium text-[#6E6E73]">
                         / 30-min IST session
                       </span>
@@ -714,7 +726,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   </div>
                   {compareLastQuarter && (
                     <p className="font-mono-num text-xs text-[#6E6E73]">
-                      Last quarter: <span className="line-through">₹4,500 / session</span>
+                      Last quarter: <span className="line-through">{formatMarketAmount(4500)} / session</span>
                     </p>
                   )}
                   <p className="text-xs text-[#6E6E73] leading-relaxed">
@@ -729,7 +741,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                 <div className="flex-1 min-w-[200px]">
                   <RazorpayCheckoutButton
                     sku="advisory-session"
-                    label="Pay ₹3,998 via Razorpay"
+                    label={`Pay ₹3,998 via Razorpay${isUae ? ' (INR Base)' : ''}`}
                     variant="glass"
                     size="sm"
                     className="w-full"
@@ -773,7 +785,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                         handleCopyService(
                           'featured-ecosystem',
                           'AKYIN Books, Retail & AI Tools',
-                          '₹0 – ₹999 / public access INR'
+                          `${formatMarketAmount(0)} – ${formatMarketAmount(999)} / public access (${currency})`
                         )
                       }
                       aria-label="Copy Books, Retail & AI Tools pricing to clipboard"
@@ -796,7 +808,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                     Books, Retail &amp; AI Tools
                   </h3>
                   <p className="font-mono-num text-2xl font-bold text-[#1D1D1F]">
-                    ₹0 – ₹999{' '}
+                    {formatMarketAmount(0)} – {formatMarketAmount(999)}{' '}
                     <span className="text-xs font-medium text-[#6E6E73]">/ public access</span>
                   </p>
                   <p className="text-xs text-[#6E6E73] leading-relaxed">
@@ -869,7 +881,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   {RATE_CARD_ITEMS.length} Line Items
                 </p>
                 <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-[#1D1D1F]">
-                  Individual Service Rate Card (INR)
+                  Individual Service Rate Card ({currency})
                 </h2>
                 <p className="text-xs text-[#6E6E73] max-w-3xl leading-relaxed">
                   Indicative standalone fees subject to written quotation · Applicable GST extra · Third-party ad spend billed directly to Meta / Google. {MESSAGING_DISCLAIMER}
@@ -1080,7 +1092,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                         <th className="py-3.5 px-4 text-right whitespace-nowrap">Last Quarter</th>
                       )}
                       <th className="py-3.5 px-4 text-right whitespace-nowrap">
-                        {compareLastQuarter ? 'Current Fee (INR)' : 'Fee (INR)'}
+                        {compareLastQuarter ? `Current Fee (${currency})` : `Fee (${currency})`}
                       </th>
                       <th
                         data-print-hide="true"
@@ -1095,6 +1107,12 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                       const rowCopyKey = `rc-${item.id}`;
                       const isCopied = copiedKey === rowCopyKey;
                       const isCompareSelected = compareSelectedIds.includes(item.id);
+                      const displayRowFee =
+                        item.numericFee > 0 ? formatMarketAmount(item.numericFee) : item.fee;
+                      const displayRowLastQuarterFee =
+                        item.lastQuarterNumericFee > 0
+                          ? formatMarketAmount(item.lastQuarterNumericFee)
+                          : item.lastQuarterFee;
                       return (
                         <tr key={item.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
                           <td
@@ -1122,7 +1140,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                             <td className="py-3.5 px-4 text-right whitespace-nowrap">
                               <div className="inline-flex flex-col items-end gap-1">
                                 <span className="font-mono-num text-xs text-[#6E6E73] line-through">
-                                  {item.lastQuarterFee}
+                                  {displayRowLastQuarterFee}
                                   {item.unit}
                                 </span>
                                 <QuarterDiffBadge
@@ -1136,10 +1154,10 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                             <motion.span
                               layout
                               transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                              key={`${item.id}-${compareLastQuarter}`}
+                              key={`${item.id}-${compareLastQuarter}-${currency}`}
                               className="font-mono-num font-bold text-[#1D1D1F] inline-block"
                             >
-                              {item.fee}
+                              {displayRowFee}
                             </motion.span>
                             <span className="text-xs text-[#6E6E73]">{item.unit}</span>
                           </td>
@@ -1161,10 +1179,10 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                                   handleCopyService(
                                     rowCopyKey,
                                     item.service,
-                                    `${item.fee}${item.unit} INR`
+                                    `${displayRowFee}${item.unit} ${currency}`
                                   )
                                 }
-                                aria-label={`Copy ${item.service} and fee ${item.fee}${item.unit} to clipboard`}
+                                aria-label={`Copy ${item.service} and fee ${displayRowFee}${item.unit} to clipboard`}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full frosted-glass-pill hover:bg-white text-xs font-semibold text-[#1D1D1F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                               >
                                 {isCopied ? (
@@ -1238,7 +1256,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
             {/* Bulk SMS Marketing */}
-            <div className="liquid-glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between space-y-6">
+            <LiquidGlowCard className="liquid-glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono-num text-xs font-bold text-[#1D1D1F]">
@@ -1251,7 +1269,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                         handleCopyService(
                           'featured-bulk-sms',
                           'Bulk SMS Marketing (10,000 SMS Package)',
-                          '₹3,000 / 10,000 SMS (₹0.30/SMS) INR'
+                          `${formatMarketAmount(3000)} / 10,000 SMS (${formatMarketAmount(0.3, { exact: true })}/SMS) ${currency}`
                         )
                       }
                       aria-label="Copy Bulk SMS Marketing and price to clipboard"
@@ -1287,11 +1305,11 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">Package Price</p>
                     <p className="font-mono-num text-xl font-bold text-[#1D1D1F] mt-0.5">
-                      ₹3,000
+                      {formatMarketAmount(3000)}
                     </p>
                     {compareLastQuarter && (
                       <div className="mt-1 space-y-0.5">
-                        <p className="font-mono-num text-[11px] text-[#6E6E73] line-through">₹3,500</p>
+                        <p className="font-mono-num text-[11px] text-[#6E6E73] line-through">{formatMarketAmount(3500)}</p>
                         <QuarterDiffBadge current={3000} previous={3500} />
                       </div>
                     )}
@@ -1305,7 +1323,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">Effective Rate</p>
                     <p className="font-mono-num text-xl font-bold text-[#1D1D1F] mt-0.5">
-                      ₹0.30/SMS
+                      {formatMarketAmount(0.3, { exact: true })}/SMS
                     </p>
                   </div>
                 </div>
@@ -1358,10 +1376,10 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   className="w-full"
                 />
               </div>
-            </div>
+            </LiquidGlowCard>
 
             {/* WhatsApp Business Messaging Setup */}
-            <div className="liquid-glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between space-y-6">
+            <LiquidGlowCard className="liquid-glass-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between space-y-6">
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono-num text-xs font-bold text-[#1D1D1F]">
@@ -1374,7 +1392,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                         handleCopyService(
                           'featured-whatsapp',
                           'WhatsApp Business Messaging Setup',
-                          '₹4,999 one-time setup + ₹1.50/msg usage INR'
+                          `${formatMarketAmount(4999)} one-time setup + ${formatMarketAmount(1.5, { exact: true })}/msg usage (${currency})`
                         )
                       }
                       aria-label="Copy WhatsApp Business Messaging Setup and price to clipboard"
@@ -1410,11 +1428,11 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">One-Time Setup Fee</p>
                     <p className="font-mono-num text-2xl font-bold text-[#1D1D1F] mt-0.5">
-                      ₹4,999
+                      {formatMarketAmount(4999)}
                     </p>
                     {compareLastQuarter && (
                       <div className="mt-1 space-y-0.5">
-                        <p className="font-mono-num text-[11px] text-[#6E6E73] line-through">₹5,499</p>
+                        <p className="font-mono-num text-[11px] text-[#6E6E73] line-through">{formatMarketAmount(5499)}</p>
                         <QuarterDiffBadge current={4999} previous={5499} />
                       </div>
                     )}
@@ -1423,7 +1441,8 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   <div>
                     <p className="text-[11px] text-[#6E6E73]">Messaging Charge (Separate)</p>
                     <p className="font-mono-num text-2xl font-bold text-[#1D1D1F] mt-0.5">
-                      ₹1.50 <span className="text-xs font-medium text-[#6E6E73]">/ message</span>
+                      {formatMarketAmount(1.5, { exact: true })}{' '}
+                      <span className="text-xs font-medium text-[#6E6E73]">/ message</span>
                     </p>
                     {compareLastQuarter && (
                       <div className="mt-1 space-y-0.5">
@@ -1481,7 +1500,7 @@ export function PricingPage({ onNavigate, onStartEnquiry }: PricingPageProps) {
                   className="w-full"
                 />
               </div>
-            </div>
+            </LiquidGlowCard>
           </div>
 
           <ServiceBillingDisclaimer className="mt-2" />

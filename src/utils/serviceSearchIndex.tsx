@@ -522,10 +522,21 @@ export function generateServiceSearchIndex(
 
 export const PORTAL_VENTURE_SEARCH_ITEMS: ServiceSearchItem[] = [
   {
+    id: 'division-digital-products',
+    slug: 'digital-products',
+    name: 'AKYIN Digital Products (E-books, PDF Products & Digital Bundles)',
+    category: 'AKYIN Division · Digital Publishing & Toolkits',
+    description:
+      'Eight authored books on Amazon and Google Play Books, structured PDF guides, and personal finance & productivity bundles on Gumroad.',
+    url: '/digital-products',
+    kind: 'venture',
+    keywords: ['digital products', 'ebooks', 'pdf products', 'digital bundles', 'gumroad', 'amazon', 'books'],
+  },
+  {
     id: 'venture-publishing',
     slug: 'publishing',
-    name: 'AKYIN Publishing',
-    category: 'AKYIN Venture · Books & Digital Guides',
+    name: 'AKYIN Publishing Catalog',
+    category: 'AKYIN Digital Products · Books & Editions',
     description:
       'Eight published books on Amazon, Google Play Books editions, and digital productivity kits including The Discipline Code and The Money OS.',
     url: '/ventures/publishing',
@@ -535,19 +546,41 @@ export const PORTAL_VENTURE_SEARCH_ITEMS: ServiceSearchItem[] = [
   {
     id: 'venture-marketing',
     slug: 'marketing',
-    name: 'AKYIN Marketing Agency',
-    category: 'AKYIN Venture · Growth Marketing & Digital Solutions',
+    name: 'AKYIN Marketing (Automotive · Businesses · Real Estate)',
+    category: 'AKYIN Division · Marketing & Growth Services',
     description:
-      'Full-service performance marketing, 26 standalone services, 11-slide company deck, lead qualification, creative design, and sales training.',
+      'Full-service growth agency across Automotive, Business Marketing, and AKYIN Realty, featuring Dedicated TSM support and transparent standalone rate cards.',
     url: '/marketing',
     kind: 'venture',
-    keywords: ['marketing agency', 'akyin marketings', 'presentation', 'campaigns', 'growth agency'],
+    keywords: ['marketing agency', 'akyin marketing', 'campaigns', 'growth agency', 'tsm'],
+  },
+  {
+    id: 'division-business-marketing',
+    slug: 'business-marketing',
+    name: 'Business Marketing & Dedicated TSM Service',
+    category: 'AKYIN Marketing · Businesses Division',
+    description:
+      'Full-spectrum digital marketing, lead generation, social media, websites, branding, CRM workflows, and Dedicated Territory Sales Manager (TSM) proposals.',
+    url: '/marketing/business',
+    kind: 'venture',
+    keywords: ['business marketing', 'dedicated tsm', 'territory sales manager', 'growth manager', 'b2b marketing', 'sme marketing'],
+  },
+  {
+    id: 'service-dedicated-tsm',
+    slug: 'dedicated-tsm',
+    name: 'A Dedicated TSM for Your Business — Territory Sales Manager',
+    category: 'AKYIN Marketing · Dedicated Growth Manager',
+    description:
+      'Engage one dedicated Territory Sales Manager (TSM) tailored around your agreed sales, coordination, and territory requirements with custom proposal pricing.',
+    url: '/marketing#dedicated-tsm',
+    kind: 'service',
+    keywords: ['tsm', 'dedicated tsm', 'territory sales manager', 'growth manager', 'sales support'],
   },
   {
     id: 'venture-automotive',
     slug: 'automotive-division',
     name: 'AKYIN Automotive Marketing',
-    category: 'AKYIN Division · Dealership Specialists',
+    category: 'AKYIN Marketing · Dealership Specialists',
     description:
       'Specialized showroom marketing, qualified test-drive leads, dealership ROI calculators, and 11-slide automotive presentation.',
     url: '/marketing/automotive',
@@ -555,23 +588,45 @@ export const PORTAL_VENTURE_SEARCH_ITEMS: ServiceSearchItem[] = [
     keywords: ['car dealership', 'test drive', 'automotive division', 'showroom growth', 'auto ads'],
   },
   {
+    id: 'venture-realty',
+    slug: 'real-estate-division',
+    name: 'AKYIN Realty (India & UAE)',
+    category: 'AKYIN Marketing · Real Estate Growth Platform',
+    description:
+      'AI-assisted operating platform for real estate agencies in India (INR) and the UAE (AED), featuring the 12-slide presentation, 6-step journey, and campaign planner.',
+    url: '/marketing/real-estate',
+    kind: 'venture',
+    keywords: [
+      'real estate',
+      'realty',
+      'property',
+      'india',
+      'uae',
+      'dubai',
+      'villas',
+      'apartments',
+      'campaign planner',
+      'presentation',
+    ],
+  },
+  {
     id: 'venture-store',
     slug: 'store-thrift',
-    name: 'AKYIN Store · AKYIN Thrift',
-    category: 'AKYIN Venture · Value Fashion Retail',
+    name: 'Thrift Store (AKYIN Store · AKYIN Thrift)',
+    category: 'AKYIN Venture · Fashion & Apparel Retail',
     description:
       'Curated men’s and women’s everyday fashion and seasonal apparel collections at accessible discounted prices.',
     url: '/ventures/store',
     kind: 'venture',
-    keywords: ['thrift', 'fashion', 'clothing', 'apparel', 'retail store', 'akyin store'],
+    keywords: ['thrift', 'thrift store', 'fashion', 'clothing', 'apparel', 'retail store', 'akyin store'],
   },
   {
     id: 'venture-aicalc',
     slug: 'aicalc',
-    name: 'AICalc.in',
-    category: 'Client Platform · AI & Financial Calculators',
+    name: 'AICalc',
+    category: 'AKYIN Venture · AI & Financial Calculators',
     description:
-      'Natural-language AI calculation queries paired with manual financial, business, and everyday online calculators.',
+      'Natural-language AI calculation queries paired with manual financial, business, and everyday online calculators at aicalc.in.',
     url: '/ventures/aicalc',
     kind: 'venture',
     keywords: ['ai calculator', 'aicalc.in', 'smart calculator', 'financial tool'],
@@ -579,10 +634,10 @@ export const PORTAL_VENTURE_SEARCH_ITEMS: ServiceSearchItem[] = [
   {
     id: 'venture-kartigo',
     slug: 'kartigo',
-    name: 'Kartigo.online',
-    category: 'Client Platform · B2B Stock & Wholesale',
+    name: 'Kartigo',
+    category: 'AKYIN Venture · B2B Stock Supply',
     description:
-      'Wholesale commercial inventory lots and B2B stock trade distribution across retail categories.',
+      'Wholesale commercial inventory lots and B2B stock trade distribution across retail categories on Kartigo.online.',
     url: '/ventures/kartigo',
     kind: 'venture',
     keywords: ['wholesale', 'b2b trade', 'bulk stock', 'kartigo.online', 'inventory'],
@@ -590,35 +645,46 @@ export const PORTAL_VENTURE_SEARCH_ITEMS: ServiceSearchItem[] = [
   {
     id: 'venture-biznxt',
     slug: 'biznxt',
-    name: 'BizNXT.online',
-    category: 'Client Platform · Business Clarity & Consulting',
+    name: 'BizNXT',
+    category: 'AKYIN Venture · Business Guidance',
     description:
-      'Structured business clarity, commercial feasibility guidance, and opportunity consulting for founders and SMEs.',
+      'Structured business clarity, commercial feasibility guidance, and opportunity consulting for founders and SMEs on BizNXT.online.',
     url: '/ventures/biznxt',
     kind: 'venture',
     keywords: ['biznxt.online', 'startup consulting', 'feasibility', 'sme consulting'],
   },
   {
+    id: 'division-partners',
+    slug: 'partners',
+    name: 'AKYIN Partners — Commercial Partner Network',
+    category: 'AKYIN Division · Partner Directory',
+    description:
+      'BudgetBazaar, Autoclub, N S Traders, NYIKA Traders, Arusoco Ventures — Singapore, N S Corporation, L R Restaurant, Al Falah Developer, and Become a Partner enquiry.',
+    url: '/partners',
+    kind: 'page',
+    keywords: ['partners', 'budgetbazaar', 'autoclub', 'arusoco', 'al falah', 'ns traders', 'become a partner'],
+  },
+  {
     id: 'venture-budget-bazaar',
     slug: 'budget-bazaar',
-    name: 'Budget Bazaar',
-    category: 'Client Platform · Everyday Value Retail',
+    name: 'BudgetBazaar',
+    category: 'AKYIN Partner · Everyday Value Retail',
     description:
       'Affordable household goods, everyday essentials, and value-first consumer retail selections.',
     url: '/ventures/budget-bazaar',
     kind: 'venture',
-    keywords: ['budget bazaar', 'household goods', 'value retail', 'everyday essentials'],
+    keywords: ['budget bazaar', 'budgetbazaar', 'household goods', 'value retail', 'everyday essentials'],
   },
   {
     id: 'venture-directory',
     slug: 'our-ventures',
-    name: 'Our Ventures & Client Ecosystem Directory',
-    category: 'Corporate Directory',
+    name: 'AKYIN Ventures Directory (4 Primary Ventures)',
+    category: 'Corporate Division · AKYIN Ventures',
     description:
-      'Compare all AKYIN Ventures divisions and partner platforms in one unified overview.',
+      'Explore Thrift Store, AICalc, Kartigo, and BizNXT under AKYIN Ventures.',
     url: '/ventures',
     kind: 'venture',
-    keywords: ['directory', 'portfolio', 'verticals', 'all ventures'],
+    keywords: ['directory', 'ventures', 'thrift store', 'aicalc', 'kartigo', 'biznxt'],
   },
 ];
 
@@ -724,7 +790,7 @@ export function HighlightText({
   text,
   query,
   className = '',
-  highlightClassName = 'bg-amber-200/75 text-[#1D1D1F] font-bold rounded-xs px-0.5 transition-colors',
+  highlightClassName = 'bg-[#E8E8ED] text-[#1D1D1F] font-bold rounded-xs px-0.5 transition-colors',
 }: {
   text: string;
   query: string;

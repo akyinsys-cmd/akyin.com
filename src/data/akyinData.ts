@@ -3,9 +3,13 @@ export type AppRoute =
   | '/about'
   | '/ventures'
   | '/ventures/publishing'
+  | '/digital-products'
   | '/marketing'
   | '/ventures/marketing'
   | '/marketing/automotive'
+  | '/marketing/business'
+  | '/marketing/real-estate'
+  | '/partners'
   | '/ventures/store'
   | '/ventures/aicalc'
   | '/ventures/kartigo'
@@ -383,6 +387,21 @@ export const IMAGES = {
   pricingHero: '/src/assets/images/pricing_hero_monolith_1795888558322.jpg',
   pricingLeadCrm: '/src/assets/images/pricing_lead_crm_studio_neutral_1795888778232.jpg',
   pricingMessaging: '/src/assets/images/pricing_messaging_studio_neutral_1795888778736.jpg',
+  realtyHero: '/src/assets/images/realty_miniature_city_hero_1795972593618.jpg',
+  realtyMiniatureCity: '/src/assets/images/realty_miniature_city_hero_1795972593618.jpg',
+  realtyFloatingDashboard: '/src/assets/images/realty_floating_dashboard_3d_1795972595297.jpg',
+  realtyAiAssistantRobot: '/src/assets/images/realty_ai_concierge_robot_3d_1795972595123.jpg',
+  realtyIndia: '/src/assets/images/realty_india_isometric_township_1795972596353.jpg',
+  realtyIndiaIsometric: '/src/assets/images/realty_india_isometric_township_1795972596353.jpg',
+  realtyUae: '/src/assets/images/realty_uae_isometric_skyline_1795972594956.jpg',
+  realtyUaeIsometric: '/src/assets/images/realty_uae_isometric_skyline_1795972594956.jpg',
+  realtyManagerDashboard: '/src/assets/images/realty_manager_dashboard_3d_1795973066676.jpg',
+  workflowLeadCapture: '/src/assets/images/workflow_lead_capture_3d_1795973066384.jpg',
+  workflowQualification: '/src/assets/images/workflow_qualification_3d_1795973067719.jpg',
+  workflowViewing: '/src/assets/images/workflow_viewing_3d_1795973066522.jpg',
+  realtyAdvisoryGallery: '/src/assets/images/realty_advisory_gallery_1795972154173.jpg',
+  realtyEnquiryDesk: '/src/assets/images/realty_enquiry_desk_1795972155431.jpg',
+  realtyPavilionArt: '/src/assets/images/realty_hero_masterpiece_1795972152618.jpg',
 } as const;
 
 export const VENTURES_PORTFOLIO: VentureOverview[] = [
@@ -496,6 +515,420 @@ export const VENTURES_PORTFOLIO: VentureOverview[] = [
     logoAlt: 'Budget Bazaar minimalist monochrome logo',
   },
 ];
+
+/**
+ * Corporate Division A: AKYIN Ventures
+ * Strictly the 4 primary AKYIN ventures & platforms — never mixed with marketing services or client partners.
+ */
+export const PRIMARY_VENTURES: VentureOverview[] = [
+  {
+    id: 'thrift-store',
+    code: '01',
+    name: 'Thrift Store',
+    shortName: 'Thrift Store',
+    route: '/ventures/store',
+    sector: 'Fashion & Discounted Apparel Retail',
+    positioning: 'Curated Wardrobe Value. Accessible Pricing.',
+    description:
+      'AKYIN’s consumer clothing and value-apparel retail venture operating AKYIN Store and AKYIN Thrift with curated men’s and women’s collections.',
+    image: IMAGES.thriftHero,
+    imageAlt: 'Tailored monochrome jacket on brushed titanium hanger representing AKYIN Thrift Store',
+    logo: BRAND_LOGOS.store,
+    logoAlt: 'AKYIN Thrift Store minimalist monochrome logo',
+  },
+  {
+    id: 'aicalc',
+    code: '02',
+    name: 'AICalc',
+    shortName: 'AICalc',
+    route: '/ventures/aicalc',
+    sector: 'AI Utilities & Smart Calculators',
+    positioning: 'Natural-Language & Classic Precision Tools.',
+    description:
+      'Digital calculation workspace at AICalc.in combining conversational AI calculation assistance with instant financial, GST, and everyday math utilities.',
+    externalUrl: EXTERNAL_VERTICAL_URLS.aicalc,
+    externalLabel: 'Open aicalc.in',
+    image: IMAGES.aicalcWorkspace,
+    imageAlt: 'Monochrome precision hardware console representing AICalc workspace',
+    logo: BRAND_LOGOS.aicalc,
+    logoAlt: 'AICalc minimalist monochrome logo',
+  },
+  {
+    id: 'kartigo',
+    code: '03',
+    name: 'Kartigo',
+    shortName: 'Kartigo',
+    route: '/ventures/kartigo',
+    sector: 'B2B Stock Supply & Wholesale Commerce',
+    positioning: 'Wholesale Inventory. Structured Sourcing.',
+    description:
+      'B2B commercial stock trade platform (Kartigo.online) connecting wholesale buyers, distributors, and retail merchants with verified lot inventory.',
+    image: IMAGES.kartigoWarehouse,
+    imageAlt: 'Isolated architectural frosted glass cubes representing Kartigo B2B stock supply',
+    logo: BRAND_LOGOS.kartigo,
+    logoAlt: 'Kartigo minimalist monochrome logo',
+  },
+  {
+    id: 'biznxt',
+    code: '04',
+    name: 'BizNXT',
+    shortName: 'BizNXT',
+    route: '/ventures/biznxt',
+    sector: 'Business Guidance & Growth Platforms',
+    positioning: 'Commercial Clarity for Emerging Founders.',
+    description:
+      'Business clarity and structured entrepreneurial advisory platform (BizNXT.online) guiding opportunity validation, unit economics, and execution readiness.',
+    image: IMAGES.biznxtConsulting,
+    imageAlt: 'Precision brushed compass and navigation tools representing BizNXT business guidance',
+    logo: BRAND_LOGOS.biznxt,
+    logoAlt: 'BizNXT minimalist monochrome logo',
+  },
+];
+
+export type DigitalProductCategoryId = 'ebooks' | 'pdf-products' | 'digital-bundles';
+
+export interface DigitalProductCategorySpec {
+  id: DigitalProductCategoryId;
+  number: string;
+  label: string;
+  headline: string;
+  summary: string;
+  accessSummary: string;
+}
+
+export const DIGITAL_PRODUCT_CATEGORY_SPECS: DigitalProductCategorySpec[] = [
+  {
+    id: 'ebooks',
+    number: '01',
+    label: 'E-books',
+    headline: 'Published Books & Digital Editions',
+    summary:
+      'Eight authored books covering self-discipline, focus recovery, personal wealth discipline, and corporate hustle on Amazon Kindle and Google Play Books.',
+    accessSummary: 'Fulfilled directly through official Amazon Kindle and Google Play Books storefronts.',
+  },
+  {
+    id: 'pdf-products',
+    number: '02',
+    label: 'PDF Products',
+    headline: 'Structured PDF Guides & Career Toolkits',
+    summary:
+      'Focused, printable digital PDF guides and career checklists distributed directly via AKYIN’s official Gumroad storefront.',
+    accessSummary: 'Delivered as instant downloadable PDF assets upon Gumroad checkout completion.',
+  },
+  {
+    id: 'digital-bundles',
+    number: '03',
+    label: 'Digital Bundles',
+    headline: 'Productivity & Personal Finance Bundles',
+    summary:
+      'Multi-template digital operating systems uniting guided planners, tracking sheets, and execution playbooks on Gumroad.',
+    accessSummary: 'Instant bundled download package with setup guide provided via Gumroad.',
+  },
+];
+
+export interface PdfCatalogItem {
+  id: string;
+  number: string;
+  category: 'pdf-products' | 'digital-bundles';
+  title: string;
+  shortTitle: string;
+  formatSummary: string;
+  description: string;
+  highlights: string[];
+  accessDetails: string;
+  purchaseUrl: string;
+  platformLabel: string;
+  coverImage: string;
+  coverAlt: string;
+}
+
+export const DIGITAL_PDF_AND_BUNDLE_ITEMS: PdfCatalogItem[] = [
+  {
+    id: 'pdf-scroll-recovery-plan',
+    number: '01',
+    category: 'pdf-products',
+    title: 'THE SCROLL RECOVERY PLAN (Digital PDF Edition)',
+    shortTitle: 'The Scroll Recovery Plan PDF',
+    formatSummary: 'Digital PDF Guide · 30-Day Structured Protocol',
+    description:
+      'A 30-Day System to Stop Doomscrolling, Rebuild Focus, and Take Back Your Time — formatted for immediate screen reading or personal printing.',
+    highlights: [
+      'Structured 30-day distraction-reduction action roadmap',
+      'Printable daily habit & attention recovery worksheets',
+      'Instant digital download with lifetime personal access on Gumroad',
+    ],
+    accessDetails:
+      'Instant PDF download link delivered immediately by Gumroad to your checkout email. Pricing and taxes are displayed transparently on the official storefront.',
+    purchaseUrl: 'https://akyinspire.gumroad.com/l/THESCROLLRECOVERYPLAN?wanted=true',
+    platformLabel: 'Gumroad · Official PDF Storefront',
+    coverImage: '/assets/digital-products/scroll-recovery-plan.png',
+    coverAlt: 'Official cover artwork for The Scroll Recovery Plan PDF guide on Gumroad',
+  },
+  {
+    id: 'pdf-ats-resume-kit',
+    number: '02',
+    category: 'pdf-products',
+    title: 'India ATS Resume & Job Search Kit (PDF & Template Pack)',
+    shortTitle: 'India ATS Resume & Job Search Kit',
+    formatSummary: 'PDF Guide + Editable ATS Templates · Multi-File Download',
+    description:
+      'Land your next opportunity with a smarter job-search system tailored for Indian corporate and tech hiring workflows.',
+    highlights: [
+      'Clean ATS-compliant resume layout guidance (PDF instruction manual)',
+      'Structured job-application workflow & outreach checklist',
+      'Delivered digitally on Gumroad for immediate personal customization',
+    ],
+    accessDetails:
+      'Delivered as an instant downloadable ZIP / PDF folder immediately after checkout on Gumroad. Current pricing is shown directly on Gumroad.',
+    purchaseUrl: 'https://akyinspire.gumroad.com/l/atsresumekit',
+    platformLabel: 'Gumroad · Digital Career Toolkit',
+    coverImage: '/assets/digital-products/ats-resume-kit.png',
+    coverAlt: 'Official cover artwork for India ATS Resume & Job Search Kit on Gumroad',
+  },
+  {
+    id: 'bundle-money-os',
+    number: '03',
+    category: 'digital-bundles',
+    title: 'THE MONEY OS™ | Complete Personal Finance Planner & Budgeting Bundle',
+    shortTitle: 'THE MONEY OS™ Digital Bundle',
+    formatSummary: 'Complete Finance System Bundle · Trackers & Guided Manual',
+    description:
+      'Take control of your money with a practical personal finance operating system combining budgeting trackers, savings rules, and review templates.',
+    highlights: [
+      'Monthly cash-flow, expense & savings allocation sheets',
+      'Structured goal & debt payoff organization system',
+      'Digital bundle delivered immediately through Gumroad',
+    ],
+    accessDetails:
+      'Immediate digital download via Gumroad upon completion. View live pricing, currency conversion, and bundle contents on the official Gumroad listing.',
+    purchaseUrl: 'https://akyinspire.gumroad.com/l/the-money-os?wanted=true',
+    platformLabel: 'Gumroad · Digital Bundle System',
+    coverImage: '/assets/digital-products/the-money-os.png',
+    coverAlt: 'Official cover artwork for THE MONEY OS Complete Personal Finance Planner on Gumroad',
+  },
+];
+
+export interface AkyinPartnerRecord {
+  id: string;
+  name: string;
+  monogram: string;
+  country?: string;
+  relationshipLabel: string;
+  logo?: string;
+  logoAlt?: string;
+  internalRoute?: AppRoute;
+  ctaLabel?: string;
+}
+
+/**
+ * Corporate Division D: AKYIN Partners
+ * Verified partner names only — zero fabricated logos, addresses, industries, or testimonials.
+ */
+export const AKYIN_PARTNERS: AkyinPartnerRecord[] = [
+  {
+    id: 'partner-budget-bazaar',
+    name: 'BudgetBazaar',
+    monogram: 'BB',
+    relationshipLabel: 'Verified Partner',
+    logo: BRAND_LOGOS.budgetBazaar,
+    logoAlt: 'BudgetBazaar minimalist monochrome brand logo',
+    internalRoute: '/ventures/budget-bazaar',
+    ctaLabel: 'View Partner Profile',
+  },
+  {
+    id: 'partner-autoclub',
+    name: 'Autoclub',
+    monogram: 'AC',
+    relationshipLabel: 'Verified Partner',
+  },
+  {
+    id: 'partner-ns-traders',
+    name: 'N S Traders',
+    monogram: 'NS',
+    relationshipLabel: 'Verified Partner',
+  },
+  {
+    id: 'partner-nyika-traders',
+    name: 'NYIKA Traders',
+    monogram: 'NT',
+    relationshipLabel: 'Verified Partner',
+  },
+  {
+    id: 'partner-arusoco-singapore',
+    name: 'Arusoco Ventures — Singapore',
+    monogram: 'AV',
+    country: 'Singapore',
+    relationshipLabel: 'International Partner · Singapore',
+  },
+  {
+    id: 'partner-ns-corporation',
+    name: 'N S Corporation',
+    monogram: 'NC',
+    relationshipLabel: 'Verified Partner',
+  },
+  {
+    id: 'partner-lr-restaurant',
+    name: 'L R Restaurant',
+    monogram: 'LR',
+    relationshipLabel: 'Verified Partner',
+  },
+  {
+    id: 'partner-al-falah-developer',
+    name: 'Al Falah Developer',
+    monogram: 'AF',
+    relationshipLabel: 'Verified Partner',
+  },
+];
+
+export const TSM_SERVICE_SPEC = {
+  eyebrow: 'Dedicated TSM Service · AKYIN Marketing',
+  sectionTitle: 'A Dedicated TSM for Your Business',
+  headline: 'Your Business. Your Dedicated Growth Manager.',
+  description:
+    'AKYIN can provide one dedicated Territory Sales Manager (TSM) to support and handle your business requirements, coordinate activities and help manage the agreed sales and growth responsibilities.',
+  responsibilities: [
+    'Coordinate agreed business development, dealer/client outreach, and territory follow-up cycles',
+    'Organize enquiry responses, buyer shortlisting, and sales team reporting discipline',
+    'Support marketing campaign alignment, ground/remote coordination, and manager briefings',
+    'Maintain transparent weekly activity visibility tailored to agreed scope',
+  ],
+  caveatNote:
+    'TSM responsibilities, scope, working hours, industry alignment, and commercial terms are governed strictly by the agreed written quotation and scope document—no guaranteed revenue targets or unverified staffing claims.',
+  pricingHeading: 'Pricing Tailored to Your Business',
+  pricingDescription:
+    'Every business has different requirements. Our pricing varies according to the responsibilities, scope, industry, location and level of support required. We provide tailored offers designed around your business.',
+  ctaLabel: 'Get Your Custom TSM Proposal',
+} as const;
+
+export const REALTY_12_SLIDE_SPEC = {
+  pdfPath: '/assets/aistudio/AKYIN_Realty_India_UAE_Polished_12_Slides_5ecc8c13.pdf',
+  pdfFileName: 'AKYIN_Realty_India_UAE_Polished_12_Slides.pdf',
+  presentationTitle: 'Realty Platform Presentation',
+  slideCountLabel: '12-Slide Official Presentation',
+  marketsLabel: 'India (INR) & UAE (AED)',
+  customerProfiles: [
+    {
+      title: 'Buyers',
+      detail: 'Capture property type, preferred area, budget band in INR or AED, bedroom configuration, and timeline.',
+    },
+    {
+      title: 'Sellers',
+      detail: 'Collect property specs, owner intent, location metadata, and valuation readiness for agency listing review.',
+    },
+    {
+      title: 'Landlords',
+      detail: 'Record lease availability, furnishing status, asking yield/rent, and handover timeline cleanly.',
+    },
+    {
+      title: 'Tenants',
+      detail: 'Qualify residential or commercial rental criteria, move-in dates, family/staff profile, and budget.',
+    },
+    {
+      title: 'Investors',
+      detail: 'Structure off-plan, ready-yield, or commercial investment briefs—including overseas UAE buyer time zones.',
+    },
+  ],
+  journeySteps: [
+    { step: '01', label: 'Capture', detail: 'Ingest approved website, campaign & WhatsApp enquiries.' },
+    { step: '02', label: 'Assign', detail: 'Route to the right branch, market (IN/UAE), and owner.' },
+    { step: '03', label: 'Contact', detail: 'Structured timely first touch in buyer-preferred language.' },
+    { step: '04', label: 'Qualify', detail: 'Confirm budget, area, configuration, purpose & readiness.' },
+    { step: '05', label: 'Match Authorised Inventory', detail: 'Present agency-approved listings only—never unverified stock.' },
+    { step: '06', label: 'Book & Update', detail: 'Schedule viewings cleanly with full notes for agent review.' },
+  ],
+  aiCommunicationCapabilities: [
+    {
+      title: 'Inbound FAQs',
+      detail: 'Structured responses to initial availability, location, and callback enquiries.',
+    },
+    {
+      title: 'Outbound Follow-Up',
+      detail: 'Timely callback workflows confirming buyer timing, budget band, and preferred viewing slots.',
+    },
+    {
+      title: 'Language Options',
+      detail: 'Regional Indian languages and English/Arabic handling where configured & supported by the provider.',
+    },
+    {
+      title: 'Call Summaries',
+      detail: 'Clear conversation notes logged inside the customer profile before agent handover.',
+    },
+    {
+      title: 'Human Handover',
+      detail: 'Seamless escalation to licensed agency advisors—human control stays intact at every stage.',
+    },
+    {
+      title: 'Contact Controls',
+      detail: 'Consent rules, opt-out hygiene, DND compliance, and region-specific calling windows.',
+    },
+  ],
+  aiCommunicationDisclaimer:
+    'Provider credentials, API integration, DLT/regulatory permissions, and end-to-end testing are required prior to live deployment.',
+  propertyMatchingFields: [
+    'Budget Band (INR / AED)',
+    'Location (City / Locality / Emirate / Community)',
+    'Property Type (Resale, New Launch, Commercial, Villa, Rental)',
+    'Purpose (End-Use, Investment, Leasing)',
+    'Possession & Move-In Timing',
+    'Mandatory Agent Approval Before Shortlist Send',
+  ],
+  managerDashboardMetrics: [
+    { label: 'New Leads', detail: 'Source-attributed daily inbound volume' },
+    { label: 'Contact Status', detail: 'First-touch responsiveness & pending callbacks' },
+    { label: 'Qualified Leads', detail: 'Budget, area & timeline verified enquiries' },
+    { label: 'Follow-Ups Due', detail: 'Owner-assigned overdue & scheduled actions' },
+    { label: 'Viewings', detail: 'Confirmed site & showroom viewing calendar' },
+    { label: 'Team Reports', detail: 'Daily branch & advisor conversion summaries' },
+  ],
+  multiAgencyControls: [
+    'Agency Workspaces (segregated tenant workspaces per brokerage)',
+    'User Roles (Principal, Branch Manager, Advisor, Ops Coordinator RBAC)',
+    'Lead Ownership (explicit single-owner accountability & SLA tracking)',
+    'Service Settings (India INR vs UAE AED currency, working hours & routing)',
+    'Integrations (Meta, Google, Approved Portals, Telephony & WhatsApp APIs)',
+    'Billing & Reports (audit logs, usage visibility & commercial reporting)',
+  ],
+  rolloutStages: [
+    { step: '01', title: 'Discovery', detail: 'Audit branches, markets (India/UAE), and current enquiry sources.' },
+    { step: '02', title: 'Configuration', detail: 'Set INR/AED workflows, customer profiles, and approved inventory rules.' },
+    { step: '03', title: 'Compliance Check', detail: 'Verify provider permissions, consent capture, and regional regulations.' },
+    { step: '04', title: 'Integration Test', detail: 'End-to-end sandbox validation of lead capture, messaging, and alerts.' },
+    { step: '05', title: 'Pilot', detail: 'Controlled live rollout with a focused brokerage desk or project batch.' },
+    { step: '06', title: 'Go-Live Review', detail: 'Team handover verification, SLA tuning, and manager reporting sign-off.' },
+  ],
+  realtyFaqs: [
+    {
+      question: 'How does AKYIN Realty support real estate agencies across India and the UAE?',
+      answer:
+        'AKYIN Realty structures lead intake from approved sources, unified buyer profiles in INR or AED, follow-up ownership reminders, property shortlisting, agent handover, and agency manager oversight—supporting professional real estate agents rather than replacing their judgement.',
+    },
+    {
+      question: 'Can property agencies configure campaigns separately for India (INR) and the UAE (AED)?',
+      answer:
+        'Yes. The AKYIN Realty Campaign Planner supports dedicated India INR budgets with city/locality and move-in readiness targeting alongside UAE AED budgets with Emirate, community, building, and overseas investor targeting.',
+    },
+    {
+      question: 'Does AKYIN Realty replace property agents, or is human control preserved?',
+      answer:
+        'Human control is strictly preserved at every milestone. AI calling and messaging assist with initial intake and callback qualification with explicit opt-in and DND compliance, while licensed real estate advisors review every property shortlist and conduct all in-person or showroom viewings.',
+    },
+    {
+      question: 'What enquiry sources and acquisition channels are supported for lead intake?',
+      answer:
+        'AKYIN Realty captures inbound enquiries from agency and project websites, Meta Lead Ads (Facebook & Instagram), high-intent Google Search campaigns, WhatsApp Connect automated triage, and verified property portal feeds, attributing each lead to its verified source without unconsented scraping.',
+    },
+    {
+      question: 'How does authorised property shortlisting work with agency inventory?',
+      answer:
+        'Shortlists match qualified buyer profiles exclusively from agency-authorised inventory—including RERA-registered developments, secondary resale homes, commercial spaces, and rental units—preventing unverified listings from reaching prospects.',
+    },
+    {
+      question: 'What is the six-stage rollout sequence for deploying the Realty platform?',
+      answer:
+        'The platform follows a disciplined six-stage implementation roadmap: 01 Discovery (audit current sources and branch structure), 02 Configuration (set INR/AED parameters and inventory rules), 03 Compliance Check (validate DND, TRAI, and UAE TDRA regulations), 04 Integration Test (sandbox lead capture and WhatsApp alerts), 05 Pilot (controlled single-branch or project run), and 06 Go-Live Review (full team handover and manager reporting sign-off).',
+    },
+  ],
+} as const;
 
 export interface EcosystemBrandEntry {
   id: string;
@@ -1683,30 +2116,39 @@ export const RATE_CARD_ITEMS: RateCardItem[] = [
 
 export const ENQUIRY_CATEGORIES = [
   'General Business Enquiry',
+  'Digital Products Enquiry',
   'Publishing Enquiry',
   'Marketing Services Enquiry',
+  'Dedicated TSM Proposal',
   'Retail and Store Enquiry',
   'AICalc Enquiry',
   'Kartigo Business Enquiry',
   'BizNXT Consulting Enquiry',
+  'Partner Enquiry',
   'Budget Bazaar Enquiry',
   'Partnership Enquiry',
 ] as const;
 
 export const BUSINESS_VERTICAL_OPTIONS = [
   'AKYIN Ventures (Corporate Group)',
-  'Akyin Publishing',
+  'Akyin Digital Products & Publishing',
   'Akyin Marketing',
-  'Akyin Store / AKYIN THRIFT',
+  'Akyin Thrift Store',
   'AICalc (aicalc.in)',
   'Kartigo (kartigo.online)',
   'BizNXT (biznxt.online)',
-  'Budget Bazaar (budgetbazaar.org)',
+  'AKYIN Partners',
+  'Budget Bazaar',
 ] as const;
 
 export const ENQUIRY_TYPE_OPTIONS: string[] = [
   'General Consultation / Proposal',
+  'Dedicated TSM Proposal (Custom Territory Sales Manager)',
+  'Business Marketing & Growth Proposal',
   'Automotive Dealership Marketing & Sales Strategy',
+  'AKYIN Realty — Real Estate Growth & Lead Operations',
+  'Become an AKYIN Partner',
+  'Digital Products, E-books & PDF Enquiries',
   'Meta Ads Management',
   'Online Lead Generation Campaigns',
   'Lead Filtering & Qualification',

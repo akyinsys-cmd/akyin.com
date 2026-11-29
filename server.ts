@@ -865,10 +865,14 @@ Return ONLY a valid JSON array (no extra commentary) where each object contains:
     '/',
     '/about',
     '/ventures',
+    '/digital-products',
     '/ventures/publishing',
     '/marketing',
     '/ventures/marketing',
     '/marketing/automotive',
+    '/marketing/business',
+    '/marketing/real-estate',
+    '/partners',
     '/ventures/store',
     '/ventures/aicalc',
     '/ventures/kartigo',
@@ -885,10 +889,14 @@ Return ONLY a valid JSON array (no extra commentary) where each object contains:
 
   const AKYIN_PORTAL_CATALOG_GUIDE = `
 OFFICIAL AKYIN PORTAL MAP & TOOLS:
-- "/" : AKYIN Ventures Group Home (overview across India & UAE)
-- "/ventures" : Complete AKYIN Ventures Portfolio
-- "/ventures/marketing" : AKYIN Marketing Agency (all 10 service categories, standalone deliverables, 11-slide marketing presentation deck)
-- "/marketing/automotive" : AKYIN Automotive Marketing (car dealerships, EV & two-wheeler showrooms, test-drive lead systems, showroom sales training, 11-slide automotive presentation)
+- "/" : AKYIN Ventures Group Home (4 core corporate divisions across India & UAE)
+- "/ventures" : Complete AKYIN Ventures Portfolio (4 Primary Ventures: Thrift Store, AICalc, Kartigo, BizNXT)
+- "/digital-products" : AKYIN Digital Products (E-books on Amazon/Google Play, PDF Products & Digital Bundles on Gumroad)
+- "/ventures/marketing" : AKYIN Marketing Agency (all 10 service categories, Dedicated TSM overview, standalone deliverables)
+- "/marketing/automotive" : AKYIN Automotive Marketing (car dealerships, EV & two-wheeler showrooms, test-drive lead systems, showroom sales training)
+- "/marketing/business" : AKYIN Business Marketing & Dedicated Territory Sales Manager (TSM) custom proposal service
+- "/marketing/real-estate" : AKYIN Realty (India INR & UAE AED real estate growth platform: 12-slide presentation, 6-stage lead intake, authorised inventory matching, manager dashboard, interactive Property Campaign Planner)
+- "/partners" : AKYIN Partners ("Our Network Continues to Grow" + verified partners & Become a Partner application form)
 - "/pricing" : Transparent Rate Card & Standalone Pricing + Interactive Multi-Currency Quotation Builder (INR/AED/USD, GST toggle, Compare Plans One-Time vs Monthly, Last-Quarter Rate comparison)
 - "/quote" : Official Quotation & Invoice Portal + Interactive Quotation Builder (lookup share token or build self-serve itemized estimate & export Client Pitch Deck)
 - "/tools" : 20 Free Interactive Business Calculators across 3 groups:
@@ -896,7 +904,7 @@ OFFICIAL AKYIN PORTAL MAP & TOOLS:
   * Sales (7): Sales Target Reverse Planner, Monthly Revenue Forecast, Quotation Estimator, Discount Calculator, India GST Calculator (18% inclusive/exclusive), Profit Margin & Markup, Break-Even Calculator
   * Business Operations (6): Lead Qualification Scorecard, Marketing Campaign Planner, Business Growth Checklist, Service Selection Tool, Appointment Booking Widget (6:00 PM - 7:00 PM IST), Enquiry Submission Tool
 - "/advisory" : 1-on-1 Business Advisory & Growth Clarity Sessions (₹3,998 standalone consultation)
-- "/ventures/publishing" : AKYIN Publishing (books on Amazon & Google Play + Gumroad digital kits like India ATS Resume Kit, The Money OS, The Scroll Recovery Plan)
+- "/ventures/publishing" : AKYIN Publishing (books on Amazon & Google Play + Gumroad digital kits)
 - "/ventures/store" : AKYIN Store & AKYIN Thrift
 - "/ventures/aicalc" : AICalc.in · "/ventures/kartigo" : Kartigo.online · "/ventures/biznxt" : BizNXT.online · "/ventures/budget-bazaar" : Budget Bazaar
 - "/contact" : Direct Enquiry Desk (${OFFICIAL_CONTACT.email}, WhatsApp Connect, Serving India & UAE)

@@ -17,11 +17,12 @@ import {
   TRAINING_CURRICULUM,
 } from '../data/akyinData';
 import { SuiteServiceItem, suiteApi } from '../services/suiteApi';
+import { useMarket } from '../context/MarketContext';
 import { ClientSuccessCarousel } from '../components/ClientSuccessCarousel';
 import { ContactDispatcher } from '../components/ContactDispatcher';
+import { DedicatedTsmSection } from '../components/DedicatedTsmSection';
 import { EditorialReveal } from '../components/EditorialReveal';
 import { EthicalGrowthProofSection } from '../components/EthicalGrowthProofSection';
-import { VerifiedClientPartners } from '../components/VerifiedClientPartners';
 import {
   BusinessWidgetTabId,
   InteractiveBusinessWidgets,
@@ -42,12 +43,24 @@ interface MarketingPageProps {
   onNavigate?: (route: AppRoute) => void;
 }
 
-function formatStandalonePriceSummary(svc: SuiteServiceItem): string {
+type FormatMarketAmountFn = (
+  inrAmount: number,
+  options?: { exact?: boolean; aedOverride?: number; showCode?: boolean }
+) => string;
+
+function formatStandalonePriceSummary(
+  svc: SuiteServiceItem,
+  formatMarketAmount: FormatMarketAmountFn
+): string {
   if (svc.id === 'srv-bulk-sms') {
-    return `₹${(svc.packagePrice || 3000).toLocaleString('en-IN')} / ${(svc.includedUnits || 10000).toLocaleString('en-IN')} SMS (₹${(svc.unitRate ?? 0.3).toFixed(2)}/SMS)`;
+    const pkg = svc.packagePrice || 3000;
+    const rate = svc.unitRate ?? 0.3;
+    return `${formatMarketAmount(pkg)} / ${(svc.includedUnits || 10000).toLocaleString('en-IN')} SMS (${formatMarketAmount(rate, { exact: true })}/SMS)`;
   }
   if (svc.id === 'srv-whatsapp-messaging') {
-    return `Setup ₹${(svc.whatsappSetupFee ?? svc.setupFee ?? 4999).toLocaleString('en-IN')} · ₹${(svc.whatsappPerMessageRate ?? svc.unitRate ?? 1.5).toFixed(2)}/msg separate`;
+    const setup = svc.whatsappSetupFee ?? svc.setupFee ?? 4999;
+    const msgRate = svc.whatsappPerMessageRate ?? svc.unitRate ?? 1.5;
+    return `Setup ${formatMarketAmount(setup)} · ${formatMarketAmount(msgRate, { exact: true })}/msg separate`;
   }
   const oneTime = svc.oneTimePrice || svc.setupFee || 0;
   const monthly = svc.monthlyPrice || svc.recurringFee || 0;
@@ -55,12 +68,13 @@ function formatStandalonePriceSummary(svc: SuiteServiceItem): string {
     return 'Custom Quote on Request';
   }
   const parts: string[] = [];
-  if (oneTime > 0) parts.push(`₹${oneTime.toLocaleString('en-IN')} ${svc.billingCycle === 'one-time' ? 'project' : 'setup'}`);
-  if (monthly > 0) parts.push(`₹${monthly.toLocaleString('en-IN')}/mo`);
+  if (oneTime > 0) parts.push(`${formatMarketAmount(oneTime)} ${svc.billingCycle === 'one-time' ? 'project' : 'setup'}`);
+  if (monthly > 0) parts.push(`${formatMarketAmount(monthly)}/mo`);
   return parts.join(' · ');
 }
 
 export function MarketingPage({ onNavigate }: MarketingPageProps) {
+  const { currency, isUae, formatMarketAmount } = useMarket();
   const shouldReduceMotion = useReducedMotion();
   const [activeCategory, setActiveCategory] = useState<string>('ALL');
   const [serviceSearch, setServiceSearch] = useState('');
@@ -218,45 +232,135 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
         </div>
       </section>
 
-      {/* Verified Client Partners Section */}
-      <VerifiedClientPartners />
-
-      {/* Automotive Marketing Dedicated Division Banner */}
-      <section className="py-10 bg-white border-b border-[#E8E8ED]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <GlassPanel className="p-8 sm:p-10 flex flex-col md:flex-row items-center justify-between gap-6 bg-gradient-to-r from-purple-50/50 via-white to-amber-50/30">
-            <div className="space-y-2 max-w-2xl">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
-                Specialised Industry Division
-              </span>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1D1D1F]">
-                Looking for AKYIN Automotive Marketing &amp; Dealership Growth?
-              </h2>
-              <p className="text-sm sm:text-base text-[#6E6E73]">
-                Explore our dedicated automotive division featuring specialised dealership services and an interactive 11-slide company presentation viewer.
+      {/* Three Industry Categories: Automotive · Businesses · Real Estate */}
+      <section className="py-14 lg:py-20 bg-white border-b border-[#E8E8ED]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                Three Industry Marketing Divisions · India &amp; UAE
               </p>
+              <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.02em] text-[#1D1D1F]">
+                Automotive, Business Marketing &amp; Real Estate.
+              </h2>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <GlassButton href="#marketing-presentations" variant="glass" size="lg">
-                <span>View Company Presentation (11 Slides)</span>
-              </GlassButton>
+            <p className="text-xs sm:text-sm text-[#6E6E73] max-w-md">
+              Purpose-built growth execution across dealerships, general enterprises, and India &amp; UAE property agencies.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+            {/* Category 1: Automotive Marketing */}
+            <GlassCard interactive className="p-6 sm:p-7 flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
+                <GlassImageFrame className="rounded-2xl">
+                  <div className="aspect-[16/10] bg-[#FFFFFF] overflow-hidden">
+                    <ResilientImage
+                      src={IMAGES.heroShowroom}
+                      alt="Automotive Dealership Marketing and Sales Team Coaching"
+                      loading="lazy"
+                      fallbackTitle="Automotive Marketing"
+                      className="w-full h-full bg-[#FFFFFF]"
+                      imageClassName="object-cover"
+                    />
+                  </div>
+                </GlassImageFrame>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                  01 · Automotive
+                </p>
+                <h3 className="font-display text-xl font-bold text-[#1D1D1F]">
+                  Automotive Dealership Marketing
+                </h3>
+                <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
+                  Qualified showroom test-drive lead generation, BDC lead vetting, dealership ROI calculator, and sales executive floor coaching.
+                </p>
+              </div>
               <GlassButton
-                href="/marketing/automotive"
                 variant="primary"
-                size="lg"
-                onClick={(e: React.MouseEvent) => {
-                  e.preventDefault();
-                  window.history.pushState({}, '', '/marketing/automotive');
-                  window.dispatchEvent(new PopStateEvent('popstate'));
-                }}
+                size="sm"
+                onClick={() => safeNavigate('/marketing/automotive')}
               >
-                <span>Visit Automotive Marketing</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Explore Automotive Division</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </GlassButton>
-            </div>
-          </GlassPanel>
+            </GlassCard>
+
+            {/* Category 2: Business Marketing */}
+            <GlassCard interactive className="p-6 sm:p-7 flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
+                <GlassImageFrame className="rounded-2xl">
+                  <div className="aspect-[16/10] bg-[#FFFFFF] overflow-hidden">
+                    <ResilientImage
+                      src={IMAGES.salesTraining}
+                      alt="Business Marketing Strategy, Websites, Creative Design and Dedicated TSM"
+                      loading="lazy"
+                      fallbackTitle="Business Marketing"
+                      className="w-full h-full bg-[#FFFFFF]"
+                      imageClassName="object-contain p-3"
+                    />
+                  </div>
+                </GlassImageFrame>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                  02 · Businesses
+                </p>
+                <h3 className="font-display text-xl font-bold text-[#1D1D1F]">
+                  Business Marketing &amp; Growth
+                </h3>
+                <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
+                  Digital campaigns, lead generation, websites, social media, brand assets, CRM workflows, and Dedicated Territory Sales Manager support.
+                </p>
+              </div>
+              <GlassButton
+                variant="primary"
+                size="sm"
+                onClick={() => safeNavigate('/marketing/business')}
+              >
+                <span>Explore Business Marketing</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </GlassButton>
+            </GlassCard>
+
+            {/* Category 3: Real Estate (AKYIN Realty) */}
+            <GlassCard interactive className="p-6 sm:p-7 flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
+                <GlassImageFrame className="rounded-2xl">
+                  <div className="aspect-[16/10] bg-[#FFFFFF] overflow-hidden">
+                    <ResilientImage
+                      src={IMAGES.realtyHero}
+                      alt="AKYIN Realty India and UAE Real Estate Growth Platform"
+                      loading="lazy"
+                      fallbackTitle="AKYIN Realty"
+                      className="w-full h-full bg-[#FFFFFF]"
+                      imageClassName="object-cover"
+                    />
+                  </div>
+                </GlassImageFrame>
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                  03 · Real Estate ({isUae ? 'UAE · AED' : 'India · INR'})
+                </p>
+                <h3 className="font-display text-xl font-bold text-[#1D1D1F]">
+                  AKYIN Realty Platform
+                </h3>
+                <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
+                  AI-assisted operating platform for property agencies across India and the UAE—featuring the 12-slide presentation, 6-step workflow, and campaign planner.
+                </p>
+              </div>
+              <GlassButton
+                variant="primary"
+                size="sm"
+                onClick={() => safeNavigate('/marketing/real-estate')}
+              >
+                <span>Explore AKYIN Realty</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </GlassButton>
+            </GlassCard>
+          </div>
         </div>
       </section>
+
+      {/* Dedicated TSM Service */}
+      <DedicatedTsmSection sectionId="dedicated-tsm" backgroundClass="bg-[#F5F5F7]" />
+
 
       {/* 2. About AKYIN MARKETINGS */}
       <section className="py-20 lg:py-24 bg-[#F5F5F7]">
@@ -424,7 +528,7 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredServices.map((svc, index) => {
-                const priceSummary = formatStandalonePriceSummary(svc);
+                const priceSummary = formatStandalonePriceSummary(svc, formatMarketAmount);
                 return (
                   <motion.article
                     key={svc.id}
@@ -619,7 +723,8 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                 <div>
                   <p className="text-xs font-medium text-[#6E6E73]">Training Session Fee</p>
                   <p className="font-mono-num text-2xl sm:text-3xl font-bold text-[#1D1D1F] mt-0.5">
-                    ₹50,000 <span className="text-sm font-medium text-[#6E6E73]">per session</span>
+                    {formatMarketAmount(50000)}{' '}
+                    <span className="text-sm font-medium text-[#6E6E73]">per session</span>
                   </p>
                 </div>
                 <GlassButton
@@ -688,10 +793,10 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                   Individual Service Rate Card · {RATE_CARD_ITEMS.length} Standalone Schedules
                 </p>
                 <h3 className="font-display text-2xl font-bold text-[#1D1D1F] mt-1">
-                  Searchable Service Fee Schedule
+                  Searchable Service Fee Schedule ({currency})
                 </h3>
                 <p className="text-xs text-[#6E6E73] mt-1.5">
-                  Indicative standalone service fees subject to written quotation · Applicable GST extra · External costs (Meta/Google ad spend, messaging provider charges, creator fees) billed separately.
+                  Indicative standalone service fees in {currency} subject to written quotation · Applicable taxes extra · External costs (Meta/Google ad spend, messaging provider charges, creator fees) billed separately.
                 </p>
               </div>
 
@@ -764,7 +869,7 @@ export function MarketingPage({ onNavigate }: MarketingPageProps) {
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <span className="font-mono-num font-bold text-[#1D1D1F]">
-                            {item.fee}
+                            {item.numericFee > 0 ? formatMarketAmount(item.numericFee) : item.fee}
                           </span>
                           <span className="text-xs text-[#6E6E73]">{item.unit}</span>
                         </td>

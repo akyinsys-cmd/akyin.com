@@ -21,7 +21,6 @@ export function VerifiedClientPartners({
       wordmarkStyle: c.wordmarkStyle || 'sans',
     }))
   );
-  const [reportedCount, setReportedCount] = useState(58);
 
   useEffect(() => {
     let active = true;
@@ -29,7 +28,6 @@ export function VerifiedClientPartners({
       .fetchPublicTicker()
       .then((res) => {
         if (!active || !res?.clients) return;
-        setReportedCount(res.reportedClientsHandled || 58);
         setClients(
           res.clients.map((c) => ({
             id: c.id,
@@ -57,14 +55,14 @@ export function VerifiedClientPartners({
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#FFFFFF] border border-[#E8E8ED] text-xs font-semibold text-[#1D1D1F] shadow-xs">
             <ShieldCheck className="w-3.5 h-3.5 text-[#1D1D1F]" />
             <span className="uppercase tracking-[0.08em] text-[#6E6E73]">
-              Verified Client Portfolio · {reportedCount} Clients Currently Handled
+              AKYIN Partner Network · Verified Commercial Showcase
             </span>
           </div>
           <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F]">
-            Trusted by Growth Founders &amp; Commercial Brands.
+            Our Network Continues to Grow.
           </h2>
           <p className="text-sm sm:text-base text-[#6E6E73] leading-relaxed">
-            Featuring {clients.length} verified client brands currently displayed from our {reportedCount}-client portfolio across B2B commerce, cosmetics, automotive retail, AI tools, and wholesale trade.
+            AKYIN works with businesses across different industries and markets. Our partner network continues to expand across B2B commerce, cosmetics, automotive retail, AI tools, and wholesale trade.
           </p>
         </EditorialReveal>
 
@@ -110,7 +108,7 @@ export function VerifiedClientPartners({
         {/* Bottom Stat Footer */}
         <div className="text-center pt-2">
           <p className="text-xs text-[#86868B] font-medium">
-            {reportedCount} Clients Currently Handled across India and the UAE. Additional private client records remain confidential unless verified for public showcase.
+            Supporting businesses across India, the UAE, and Singapore. Additional private client records remain confidential unless verified for public showcase.
           </p>
         </div>
       </div>

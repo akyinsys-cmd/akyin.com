@@ -69,10 +69,10 @@ export function TermsPage({ onNavigate, section = 'terms' }: TermsPageProps) {
             </h2>
             <div className="space-y-3 text-sm text-[#6E6E73] leading-relaxed">
               <p>
-                <strong className="text-[#1D1D1F]">akyin.com</strong> serves as the parent corporate hub for <strong className="text-[#1D1D1F]">AKYIN Ventures</strong>, uniting three core operating ventures (AKYIN Publishing, AKYIN Marketing Agency, and AKYIN Store / AKYIN Thrift) alongside our client advisory and digital growth engagements supporting 58+ client businesses.
+                <strong className="text-[#1D1D1F]">akyin.com</strong> serves as the parent corporate hub for <strong className="text-[#1D1D1F]">AKYIN Ventures</strong>, organizing four distinct divisions: AKYIN Ventures (Thrift Store, AICalc, Kartigo, and BizNXT), AKYIN Digital Products (E-books, PDF Products, and Digital Bundles), AKYIN Marketing (Automotive, Businesses &amp; Dedicated TSM, and Real Estate — AKYIN Realty), and AKYIN Partners across India, the UAE, and Singapore.
               </p>
               <p>
-                Client companies (including AICalc, Kartigo, BizNXT, Budget Bazaar, AutoClub, Arosco Ventures, MEI Cosmetics, Krutika Cosmetics, Nyika Traders, and NS Traders) are independent commercial entities supported by AKYIN; they are not owned subsidiaries, internal brands, or corporate divisions of AKYIN Ventures. External platforms and distribution channels (such as Amazon, Google Play Books, Shopify, Instagram, Facebook, and YouTube) remain the property of their respective owners.
+                Independent commercial partners (including BudgetBazaar, Autoclub, N S Traders, NYIKA Traders, Arusoco Ventures — Singapore, N S Corporation, L R Restaurant, Al Falah Developer, and other partner businesses) maintain their own separate legal identities and operations. External storefronts and distribution platforms (such as Amazon, Google Play Books, Gumroad, Shopify, Instagram, Facebook, and YouTube) remain the property of their respective owners.
               </p>
             </div>
           </GlassPanel>

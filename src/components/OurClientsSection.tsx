@@ -73,7 +73,7 @@ export function OurClientsSection({
       className={`py-20 lg:py-28 border-t border-[#E8E8ED] ${backgroundClass} ${className}`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-        {/* Header & 58 Clients Metric Banner */}
+        {/* Header & Partner Network Banner */}
         <EditorialReveal>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8 space-y-3">
@@ -93,20 +93,20 @@ export function OurClientsSection({
               </p>
             </div>
 
-            {/* Exact Configurable Metric Card: 58 Clients */}
+            {/* Partner Network Overview Card */}
             <div className="lg:col-span-4">
               <GlassPanel className="rounded-3xl p-6 border border-[#E8E8ED] shadow-xs space-y-2 bg-[#F5F5F7]/80">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="font-mono-num text-3xl sm:text-4xl font-bold tracking-tight text-[#1D1D1F]">
+                  <span className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#1D1D1F]">
                     {countDisplay}
                   </span>
                   <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1D1D1F] bg-[#1D1D1F]/8 px-2.5 py-1 rounded-full">
                     <CheckCircle2 className="w-3 h-3" />
-                    Verified Portfolio
+                    Expanding Network
                   </span>
                 </div>
                 <p className="font-display text-sm font-bold text-[#1D1D1F]">
-                  Businesses &amp; Client Relationships
+                  Businesses &amp; Commercial Partners
                 </p>
                 <p className="text-xs text-[#6E6E73] leading-relaxed">
                   {supportTextDisplay}

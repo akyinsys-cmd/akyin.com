@@ -3,11 +3,13 @@ import { ArrowRight, ChevronDown, Clock, Menu, Search, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AppRoute,
+  DIGITAL_PRODUCT_CATEGORY_SPECS,
   OFFICIAL_CONTACT,
+  PRIMARY_VENTURES,
   SERVICE_MARKETPLACE_CATEGORIES,
-  VENTURES_PORTFOLIO,
 } from '../data/akyinData';
 import { ServiceCategoryRecord, SuiteServiceItem, suiteApi } from '../services/suiteApi';
+import { useMarket } from '../context/MarketContext';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { isSafeImageSrc } from '../utils/security';
 import {
@@ -33,12 +35,6 @@ interface NavbarProps {
   onNavigateEcosystem: () => void;
 }
 
-const VENTURES_DROPDOWN_LABELS: Record<string, string> = {
-  publishing: 'AKYIN Publishing',
-  marketing: 'AKYIN Marketing',
-  store: 'AKYIN Store',
-};
-
 const FALLBACK_MENU_SERVICES: Array<{ slug: string; name: string; category: string }> = [
   { slug: 'automotive-marketing', name: 'Automotive Dealership Marketing & Sales Strategy', category: 'Automotive Marketing' },
   { slug: 'test-drive-lead-generation', name: 'Test-Drive Lead Generation', category: 'Automotive Marketing' },
@@ -63,8 +59,11 @@ export function Navbar({
   onNavigate,
 }: NavbarProps) {
   const { settings } = useSiteConfig();
+  const { market, setMarket } = useMarket();
   const [scrolled, setScrolled] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [digitalDropdownOpen, setDigitalDropdownOpen] = useState(false);
+  const [partnersDropdownOpen, setPartnersDropdownOpen] = useState(false);
   const [servicesMenuOpen, setServicesMenuOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false);
@@ -99,6 +98,8 @@ export function Navbar({
   } = useRecentSearches('akyin_navbar_recent_searches', 5);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const digitalDropdownRef = useRef<HTMLDivElement>(null);
+  const partnersDropdownRef = useRef<HTMLDivElement>(null);
   const servicesButtonRef = useRef<HTMLDivElement>(null);
   const megaMenuPanelRef = useRef<HTMLDivElement>(null);
   const megaSearchInputRef = useRef<HTMLInputElement>(null);
@@ -141,6 +142,12 @@ export function Navbar({
       if (dropdownRef.current && !dropdownRef.current.contains(target)) {
         setDropdownOpen(false);
       }
+      if (digitalDropdownRef.current && !digitalDropdownRef.current.contains(target)) {
+        setDigitalDropdownOpen(false);
+      }
+      if (partnersDropdownRef.current && !partnersDropdownRef.current.contains(target)) {
+        setPartnersDropdownOpen(false);
+      }
       if (navSearchContainerRef.current && !navSearchContainerRef.current.contains(target)) {
         setNavDropdownOpen(false);
       }
@@ -156,6 +163,8 @@ export function Navbar({
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setDropdownOpen(false);
+        setDigitalDropdownOpen(false);
+        setPartnersDropdownOpen(false);
         setServicesMenuOpen(false);
         setMobileMenuOpen(false);
         setSearchOpen(false);
@@ -165,6 +174,8 @@ export function Navbar({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setDropdownOpen(false);
+        setDigitalDropdownOpen(false);
+        setPartnersDropdownOpen(false);
         setServicesMenuOpen(false);
         setMobileMenuOpen(false);
         setNavDropdownOpen(true);
@@ -181,6 +192,8 @@ export function Navbar({
 
   const navigateTo = (route: AppRoute) => {
     setDropdownOpen(false);
+    setDigitalDropdownOpen(false);
+    setPartnersDropdownOpen(false);
     setServicesMenuOpen(false);
     setMobileMenuOpen(false);
     setMobileServicesOpen(false);
@@ -194,6 +207,8 @@ export function Navbar({
 
   const navigateToQuote = (_serviceName?: string) => {
     setDropdownOpen(false);
+    setDigitalDropdownOpen(false);
+    setPartnersDropdownOpen(false);
     setServicesMenuOpen(false);
     setMobileMenuOpen(false);
     setMobileServicesOpen(false);
@@ -207,13 +222,6 @@ export function Navbar({
     if (clean.length > 0) {
       addRecentSearch(clean);
     }
-  };
-
-  const handleClientsClick = () => {
-    setDropdownOpen(false);
-    setServicesMenuOpen(false);
-    setMobileMenuOpen(false);
-    onNavigate('/#our-clients' as AppRoute);
   };
 
   const orderedCategories = useMemo(() => {
@@ -264,18 +272,31 @@ export function Navbar({
 
   const isVentureActive =
     currentRoute === '/ventures' ||
-    currentRoute === '/ventures/publishing' ||
-    currentRoute === '/ventures/store';
+    currentRoute === '/ventures/store' ||
+    currentRoute === '/ventures/aicalc' ||
+    currentRoute === '/ventures/kartigo' ||
+    currentRoute === '/ventures/biznxt';
+
+  const isDigitalProductsActive =
+    currentRoute === '/digital-products' ||
+    currentRoute === '/ventures/publishing';
 
   const isServicesActive =
     currentRoute === '/marketing' ||
     currentRoute === '/ventures/marketing' ||
     currentRoute === '/marketing/automotive' ||
+    currentRoute === '/marketing/business' ||
+    currentRoute === '/marketing/real-estate' ||
     currentRoute === '/pricing' ||
+    currentRoute === '/tools' ||
     currentRoute.startsWith('/services/');
 
+  const isPartnersActive =
+    currentRoute === '/partners' ||
+    currentRoute === '/ventures/budget-bazaar';
+
   const linkClass = (isActive: boolean) =>
-    `relative px-2.5 xl:px-3 py-1.5 rounded-full text-[12px] xl:text-[13px] font-medium transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] ${
+    `relative px-2 xl:px-2.5 py-1.5 rounded-full text-[12px] xl:text-[13px] font-medium transition-all duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] ${
       isActive
         ? 'frosted-glass-pill text-[#1D1D1F] font-semibold shadow-[0_2px_10px_rgba(0,0,0,0.06),inset_0_1px_1px_rgba(255,255,255,1)] border border-white/95'
         : 'text-[#1D1D1F]/85 hover:text-[#1D1D1F] hover:bg-white/70'
@@ -287,7 +308,7 @@ export function Navbar({
         scrolled={scrolled}
         className="border-b border-[#E8E8ED]/90"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 lg:h-16 flex items-center justify-between gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 lg:h-16 flex items-center justify-between gap-3">
           {/* Left: Original AKYIN Logo */}
           <a
             href="/"
@@ -309,8 +330,8 @@ export function Navbar({
             )}
           </a>
 
-          {/* Center: Desktop Liquid Glass Navigation */}
-          <GlassNavigation ariaLabel="Primary navigation" className="gap-0.5 xl:gap-1">
+          {/* Center: 4 Corporate Divisions + Core Navigation */}
+          <GlassNavigation ariaLabel="Primary navigation" className="gap-0.5">
             <a
               href="/"
               aria-current={currentRoute === '/' ? 'page' : undefined}
@@ -323,24 +344,14 @@ export function Navbar({
               Home
             </a>
 
-            <a
-              href="/about"
-              aria-current={currentRoute === '/about' ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('/about');
-              }}
-              className={linkClass(currentRoute === '/about')}
-            >
-              About AKYIN
-            </a>
-
-            {/* Our Ventures Dropdown */}
+            {/* 1. AKYIN Ventures Dropdown (4 Primary Ventures) */}
             <div
               ref={dropdownRef}
               className="relative"
               onMouseEnter={() => {
                 setDropdownOpen(true);
+                setDigitalDropdownOpen(false);
+                setPartnersDropdownOpen(false);
                 setServicesMenuOpen(false);
               }}
               onMouseLeave={() => setDropdownOpen(false)}
@@ -351,11 +362,13 @@ export function Navbar({
                 aria-haspopup="menu"
                 onClick={() => {
                   setDropdownOpen((prev) => !prev);
+                  setDigitalDropdownOpen(false);
+                  setPartnersDropdownOpen(false);
                   setServicesMenuOpen(false);
                 }}
                 className={`inline-flex items-center gap-1 ${linkClass(isVentureActive)}`}
               >
-                <span>Our Ventures</span>
+                <span>AKYIN Ventures</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
                     dropdownOpen ? 'rotate-180' : ''
@@ -366,42 +379,38 @@ export function Navbar({
 
               <GlassDropdown open={dropdownOpen} className="w-76">
                 <div className="space-y-0.5">
-                  {VENTURES_PORTFOLIO.map((venture) => {
-                    const label = VENTURES_DROPDOWN_LABELS[venture.id] || venture.shortName;
-                    return (
-                      <div key={venture.id} className="space-y-0.5">
-                        <a
-                          role="menuitem"
-                          href={venture.route}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            navigateTo(venture.route);
-                          }}
-                          className={`block px-3.5 py-2 rounded-xl transition-all ${
+                  {PRIMARY_VENTURES.map((venture) => (
+                    <a
+                      key={venture.id}
+                      role="menuitem"
+                      href={venture.route}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo(venture.route);
+                      }}
+                      className={`block px-3.5 py-2 rounded-xl transition-all ${
+                        currentRoute === venture.route
+                          ? 'frosted-glass text-[#1D1D1F] font-semibold shadow-xs'
+                          : 'hover:bg-white/85 text-[#1D1D1F]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-semibold">{venture.name}</span>
+                        <span
+                          className={`font-mono-num text-[11px] ${
                             currentRoute === venture.route
-                              ? 'frosted-glass text-[#1D1D1F] font-semibold shadow-xs'
-                              : 'hover:bg-white/85 text-[#1D1D1F]'
+                              ? 'text-[#1D1D1F] font-bold'
+                              : 'text-[#6E6E73]'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold">{label}</span>
-                            <span
-                              className={`font-mono-num text-[11px] ${
-                                currentRoute === venture.route
-                                  ? 'text-[#1D1D1F] font-bold'
-                                  : 'text-[#6E6E73]'
-                              }`}
-                            >
-                              {venture.code}
-                            </span>
-                          </div>
-                          <p className="text-[11px] mt-0.5 truncate text-[#6E6E73]">
-                            {venture.sector}
-                          </p>
-                        </a>
+                          {venture.code}
+                        </span>
                       </div>
-                    );
-                  })}
+                      <p className="text-[11px] mt-0.5 truncate text-[#6E6E73]">
+                        {venture.sector}
+                      </p>
+                    </a>
+                  ))}
 
                   <div className="pt-1.5 mt-1.5 border-t border-[#E8E8ED]">
                     <a
@@ -413,31 +422,114 @@ export function Navbar({
                       }}
                       className="block px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1D1D1F] hover:bg-white/90 transition-colors"
                     >
-                      All Ventures Overview →
+                      All 4 Primary Ventures &rarr;
                     </a>
                   </div>
                 </div>
               </GlassDropdown>
             </div>
 
-            <a
-              href="/#our-clients"
-              onClick={(e) => {
-                e.preventDefault();
-                handleClientsClick();
+            {/* 2. Digital Products Dropdown (3 Categories) */}
+            <div
+              ref={digitalDropdownRef}
+              className="relative"
+              onMouseEnter={() => {
+                setDigitalDropdownOpen(true);
+                setDropdownOpen(false);
+                setPartnersDropdownOpen(false);
+                setServicesMenuOpen(false);
               }}
-              className={linkClass(false)}
+              onMouseLeave={() => setDigitalDropdownOpen(false)}
             >
-              Our Clients
-            </a>
+              <button
+                type="button"
+                aria-expanded={digitalDropdownOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setDigitalDropdownOpen((prev) => !prev);
+                  setDropdownOpen(false);
+                  setPartnersDropdownOpen(false);
+                  setServicesMenuOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 ${linkClass(isDigitalProductsActive)}`}
+              >
+                <span>Digital Products</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    digitalDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
 
-            {/* Services Searchable 10-Category Mega-Menu Trigger */}
+              <GlassDropdown open={digitalDropdownOpen} className="w-76">
+                <div className="space-y-0.5">
+                  {DIGITAL_PRODUCT_CATEGORY_SPECS.map((cat) => {
+                    const hashTarget =
+                      cat.id === 'ebooks'
+                        ? ('/digital-products#ebooks-catalog' as AppRoute)
+                        : cat.id === 'pdf-products'
+                          ? ('/digital-products#pdf-products' as AppRoute)
+                          : ('/digital-products#digital-bundles' as AppRoute);
+                    return (
+                      <a
+                        key={cat.id}
+                        role="menuitem"
+                        href={hashTarget}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateTo(hashTarget);
+                        }}
+                        className="block px-3.5 py-2 rounded-xl hover:bg-white/85 text-[#1D1D1F] transition-all"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold">{cat.label}</span>
+                          <span className="font-mono-num text-[11px] text-[#6E6E73]">{cat.number}</span>
+                        </div>
+                        <p className="text-[11px] mt-0.5 truncate text-[#6E6E73]">
+                          {cat.headline}
+                        </p>
+                      </a>
+                    );
+                  })}
+
+                  <div className="pt-1.5 mt-1.5 border-t border-[#E8E8ED] space-y-0.5">
+                    <a
+                      href="/digital-products"
+                      role="menuitem"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('/digital-products');
+                      }}
+                      className="block px-3.5 py-2 rounded-xl text-xs font-semibold text-[#1D1D1F] hover:bg-white/90 transition-colors"
+                    >
+                      All Digital Products &rarr;
+                    </a>
+                    <a
+                      href="/ventures/publishing"
+                      role="menuitem"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('/ventures/publishing');
+                      }}
+                      className="block px-3.5 py-1.5 rounded-xl text-[11px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-white/80 transition-colors"
+                    >
+                      AKYIN Publishing Storefront Archive
+                    </a>
+                  </div>
+                </div>
+              </GlassDropdown>
+            </div>
+
+            {/* 3. AKYIN Marketing (Mega-Menu: 3 Industry Categories + 10 Service Categories + TSM + Pricing) */}
             <div
               ref={servicesButtonRef}
               className="relative"
               onMouseEnter={() => {
                 setServicesMenuOpen(true);
                 setDropdownOpen(false);
+                setDigitalDropdownOpen(false);
+                setPartnersDropdownOpen(false);
               }}
             >
               <button
@@ -453,10 +545,12 @@ export function Navbar({
                     return next;
                   });
                   setDropdownOpen(false);
+                  setDigitalDropdownOpen(false);
+                  setPartnersDropdownOpen(false);
                 }}
                 className={`inline-flex items-center gap-1 ${linkClass(isServicesActive)}`}
               >
-                <span>Services</span>
+                <span>Marketing</span>
                 <ChevronDown
                   className={`w-3.5 h-3.5 transition-transform duration-200 ${
                     servicesMenuOpen ? 'rotate-180' : ''
@@ -466,16 +560,87 @@ export function Navbar({
               </button>
             </div>
 
+            {/* 4. AKYIN Partners Dropdown */}
+            <div
+              ref={partnersDropdownRef}
+              className="relative"
+              onMouseEnter={() => {
+                setPartnersDropdownOpen(true);
+                setDropdownOpen(false);
+                setDigitalDropdownOpen(false);
+                setServicesMenuOpen(false);
+              }}
+              onMouseLeave={() => setPartnersDropdownOpen(false)}
+            >
+              <button
+                type="button"
+                aria-expanded={partnersDropdownOpen}
+                aria-haspopup="menu"
+                onClick={() => {
+                  setPartnersDropdownOpen((prev) => !prev);
+                  setDropdownOpen(false);
+                  setDigitalDropdownOpen(false);
+                  setServicesMenuOpen(false);
+                }}
+                className={`inline-flex items-center gap-1 ${linkClass(isPartnersActive)}`}
+              >
+                <span>Partners</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    partnersDropdownOpen ? 'rotate-180' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              <GlassDropdown open={partnersDropdownOpen} className="w-72">
+                <div className="space-y-0.5">
+                  <a
+                    role="menuitem"
+                    href="/partners"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo('/partners');
+                    }}
+                    className={`block px-3.5 py-2 rounded-xl transition-all ${
+                      currentRoute === '/partners'
+                        ? 'frosted-glass text-[#1D1D1F] font-semibold shadow-xs'
+                        : 'hover:bg-white/85 text-[#1D1D1F]'
+                    }`}
+                  >
+                    <span className="text-xs font-semibold block">Verified Partner Network</span>
+                    <span className="text-[11px] text-[#6E6E73] block mt-0.5">
+                      BudgetBazaar, Autoclub, Arusoco SG &amp; more
+                    </span>
+                  </a>
+                  <a
+                    role="menuitem"
+                    href="/partners#become-a-partner"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo('/partners#become-a-partner' as AppRoute);
+                    }}
+                    className="block px-3.5 py-2 rounded-xl hover:bg-white/85 text-[#1D1D1F] transition-all"
+                  >
+                    <span className="text-xs font-semibold block">Become a Partner &rarr;</span>
+                    <span className="text-[11px] text-[#6E6E73] block mt-0.5">
+                      Submit a commercial collaboration brief
+                    </span>
+                  </a>
+                </div>
+              </GlassDropdown>
+            </div>
+
             <a
-              href="/tools"
-              aria-current={currentRoute === '/tools' ? 'page' : undefined}
+              href="/about"
+              aria-current={currentRoute === '/about' ? 'page' : undefined}
               onClick={(e) => {
                 e.preventDefault();
-                navigateTo('/tools');
+                navigateTo('/about');
               }}
-              className={linkClass(currentRoute === '/tools')}
+              className={linkClass(currentRoute === '/about')}
             >
-              Tools
+              About
             </a>
 
             <a
@@ -491,8 +656,50 @@ export function Navbar({
             </a>
           </GlassNavigation>
 
-          {/* Right: Integrated Search Bar + Primary Let's Connect CTA */}
+          {/* Right: Market Switcher + Integrated Search Bar + Primary Let's Connect CTA */}
           <div className="flex items-center gap-2 shrink-0">
+            {/* Compact Desktop India / UAE Market & Currency Switcher */}
+            <div
+              role="group"
+              aria-label="Global India and UAE market switcher"
+              className="hidden sm:inline-flex items-center p-0.5 rounded-full bg-white/85 border border-[#E8E8ED] shadow-2xs shrink-0"
+            >
+              <button
+                type="button"
+                data-market-option="INDIA"
+                aria-pressed={market === 'INDIA'}
+                aria-label="Switch to India market (INR)"
+                onClick={() => setMarket('INDIA')}
+                title="India Market · INR (₹)"
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  market === 'INDIA'
+                    ? 'bg-[#1D1D1F] text-white shadow-xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                <span aria-hidden="true">🇮🇳 </span>
+                <span className="hidden xl:inline">India · ₹</span>
+                <span className="xl:hidden">IN · ₹</span>
+              </button>
+              <button
+                type="button"
+                data-market-option="UAE"
+                aria-pressed={market === 'UAE'}
+                aria-label="Switch to UAE market (AED)"
+                onClick={() => setMarket('UAE')}
+                title="UAE Market · AED"
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  market === 'UAE'
+                    ? 'bg-[#1D1D1F] text-white shadow-xs'
+                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                }`}
+              >
+                <span aria-hidden="true">🇦🇪 </span>
+                <span className="hidden xl:inline">UAE · AED</span>
+                <span className="xl:hidden">AE · AED</span>
+              </button>
+            </div>
+
             {/* Integrated Desktop Navbar Search Bar with Absolute liquid-glass-dropdown */}
             <div ref={navSearchContainerRef} className="relative hidden md:block">
               <div className="relative flex items-center">
@@ -755,9 +962,9 @@ export function Navbar({
                                     : 'Service';
                               const kindBadgeCls =
                                 item.kind === 'venture'
-                                  ? 'bg-[#6D28D9]/10 text-[#6D28D9] border-[#6D28D9]/20'
+                                  ? 'bg-[#1D1D1F] text-white border-[#1D1D1F]'
                                   : item.kind === 'tool'
-                                    ? 'bg-[#0F766E]/10 text-[#0F766E] border-[#0F766E]/20'
+                                    ? 'bg-[#F5F5F7] text-[#1D1D1F] border-[#D2D2D7]'
                                     : 'bg-[#1D1D1F]/8 text-[#1D1D1F] border-[#1D1D1F]/15';
                               return (
                                 <div
@@ -789,7 +996,7 @@ export function Navbar({
                                         <HighlightText
                                           text={item.name}
                                           query={navHeaderSearch.query}
-                                          highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                          highlightClassName="bg-[#E8E8ED] text-[#1D1D1F] font-bold rounded-xs px-0.5"
                                         />
                                       </p>
                                     </div>
@@ -798,7 +1005,7 @@ export function Navbar({
                                         <HighlightText
                                           text={item.category}
                                           query={navHeaderSearch.query}
-                                          highlightClassName="bg-amber-100 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                          highlightClassName="bg-[#E8E8ED] text-[#1D1D1F] font-bold rounded-xs px-0.5"
                                         />
                                       </span>
                                       {(item.oneTimePrice || item.monthlyPrice || item.packagePrice) && (
@@ -1003,18 +1210,18 @@ export function Navbar({
                                       }}
                                       className="min-w-0 flex-1 block"
                                     >
-                                      <p className="text-xs font-medium text-[#1D1D1F] truncate">
+                                        <p className="text-xs font-medium text-[#1D1D1F] truncate">
                                         <HighlightText
                                           text={svc.name}
                                           query={megaSearch.query}
-                                          highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                          highlightClassName="bg-[#E8E8ED] text-[#1D1D1F] font-bold rounded-xs px-0.5"
                                         />
                                       </p>
                                       <p className="text-[11px] text-[#6E6E73] truncate">
                                         <HighlightText
                                           text={svc.category}
                                           query={megaSearch.query}
-                                          highlightClassName="bg-amber-100 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                          highlightClassName="bg-[#E8E8ED] text-[#1D1D1F] font-bold rounded-xs px-0.5"
                                         />
                                       </p>
                                     </a>
@@ -1039,20 +1246,41 @@ export function Navbar({
                       </AnimatePresence>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs shrink-0">
+                    <div className="flex flex-wrap items-center gap-3.5 text-xs shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('/marketing')}
+                        className="font-semibold text-[#1D1D1F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Marketing Hub
+                      </button>
                       <button
                         type="button"
                         onClick={() => navigateTo('/marketing/automotive')}
-                        className="font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors cursor-pointer"
+                        className="font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        Automotive Division
+                        Automotive
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('/marketing/business')}
+                        className="font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Businesses &amp; TSM
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('/marketing/real-estate')}
+                        className="font-semibold text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        AKYIN Realty
                       </button>
                       <button
                         type="button"
                         onClick={() => navigateToQuote()}
-                        className="font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+                        className="font-semibold text-[#1D1D1F] hover:underline whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        Pricing &amp; Quotation &rarr;
+                        Pricing &rarr;
                       </button>
                     </div>
                   </div>
@@ -1151,7 +1379,7 @@ export function Navbar({
                                           <HighlightText
                                             text={svc.name}
                                             query={megaSearch.query}
-                                            highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold px-0.5 rounded-xs"
+                                            highlightClassName="bg-[#E8E8ED] text-[#1D1D1F] font-bold px-0.5 rounded-xs"
                                           />
                                         </a>
 
@@ -1199,18 +1427,28 @@ export function Navbar({
                 {/* Mega-Menu Footer Bar */}
                 <div className="px-6 py-3 border-t border-[#E8E8ED] bg-[#F5F5F7]/90 flex items-center justify-between gap-4 text-xs">
                   <p className="text-[#6E6E73]">
-                    100% Standalone Services · No compulsory bundles or hidden contracts.
+                    3 Industry Divisions · Dedicated TSM · 100% Standalone Services.
                   </p>
                   <div className="flex items-center gap-5 shrink-0 font-semibold">
                     <a
-                      href="/ventures/marketing"
+                      href="/marketing#dedicated-tsm"
                       onClick={(e) => {
                         e.preventDefault();
-                        navigateTo('/ventures/marketing');
+                        navigateTo('/marketing#dedicated-tsm' as AppRoute);
                       }}
-                      className="text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors"
+                      className="text-[#1D1D1F] hover:underline transition-colors"
                     >
-                      View All Services
+                      Dedicated TSM
+                    </a>
+                    <a
+                      href="/tools"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('/tools');
+                      }}
+                      className="text-[#1D1D1F] hover:underline transition-colors"
+                    >
+                      Business Tools
                     </a>
                     <a
                       href="/pricing#quotation-builder"
@@ -1220,17 +1458,7 @@ export function Navbar({
                       }}
                       className="text-[#1D1D1F] hover:underline"
                     >
-                      Request a Quotation
-                    </a>
-                    <a
-                      href="/contact"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateTo('/contact');
-                      }}
-                      className="text-[#1D1D1F] hover:text-[#3A3A3F] transition-colors"
-                    >
-                      Contact AKYIN
+                      Request Quotation
                     </a>
                   </div>
                 </div>
@@ -1247,8 +1475,59 @@ export function Navbar({
               animate={{ opacity: 1, y: 0 }}
               exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
               transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="lg:hidden liquid-glass-dropdown border-t border-[#E8E8ED] px-4 py-5 space-y-1.5 text-[#1D1D1F] max-h-[85vh] overflow-y-auto overflow-x-hidden"
+              id="mobile-navigation-drawer"
+              role="region"
+              aria-label="Mobile Navigation Menu"
+              className="lg:hidden mt-3 max-h-[82vh] overflow-y-auto overflow-x-hidden p-4 rounded-3xl bg-white/95 backdrop-blur-2xl border border-[#E8E8ED] shadow-xl space-y-2 text-[#1D1D1F]"
             >
+              {/* Prominent Accessible Mobile India / UAE Market Switcher (Top of Drawer) */}
+              <div className="pb-3 mb-2 border-b border-[#E8E8ED]">
+                <div className="rounded-2xl bg-white/85 border border-[#E8E8ED] p-2.5 space-y-2 shadow-2xs">
+                  <div className="flex items-center justify-between px-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                    <span>Market &amp; Currency</span>
+                    <span className="font-mono-num text-[11px] text-[#1D1D1F]">
+                      {market === 'UAE' ? 'AED (Emirates)' : 'INR ₹ (India)'}
+                    </span>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Mobile India and UAE market switcher"
+                    className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#F5F5F7] border border-[#E8E8ED]"
+                  >
+                    <button
+                      type="button"
+                      data-market-option="INDIA"
+                      aria-pressed={market === 'INDIA'}
+                      aria-label="Switch to India market (INR)"
+                      onClick={() => setMarket('INDIA')}
+                      className={`w-full py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer select-none whitespace-nowrap ${
+                        market === 'INDIA'
+                          ? 'bg-[#1D1D1F] text-white shadow-xs'
+                          : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                      }`}
+                    >
+                      <span aria-hidden="true">🇮🇳</span>
+                      <span>India · ₹</span>
+                    </button>
+                    <button
+                      type="button"
+                      data-market-option="UAE"
+                      aria-pressed={market === 'UAE'}
+                      aria-label="Switch to UAE market (AED)"
+                      onClick={() => setMarket('UAE')}
+                      className={`w-full py-2 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer select-none whitespace-nowrap ${
+                        market === 'UAE'
+                          ? 'bg-[#1D1D1F] text-white shadow-xs'
+                          : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                      }`}
+                    >
+                      <span aria-hidden="true">🇦🇪</span>
+                      <span>UAE · AED</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <a
                 href="/"
                 aria-current={currentRoute === '/' ? 'page' : undefined}
@@ -1322,14 +1601,14 @@ export function Navbar({
                               <HighlightText
                                 text={svc.name}
                                 query={mobileSearch.query}
-                                highlightClassName="bg-amber-200 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                highlightClassName="bg-[#E8E8ED] text-[#1D1D1F] font-bold rounded-xs px-0.5"
                               />
                             </span>
                             <span className="text-[11px] text-[#6E6E73] block truncate">
                               <HighlightText
                                 text={svc.category}
                                 query={mobileSearch.query}
-                                highlightClassName="bg-amber-100 text-[#1D1D1F] font-bold rounded-xs px-0.5"
+                                highlightClassName="bg-[#E8E8ED] text-[#1D1D1F] font-bold rounded-xs px-0.5"
                               />
                             </span>
                           </a>
@@ -1416,14 +1695,14 @@ export function Navbar({
 
                     <div className="flex items-center justify-between gap-2 pt-1 text-xs font-semibold">
                       <a
-                        href="/ventures/marketing"
+                        href="/marketing"
                         onClick={(e) => {
                           e.preventDefault();
-                          navigateTo('/ventures/marketing');
+                          navigateTo('/marketing');
                         }}
                         className="text-[#1D1D1F] hover:underline"
                       >
-                        View All Services
+                        Marketing Hub
                       </a>
                       <a
                         href="/pricing#quotation-builder"
@@ -1442,31 +1721,28 @@ export function Navbar({
 
               <div className="pt-2 pb-1 px-3.5">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-                  Our Ventures
+                  01 · AKYIN Ventures (Primary 4)
                 </p>
               </div>
               <div className="pl-3 space-y-0.5">
-                {VENTURES_PORTFOLIO.map((venture) => {
-                  const label = VENTURES_DROPDOWN_LABELS[venture.id] || venture.shortName;
-                  return (
-                    <a
-                      key={venture.id}
-                      href={venture.route}
-                      aria-current={currentRoute === venture.route ? 'page' : undefined}
-                      onClick={(e) => {
-                        e.preventDefault();
-                        navigateTo(venture.route);
-                      }}
-                      className={`block px-3.5 py-2 text-sm rounded-xl transition-colors ${
-                        currentRoute === venture.route
-                          ? 'frosted-glass font-semibold text-[#1D1D1F]'
-                          : 'text-[#1D1D1F] hover:bg-white/85'
-                      }`}
-                    >
-                      {label}
-                    </a>
-                  );
-                })}
+                {PRIMARY_VENTURES.map((venture) => (
+                  <a
+                    key={venture.id}
+                    href={venture.route}
+                    aria-current={currentRoute === venture.route ? 'page' : undefined}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      navigateTo(venture.route);
+                    }}
+                    className={`block px-3.5 py-2 text-sm rounded-xl transition-colors ${
+                      currentRoute === venture.route
+                        ? 'frosted-glass font-semibold text-[#1D1D1F]'
+                        : 'text-[#1D1D1F] hover:bg-white/85'
+                    }`}
+                  >
+                    {venture.name}
+                  </a>
+                ))}
                 <a
                   href="/ventures"
                   onClick={(e) => {
@@ -1475,31 +1751,79 @@ export function Navbar({
                   }}
                   className="block px-3.5 py-1.5 text-xs font-semibold text-[#1D1D1F] hover:underline"
                 >
-                  All Ventures Overview →
+                  All Primary Ventures &rarr;
+                </a>
+              </div>
+
+              <div className="pt-2 pb-1 px-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                  02 · AKYIN Digital Products
+                </p>
+              </div>
+              <div className="pl-3 space-y-0.5">
+                <a
+                  href="/digital-products"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/digital-products');
+                  }}
+                  className="block px-3.5 py-2 text-sm font-semibold rounded-xl hover:bg-white/85"
+                >
+                  E-books, PDF Products &amp; Digital Bundles
+                </a>
+              </div>
+
+              <div className="pt-2 pb-1 px-3.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                  03 · AKYIN Marketing Divisions
+                </p>
+              </div>
+              <div className="pl-3 space-y-0.5">
+                <a
+                  href="/marketing/automotive"
+                  aria-current={currentRoute === '/marketing/automotive' ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/marketing/automotive');
+                  }}
+                  className="block px-3.5 py-2 text-sm rounded-xl hover:bg-white/85"
+                >
+                  Automotive Marketing
+                </a>
+                <a
+                  href="/marketing/business"
+                  aria-current={currentRoute === '/marketing/business' ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/marketing/business');
+                  }}
+                  className="block px-3.5 py-2 text-sm rounded-xl hover:bg-white/85"
+                >
+                  Business Marketing &amp; Dedicated TSM
+                </a>
+                <a
+                  href="/marketing/real-estate"
+                  aria-current={currentRoute === '/marketing/real-estate' ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/marketing/real-estate');
+                  }}
+                  className="block px-3.5 py-2 text-sm rounded-xl hover:bg-white/85"
+                >
+                  Real Estate — AKYIN Realty (India &amp; UAE)
                 </a>
               </div>
 
               <a
-                href="/#our-clients"
+                href="/partners"
+                aria-current={currentRoute === '/partners' ? 'page' : undefined}
                 onClick={(e) => {
                   e.preventDefault();
-                  handleClientsClick();
+                  navigateTo('/partners');
                 }}
                 className="block px-3.5 py-2.5 text-sm font-semibold rounded-xl hover:bg-white/85"
               >
-                Our Clients
-              </a>
-
-              <a
-                href="/marketing/automotive"
-                aria-current={currentRoute === '/marketing/automotive' ? 'page' : undefined}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('/marketing/automotive');
-                }}
-                className="block px-3.5 py-2.5 text-sm font-semibold rounded-xl hover:bg-white/85"
-              >
-                Automotive Marketing
+                04 · AKYIN Partners
               </a>
 
               <a
@@ -1539,6 +1863,41 @@ export function Navbar({
               </a>
 
               <div className="pt-3 border-t border-[#E8E8ED] space-y-2.5">
+                <div className="px-3.5 flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+                    Market &amp; Currency
+                  </span>
+                  <div
+                    role="group"
+                    aria-label="Mobile India and UAE market switcher"
+                    className="inline-flex items-center p-0.5 rounded-full bg-white border border-[#E8E8ED]"
+                  >
+                    <button
+                      type="button"
+                      data-market-option="INDIA"
+                      aria-pressed={market === 'INDIA'}
+                      aria-label="Switch to India market (INR)"
+                      onClick={() => setMarket('INDIA')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+                        market === 'INDIA' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73]'
+                      }`}
+                    >
+                      🇮🇳 India · ₹
+                    </button>
+                    <button
+                      type="button"
+                      data-market-option="UAE"
+                      aria-pressed={market === 'UAE'}
+                      aria-label="Switch to UAE market (AED)"
+                      onClick={() => setMarket('UAE')}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold cursor-pointer ${
+                        market === 'UAE' ? 'bg-[#1D1D1F] text-white' : 'text-[#6E6E73]'
+                      }`}
+                    >
+                      🇦🇪 UAE · AED
+                    </button>
+                  </div>
+                </div>
                 <p className="px-3.5 text-[11px] font-semibold tracking-wide text-[#6E6E73]">
                   {OFFICIAL_CONTACT.regionIndicator} · {OFFICIAL_CONTACT.internationalSupportLine}
                 </p>

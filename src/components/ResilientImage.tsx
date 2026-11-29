@@ -1,4 +1,4 @@
-import { ImgHTMLAttributes, useEffect, useState } from 'react';
+import { ImgHTMLAttributes, useEffect, useRef, useState } from 'react';
 
 interface ResilientImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'src'> {
   src: string;
@@ -21,10 +21,33 @@ export function ResilientImage({
   ...rest
 }: ResilientImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [isInView, setIsInView] = useState(loading === 'eager');
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setHasError(false);
+    setIsLoaded(false);
   }, [src]);
+
+  useEffect(() => {
+    if (loading === 'eager' || isInView) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    return () => observer.disconnect();
+  }, [loading, isInView]);
 
   if (hasError) {
     return (
@@ -46,17 +69,34 @@ export function ResilientImage({
   const hasFitUtility = /\bobject-(contain|cover|fill|none|scale-down)\b/.test(imageClassName);
 
   return (
-    <div className={`relative overflow-hidden bg-[#FFFFFF] ${className}`}>
-      <img
-        src={src}
-        alt={alt}
-        loading={loading}
-        decoding={decoding}
-        referrerPolicy={referrerPolicy}
-        onError={() => setHasError(true)}
-        className={`w-full h-full ${hasFitUtility ? '' : 'object-cover'} transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${imageClassName}`}
-        {...rest}
-      />
+    <div ref={containerRef} className={`relative overflow-hidden bg-[#FFFFFF] ${className}`}>
+      {/* Liquid-Glass Skeleton Shimmer Placeholder */}
+      {!isLoaded && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#F5F5F7] via-[#E8E8ED] to-[#F5F5F7] bg-[length:200%_100%] animate-shimmer flex items-center justify-center"
+        >
+          <span className="text-[11px] font-mono-num font-semibold text-[#6E6E73] tracking-wider uppercase opacity-60">
+            Loading 3D Asset...
+          </span>
+        </div>
+      )}
+
+      {isInView && (
+        <img
+          src={src}
+          alt={alt}
+          loading={loading}
+          decoding={decoding}
+          referrerPolicy={referrerPolicy}
+          onLoad={() => setIsLoaded(true)}
+          onError={() => setHasError(true)}
+          className={`w-full h-full ${hasFitUtility ? '' : 'object-cover'} transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'
+          } ${imageClassName}`}
+          {...rest}
+        />
+      )}
     </div>
   );
 }

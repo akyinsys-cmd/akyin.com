@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { OFFICIAL_CONTACT } from '../data/akyinData';
 import { SuiteServiceItem, suiteApi } from '../services/suiteApi';
+import { useMarket } from '../context/MarketContext';
 import { triggerClientPitchDeckPrint } from '../utils/pitchDeckPrint';
 import { AkyinLogo } from './AkyinLogo';
 import { GlassButton, GlassPanel } from './liquid-glass';
@@ -88,6 +89,7 @@ interface InteractiveQuotationBuilderProps {
 export function InteractiveQuotationBuilder({
   onSuccessLeadId,
 }: InteractiveQuotationBuilderProps) {
+  const { market, currency: marketCurrency } = useMarket();
   const [services, setServices] = useState<SuiteServiceItem[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -96,7 +98,7 @@ export function InteractiveQuotationBuilder({
   // Filters & toggles
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [search, setSearch] = useState('');
-  const [currency, setCurrency] = useState<CurrencyCode>('INR');
+  const [currency, setCurrency] = useState<CurrencyCode>(marketCurrency);
   const [planView, setPlanView] = useState<PlanViewMode>('one-time');
   const [comparePlans, setComparePlans] = useState<boolean>(false);
   const [includeGst, setIncludeGst] = useState<boolean>(true);
@@ -111,11 +113,21 @@ export function InteractiveQuotationBuilder({
   const [email, setEmail] = useState('');
   const [mobileNumber, setMobileNumber] = useState('');
   const [city, setCity] = useState('');
-  const [country, setCountry] = useState('India');
+  const [country, setCountry] = useState(market === 'UAE' ? 'United Arab Emirates' : 'India');
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedLeadId, setSubmittedLeadId] = useState('');
+
+  useEffect(() => {
+    setCurrency(marketCurrency);
+    setCountry((prev) => {
+      if (prev === 'India' || prev === 'United Arab Emirates' || !prev.trim()) {
+        return market === 'UAE' ? 'United Arab Emirates' : 'India';
+      }
+      return prev;
+    });
+  }, [market, marketCurrency]);
 
   const loadCatalogue = useCallback(async () => {
     setLoading(true);

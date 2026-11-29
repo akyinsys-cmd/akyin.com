@@ -1,10 +1,12 @@
 import {
+  AKYIN_PARTNERS,
   GUMROAD_DIGITAL_PRODUCTS,
   MARKETING_SERVICES,
   OFFICIAL_CONTACT,
+  PRIMARY_VENTURES,
   PUBLISHING_BOOKS,
   RATE_CARD_ITEMS,
-  VENTURES_PORTFOLIO,
+  TSM_SERVICE_SPEC,
 } from '../data/akyinData';
 
 /**
@@ -34,15 +36,18 @@ export function buildMarkdownForRoute(rawPath: string): string {
     ].join('\n');
   }
 
-  if (path === '/marketing' || path === '/ventures/marketing') {
+  if (path === '/marketing' || path === '/ventures/marketing' || path === '/marketing/business') {
     const serviceLines = MARKETING_SERVICES.map(
       (svc) => `- **${svc.number}. ${svc.title}** (${svc.categoryLabel}): ${svc.summary}`
     ).join('\n');
 
     return [
-      `# AKYIN Marketing — Standalone Growth & Creative Services`,
+      `# AKYIN Marketing — Automotive, Businesses & Real Estate`,
       ``,
-      `Build Visibility. Attract Customers. Grow Your Business.`,
+      `Three industry categories: Automotive Marketing (/marketing/automotive), Business Marketing (/marketing/business), and AKYIN Realty (/marketing/real-estate).`,
+      ``,
+      `## ${TSM_SERVICE_SPEC.sectionTitle}`,
+      `${TSM_SERVICE_SPEC.headline} — ${TSM_SERVICE_SPEC.description}`,
       ``,
       `## Core Marketing & CRM Services`,
       serviceLines,
@@ -66,7 +71,23 @@ export function buildMarkdownForRoute(rawPath: string): string {
     ].join('\n');
   }
 
-  if (path === '/ventures/publishing') {
+  if (path === '/marketing/real-estate') {
+    return [
+      `# AKYIN Realty — Real Estate Growth Platform (India & UAE)`,
+      ``,
+      `Real Estate Growth, Made Simpler. An AI-assisted operating platform for real estate agencies in India (INR) and the UAE (AED) — from first enquiry to agent follow-up and property viewing.`,
+      ``,
+      `## Six-Step Lead Journey & Customer Profiles`,
+      `- Profiles: Buyers, Sellers, Landlords, Tenants, and Investors with human Agent Review`,
+      `- Lead Journey: 1. Capture -> 2. Assign -> 3. Contact -> 4. Qualify -> 5. Match Authorised Inventory -> 6. Book & Update`,
+      `- Official 12-Slide Presentation PDF: ${OFFICIAL_CONTACT.domain}/assets/aistudio/AKYIN_Realty_India_UAE_Polished_12_Slides_5ecc8c13.pdf`,
+      `- Interactive Property Campaign Planner: ${OFFICIAL_CONTACT.domain}/marketing/real-estate#realty-campaign-planner`,
+      `- Pricing & Custom Quotations: ${OFFICIAL_CONTACT.domain}/pricing`,
+      `- Contact: ${OFFICIAL_CONTACT.email}`,
+    ].join('\n');
+  }
+
+  if (path === '/digital-products' || path === '/ventures/publishing') {
     const bookLines = PUBLISHING_BOOKS.map(
       (book) => `- **${book.title}** by ${book.author} — ${book.subtitle} ([Amazon](${book.amazonUrl}))`
     ).join('\n');
@@ -75,34 +96,58 @@ export function buildMarkdownForRoute(rawPath: string): string {
     ).join('\n');
 
     return [
-      `# AKYIN Publishing — Books & Digital Assets`,
+      `# AKYIN Digital Products — E-books, PDF Products & Digital Bundles`,
       ``,
-      `## Published Titles`,
+      `## 1. E-books`,
       bookLines,
       ``,
-      `## Digital Playbooks & Toolkits`,
+      `## 2 & 3. PDF Products & Digital Bundles`,
       digitalLines,
     ].join('\n');
   }
 
-  const ventureLines = VENTURES_PORTFOLIO.map(
+  if (path === '/partners') {
+    const partnerLines = AKYIN_PARTNERS.map(
+      (p) => `- **${p.name}** (${p.relationshipLabel})`
+    ).join('\n');
+
+    return [
+      `# AKYIN Partners — Our Network Continues to Grow`,
+      ``,
+      `AKYIN works with businesses across different industries and markets. Our partner network continues to expand.`,
+      ``,
+      `## Verified Partners`,
+      partnerLines,
+      `- And many more`,
+      ``,
+      `- Become a Partner: ${OFFICIAL_CONTACT.domain}/partners#become-a-partner`,
+      `- Contact: ${OFFICIAL_CONTACT.email}`,
+    ].join('\n');
+  }
+
+  const ventureLines = PRIMARY_VENTURES.map(
     (v) => `- **${v.name}** (${v.sector}): ${v.description} -> ${OFFICIAL_CONTACT.domain}${v.route}`
   ).join('\n');
 
   return [
-    `# ${OFFICIAL_CONTACT.parentBrand} — Multi-Business Group & Marketing Agency`,
+    `# ${OFFICIAL_CONTACT.parentBrand} — Multi-Business Group Across Four Core Divisions`,
     ``,
     `${OFFICIAL_CONTACT.internationalPositioning} ${OFFICIAL_CONTACT.internationalSupportLine}`,
     ``,
-    `## Ventures & Core Divisions`,
+    `## 1. AKYIN Ventures (Primary Ventures)`,
     ventureLines,
     ``,
-    `## Key Routes`,
-    `- Standalone Marketing Services: ${OFFICIAL_CONTACT.domain}/marketing`,
-    `- Automotive Dealership Marketing: ${OFFICIAL_CONTACT.domain}/marketing/automotive`,
-    `- Transparent INR Rate Card & Quotation Builder: ${OFFICIAL_CONTACT.domain}/pricing`,
-    `- 1-on-1 Business Advisory: ${OFFICIAL_CONTACT.domain}/advisory`,
-    `- AKYIN Publishing: ${OFFICIAL_CONTACT.domain}/ventures/publishing`,
+    `## 2. AKYIN Digital Products`,
+    `- E-books, PDF Products, and Digital Bundles: ${OFFICIAL_CONTACT.domain}/digital-products`,
+    ``,
+    `## 3. AKYIN Marketing`,
+    `- Automotive Marketing: ${OFFICIAL_CONTACT.domain}/marketing/automotive`,
+    `- Business Marketing & Dedicated TSM: ${OFFICIAL_CONTACT.domain}/marketing/business`,
+    `- AKYIN Realty (India & UAE): ${OFFICIAL_CONTACT.domain}/marketing/real-estate`,
+    `- Transparent Rate Card & Quotation Builder: ${OFFICIAL_CONTACT.domain}/pricing`,
+    ``,
+    `## 4. AKYIN Partners`,
+    `- Verified Partner Network & Partner Application: ${OFFICIAL_CONTACT.domain}/partners`,
     ``,
     `## Contact`,
     `- Email: ${OFFICIAL_CONTACT.email}`,

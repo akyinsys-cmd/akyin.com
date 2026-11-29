@@ -1,10 +1,9 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { AppRoute, VENTURES_PORTFOLIO } from '../data/akyinData';
+import { AppRoute, PRIMARY_VENTURES } from '../data/akyinData';
 import { useSiteConfig } from '../context/SiteConfigContext';
 import { EditorialReveal } from '../components/EditorialReveal';
-import { GlassButton } from '../components/liquid-glass';
+import { GlassButton, GlassPanel } from '../components/liquid-glass';
 import { ResilientImage } from '../components/ResilientImage';
-import { OurClientsSection } from '../components/OurClientsSection';
 
 interface BusinessesPageProps {
   onNavigate: (route: AppRoute) => void;
@@ -17,9 +16,12 @@ interface BusinessesPageProps {
 
 export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPageProps) {
   const { ventures: ventureOverrides } = useSiteConfig();
-  const displayVentures = VENTURES_PORTFOLIO.map((baseVenture) => {
-    const override = ventureOverrides.find((v) => v.id === baseVenture.id);
-    if (override && !override.active) return null;
+
+  // Strictly AKYIN's 4 Primary Ventures — separated cleanly from Digital Products, Marketing & Partners
+  const primaryVentures = PRIMARY_VENTURES.map((baseVenture) => {
+    const override = ventureOverrides.find(
+      (v) => v.id === baseVenture.id || (baseVenture.id === 'thrift-store' && v.id === 'store')
+    );
     return {
       ...baseVenture,
       name: override?.title || baseVenture.name,
@@ -27,28 +29,28 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
       description: override?.description || baseVenture.description,
       externalUrl: override?.externalUrl || baseVenture.externalUrl,
     };
-  }).filter((v): v is NonNullable<typeof v> => Boolean(v));
+  });
 
   return (
-    <div>
+    <div className="bg-[#F5F5F7] text-[#1D1D1F] min-h-screen">
       <section className="surface-silver-gradient text-[#1D1D1F] pt-12 pb-16 lg:pt-16 lg:pb-20 border-b border-[#E8E8ED]">
         <EditorialReveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
-            AKYIN Ventures · Portfolio Directory
+            Division 01 · AKYIN Ventures
           </p>
           <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.025em] text-balance">
-            Our Businesses &amp; Operating Verticals.
+            Four Core Ventures &amp; Operating Platforms.
           </h1>
           <p className="text-base sm:text-lg text-[#6E6E73] max-w-2xl leading-relaxed">
-            Explore the operating ventures across the AKYIN ecosystem—spanning publishing, full-service marketing, fashion retail, AI tools, wholesale commerce, consulting, and everyday retail.
+            AKYIN Ventures operates four dedicated business ventures across fashion retail, AI calculation utilities, B2B stock commerce, and entrepreneurial business consulting.
           </p>
         </EditorialReveal>
       </section>
 
       <section className="py-20 bg-[#F5F5F7]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-          {displayVentures.map((venture, idx) => (
-            <EditorialReveal key={venture.id} delay={(idx % 3) * 0.08} className="h-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+          {primaryVentures.map((venture, idx) => (
+            <EditorialReveal key={venture.id} delay={(idx % 2) * 0.08} className="h-full">
               <article className="h-full group liquid-glass-card rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 hover:shadow-xl bg-white border border-[#E8E8ED]">
                 <div>
                   <div className="relative aspect-[16/10] bg-[#FFFFFF] overflow-hidden border-b border-[#E8E8ED]/70">
@@ -58,10 +60,10 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
                       loading="lazy"
                       fallbackTitle={venture.name}
                       className="w-full h-full bg-[#FFFFFF]"
-                      imageClassName="object-contain p-4 group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                      imageClassName="object-contain p-5 group-hover:scale-[1.03] transition-transform duration-500 ease-out"
                     />
                     {venture.logo && (
-                      <div className="absolute top-3 left-3 w-10 h-10 rounded-xl bg-white/95 p-1 border border-[#E8E8ED] shadow-sm backdrop-blur-md overflow-hidden flex items-center justify-center">
+                      <div className="absolute top-4 left-4 w-11 h-11 rounded-xl bg-white/95 p-1.5 border border-[#E8E8ED] shadow-sm backdrop-blur-md overflow-hidden flex items-center justify-center">
                         <img
                           src={venture.logo}
                           alt={venture.logoAlt || `${venture.name} logo`}
@@ -70,34 +72,32 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
                         />
                       </div>
                     )}
-                    <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-white/90 backdrop-blur-sm border border-[#E8E8ED] text-[10px] font-mono-num font-bold text-[#1D1D1F]">
+                    <div className="absolute top-4 right-4 text-[11px] font-mono-num font-bold text-[#6E6E73]">
                       {venture.code}
                     </div>
                   </div>
-                  <div className="p-6 sm:p-7 space-y-2.5">
-                    <div className="flex items-center gap-2 text-xs text-[#6E6E73]">
-                      <span className="font-medium text-[#1D1D1F]">{venture.sector}</span>
-                    </div>
-                    <h2 className="font-display text-xl font-bold tracking-[-0.015em] text-[#1D1D1F] group-hover:text-[#3A3A3F] transition-colors">
+                  <div className="p-7 sm:p-8 space-y-2.5">
+                    <p className="text-xs font-semibold text-[#6E6E73]">{venture.sector}</p>
+                    <h2 className="font-display text-2xl font-bold tracking-[-0.015em] text-[#1D1D1F]">
                       {venture.name}
                     </h2>
                     <p className="text-xs sm:text-sm font-semibold text-[#1D1D1F]/80">
                       {venture.positioning}
                     </p>
-                    <p className="text-xs sm:text-sm text-[#6E6E73] leading-relaxed">
+                    <p className="text-sm text-[#6E6E73] leading-relaxed">
                       {venture.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="px-6 sm:p-7 pb-6 pt-4 border-t border-[#1D1D1F]/8 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="px-7 sm:px-8 pb-7 pt-4 border-t border-[#1D1D1F]/8 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <GlassButton
                       variant="primary"
                       size="sm"
                       onClick={() => onNavigate(venture.route)}
                     >
-                      <span>Open Page</span>
+                      <span>Explore {venture.shortName}</span>
                       <ArrowRight
                         className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
                         aria-hidden="true"
@@ -109,13 +109,13 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
                       onClick={() =>
                         onStartEnquiry({
                           category:
-                            venture.id === 'publishing'
-                              ? 'Publishing Enquiry'
-                              : venture.id === 'marketing'
-                                ? 'Marketing Services Enquiry'
-                                : venture.id === 'store'
-                                  ? 'Retail and Store Enquiry'
-                                  : `${venture.name} Enquiry`,
+                            venture.id === 'thrift-store'
+                              ? 'Retail and Store Enquiry'
+                              : venture.id === 'aicalc'
+                                ? 'AICalc Enquiry'
+                                : venture.id === 'kartigo'
+                                  ? 'Kartigo Business Enquiry'
+                                  : 'BizNXT Consulting Enquiry',
                           vertical: venture.name,
                         })
                       }
@@ -142,8 +142,75 @@ export function BusinessesPage({ onNavigate, onStartEnquiry }: BusinessesPagePro
         </div>
       </section>
 
-      {/* Dedicated Client Ecosystem Section */}
-      <OurClientsSection onNavigate={onNavigate} backgroundClass="bg-[#FFFFFF]" />
+      {/* Cross-Links to Other Three Corporate Divisions */}
+      <section className="py-16 bg-[#FFFFFF] border-t border-[#E8E8ED]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#6E6E73]">
+              Other AKYIN Corporate Divisions
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#1D1D1F]">
+              Explore Digital Products, Marketing &amp; Partners.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <GlassPanel className="rounded-3xl p-6 bg-[#F5F5F7] border border-[#E8E8ED] flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#6E6E73]">Division 02</p>
+                <h3 className="font-display text-xl font-bold text-[#1D1D1F]">AKYIN Digital Products</h3>
+                <p className="text-xs sm:text-sm text-[#6E6E73]">
+                  Eight E-books on Amazon, downloadable PDF products, and complete digital productivity bundles.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/digital-products')}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+              >
+                <span>Open Digital Products</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </GlassPanel>
+
+            <GlassPanel className="rounded-3xl p-6 bg-[#F5F5F7] border border-[#E8E8ED] flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#6E6E73]">Division 03</p>
+                <h3 className="font-display text-xl font-bold text-[#1D1D1F]">AKYIN Marketing</h3>
+                <p className="text-xs sm:text-sm text-[#6E6E73]">
+                  Automotive Marketing, Business Marketing, AKYIN Realty (India &amp; UAE), and Dedicated TSM service.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/marketing')}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+              >
+                <span>Open AKYIN Marketing</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </GlassPanel>
+
+            <GlassPanel className="rounded-3xl p-6 bg-[#F5F5F7] border border-[#E8E8ED] flex flex-col justify-between space-y-4">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-[#6E6E73]">Division 04</p>
+                <h3 className="font-display text-xl font-bold text-[#1D1D1F]">AKYIN Partners</h3>
+                <p className="text-xs sm:text-sm text-[#6E6E73]">
+                  Verified commercial partner network across India, UAE, and Singapore plus partner applications.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('/partners')}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:underline cursor-pointer"
+              >
+                <span>View AKYIN Partners</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </GlassPanel>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

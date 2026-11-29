@@ -25,17 +25,17 @@ export const CLIENT_PREVIEW_URLS = {
 } as const;
 
 export const CLIENT_STATS = {
-  sectionTitle: 'OUR CLIENTS',
-  sectionHeading: 'Businesses That Trust AKYIN for Their Growth.',
-  clientCount: '58 Clients Currently Handled',
-  clientSupportText: '11 featured verified brands displayed below; remaining client identities are privately held in the AKYIN directory.',
+  sectionTitle: 'AKYIN PARTNERS',
+  sectionHeading: 'Our Network Continues to Grow.',
+  clientCount: 'Growing Network',
+  clientSupportText:
+    'AKYIN works with businesses across different industries and markets. Our partner network continues to expand.',
   clientDisclaimer:
-    'Clients are independent businesses supported by AKYIN for marketing, technology, or commercial growth; they are not owned subsidiaries or internal brands.',
+    'Partners and supported brands are independent businesses collaborating with AKYIN across marketing, digital commerce, or advisory engagements.',
 } as const;
 
 /**
- * Verified Client Directory:
- * Contains strictly the 11 supplied client/brand names. No identities of the remaining 47 clients are fabricated.
+ * Verified Partner & Client Directory Records
  */
 export const AKYIN_CLIENTS: ClientItem[] = [
   {

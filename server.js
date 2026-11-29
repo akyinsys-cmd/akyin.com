@@ -189,19 +189,31 @@ var GUMROAD_DIGITAL_PRODUCTS = [
     platformLabel: "Gumroad \xB7 Personal Finance OS"
   }
 ];
+var EXTERNAL_VERTICAL_URLS = {
+  aicalc: "https://aicalc.in"
+};
+var BRAND_LOGOS = {
+  publishing: "/src/assets/images/publishing_brand_logo_1795890142591.jpg",
+  marketing: "/src/assets/images/marketing_brand_logo_1795890142877.jpg",
+  store: "/src/assets/images/store_brand_logo_1795890143819.jpg",
+  aicalc: "/src/assets/images/aicalc_brand_logo_1795890144455.jpg",
+  kartigo: "/src/assets/images/kartigo_brand_logo_1795890144591.jpg",
+  biznxt: "/src/assets/images/biznxt_brand_logo_1795890159151.jpg",
+  budgetBazaar: "/src/assets/images/budget_bazaar_logo_1795890161599.jpg"
+};
 var IMAGES = {
   liquidGlassHero: "/src/assets/images/apple_hero_glass_monolith_1795345424385.jpg",
   liquidGlassVentures: "/src/assets/images/apple_ventures_stack_1795345421049.jpg",
   liquidGlassAdvisory: "/src/assets/images/apple_advisory_console_1795345421545.jpg",
   warmCorporateHero: "/src/assets/images/apple_hero_glass_monolith_1795345424385.jpg",
   warmEditorialStudio: "/src/assets/images/apple_ventures_stack_1795345421049.jpg",
-  aicalcWorkspace: "/src/assets/images/apple_aicalc_hardware_1795345421860.jpg",
-  publishingHero: "/src/assets/images/apple_publishing_edition_1795345421531.jpg",
+  aicalcWorkspace: "/src/assets/images/aicalc_hero_asset_1795890178813.jpg",
+  publishingHero: "/src/assets/images/publishing_hero_asset_1795890162107.jpg",
   disciplineCodeBook: "/src/assets/images/apple_discipline_book_1795345421096.jpg",
   heroShowroom: "/src/assets/images/apple_sales_coaching_1795345420916.jpg",
-  salesTraining: "/src/assets/images/apple_marketing_agency_1795345421802.jpg",
+  salesTraining: "/src/assets/images/marketing_hero_asset_1795890162835.jpg",
   automotiveHeritage: "/src/assets/images/apple_agency_heritage_1795345553029.jpg",
-  thriftHero: "/src/assets/images/apple_store_thrift_hanger_1795345421581.jpg",
+  thriftHero: "/src/assets/images/store_hero_asset_1795890163107.jpg",
   thriftFlatlay: "/src/assets/images/apple_store_thrift_stack_1795345421794.jpg",
   kartigoWarehouse: "/src/assets/images/apple_kartigo_cubes_1795345421779.jpg",
   biznxtConsulting: "/src/assets/images/apple_biznxt_compass_1795345424719.jpg",
@@ -209,7 +221,10 @@ var IMAGES = {
   budgetBazaarRetail: "/src/assets/images/apple_budget_bazaar_goods_1795345421332.jpg",
   pricingHero: "/src/assets/images/pricing_hero_monolith_1795888558322.jpg",
   pricingLeadCrm: "/src/assets/images/pricing_lead_crm_studio_neutral_1795888778232.jpg",
-  pricingMessaging: "/src/assets/images/pricing_messaging_studio_neutral_1795888778736.jpg"
+  pricingMessaging: "/src/assets/images/pricing_messaging_studio_neutral_1795888778736.jpg",
+  realtyHero: "/src/assets/images/realty_hero_pavilion_1795953856912.jpg",
+  realtyIndia: "/src/assets/images/realty_india_development_1795953856624.jpg",
+  realtyUae: "/src/assets/images/realty_uae_waterfront_1795953856350.jpg"
 };
 var VENTURES_PORTFOLIO = [
   {
@@ -218,13 +233,15 @@ var VENTURES_PORTFOLIO = [
     name: "AKYIN Publishing",
     shortName: "Akyin Publishing",
     route: "/ventures/publishing",
-    sector: "Book & Digital Publishing \xB7 5 Books",
+    sector: "Book & Digital Publishing \xB7 8 Books",
     positioning: "Stories, Knowledge & Ideas Worth Sharing.",
-    description: "Discover books published by AKYIN, created to inspire learning, personal development and new perspectives across Amazon and Google Play Books.",
+    description: "Discover books published by AKYIN, created to inspire learning, personal development, and new perspectives across Amazon and Google Play Books.",
     externalUrl: PUBLISHING_LINKS.amazonAuthorStore,
     externalLabel: "Amazon Author Store",
     image: IMAGES.publishingHero,
-    imageAlt: "Isolated matte hardcover edition and glass e-reader stamped with AKYIN emblem"
+    imageAlt: "Isolated matte hardcover edition and glass e-reader stamped with AKYIN emblem",
+    logo: BRAND_LOGOS.publishing,
+    logoAlt: "AKYIN Publishing minimalist monochrome logo"
   },
   {
     id: "marketing",
@@ -236,7 +253,9 @@ var VENTURES_PORTFOLIO = [
     positioning: "Build Brand Demand. Convert Better Enquiries.",
     description: "Full-service performance marketing agency helping retail, service businesses, commercial brands, and automotive dealers acquire buyers, qualify existing enquiries, and strengthen sales execution.",
     image: IMAGES.salesTraining,
-    imageAlt: "Isolated brushed aluminum analytics slate, glass prism, and AKYIN emblem block"
+    imageAlt: "Isolated brushed aluminum analytics slate, glass prism, and AKYIN emblem block",
+    logo: BRAND_LOGOS.marketing,
+    logoAlt: "AKYIN Marketing minimalist monochrome logo"
   },
   {
     id: "store",
@@ -248,9 +267,200 @@ var VENTURES_PORTFOLIO = [
     positioning: "Affordable Fashion. Exceptional Discounts.",
     description: "Consumer clothing retail brand featuring fashion sub-brand AKYIN THRIFT, focused on offering carefully selected men\u2019s and women\u2019s apparel at exceptional discounted prices.",
     image: IMAGES.thriftHero,
-    imageAlt: "Tailored monochrome jacket on brushed titanium hanger with AKYIN metal tag"
+    imageAlt: "Tailored monochrome jacket on brushed titanium hanger with AKYIN metal tag",
+    logo: BRAND_LOGOS.store,
+    logoAlt: "AKYIN Store and Thrift minimalist monochrome logo"
+  },
+  {
+    id: "aicalc",
+    code: "04",
+    name: "AICalc",
+    shortName: "AICalc",
+    route: "/ventures/aicalc",
+    sector: "AI Math & Productivity Workspace",
+    positioning: "Fast, Smart Calculations Made Effortless.",
+    description: "Natural-language math, unit conversions, financial formulas, and smart workspace calculations powered by modern AI engines for professionals and students.",
+    externalUrl: "https://aicalc.in",
+    externalLabel: "Launch aicalc.in",
+    image: IMAGES.aicalcWorkspace,
+    imageAlt: "Monochrome precision AI hardware console and computational device stamped with AICalc emblem",
+    logo: BRAND_LOGOS.aicalc,
+    logoAlt: "AICalc minimalist monochrome logo"
+  },
+  {
+    id: "kartigo",
+    code: "05",
+    name: "Kartigo",
+    shortName: "Kartigo",
+    route: "/ventures/kartigo",
+    sector: "B2B Wholesale & Supply Chain",
+    positioning: "Bulk Commerce. Reliable Sourcing.",
+    description: "Wholesale procurement and supply platform connecting manufacturers, distributors, and retail businesses with verified inventory and streamlined logistics.",
+    image: IMAGES.kartigoWarehouse,
+    imageAlt: "Isolated architectural frosted glass cubes stamped with Kartigo geometric symbol",
+    logo: BRAND_LOGOS.kartigo,
+    logoAlt: "Kartigo minimalist monochrome logo"
+  },
+  {
+    id: "biznxt",
+    code: "06",
+    name: "BizNXT",
+    shortName: "BizNXT",
+    route: "/ventures/biznxt",
+    sector: "Business Consulting & Incubation",
+    positioning: "Empowering Next-Gen Enterprises.",
+    description: "Strategic advisory, digital transformation playbooks, and commercial guidance for emerging entrepreneurs and established enterprises scaling across sectors.",
+    image: IMAGES.biznxtConsulting,
+    imageAlt: "Isolated precision brushed compass and strategic navigation instruments with BizNXT emblem",
+    logo: BRAND_LOGOS.biznxt,
+    logoAlt: "BizNXT minimalist monochrome logo"
+  },
+  {
+    id: "budget-bazaar",
+    code: "07",
+    name: "Budget Bazaar",
+    shortName: "Budget Bazaar",
+    route: "/ventures/budget-bazaar",
+    sector: "Everyday Value Retail",
+    positioning: "Everyday Essentials. Real Savings.",
+    description: "Value-oriented retail network providing quality everyday household essentials, groceries, and consumer merchandise at honest, budget-conscious prices.",
+    image: IMAGES.budgetBazaarRetail,
+    imageAlt: "Curated household essentials and sleek stainless vessels with Budget Bazaar insignia",
+    logo: BRAND_LOGOS.budgetBazaar,
+    logoAlt: "Budget Bazaar minimalist monochrome logo"
   }
 ];
+var PRIMARY_VENTURES = [
+  {
+    id: "thrift-store",
+    code: "01",
+    name: "Thrift Store",
+    shortName: "Thrift Store",
+    route: "/ventures/store",
+    sector: "Fashion & Discounted Apparel Retail",
+    positioning: "Curated Wardrobe Value. Accessible Pricing.",
+    description: "AKYIN\u2019s consumer clothing and value-apparel retail venture operating AKYIN Store and AKYIN Thrift with curated men\u2019s and women\u2019s collections.",
+    image: IMAGES.thriftHero,
+    imageAlt: "Tailored monochrome jacket on brushed titanium hanger representing AKYIN Thrift Store",
+    logo: BRAND_LOGOS.store,
+    logoAlt: "AKYIN Thrift Store minimalist monochrome logo"
+  },
+  {
+    id: "aicalc",
+    code: "02",
+    name: "AICalc",
+    shortName: "AICalc",
+    route: "/ventures/aicalc",
+    sector: "AI Utilities & Smart Calculators",
+    positioning: "Natural-Language & Classic Precision Tools.",
+    description: "Digital calculation workspace at AICalc.in combining conversational AI calculation assistance with instant financial, GST, and everyday math utilities.",
+    externalUrl: EXTERNAL_VERTICAL_URLS.aicalc,
+    externalLabel: "Open aicalc.in",
+    image: IMAGES.aicalcWorkspace,
+    imageAlt: "Monochrome precision hardware console representing AICalc workspace",
+    logo: BRAND_LOGOS.aicalc,
+    logoAlt: "AICalc minimalist monochrome logo"
+  },
+  {
+    id: "kartigo",
+    code: "03",
+    name: "Kartigo",
+    shortName: "Kartigo",
+    route: "/ventures/kartigo",
+    sector: "B2B Stock Supply & Wholesale Commerce",
+    positioning: "Wholesale Inventory. Structured Sourcing.",
+    description: "B2B commercial stock trade platform (Kartigo.online) connecting wholesale buyers, distributors, and retail merchants with verified lot inventory.",
+    image: IMAGES.kartigoWarehouse,
+    imageAlt: "Isolated architectural frosted glass cubes representing Kartigo B2B stock supply",
+    logo: BRAND_LOGOS.kartigo,
+    logoAlt: "Kartigo minimalist monochrome logo"
+  },
+  {
+    id: "biznxt",
+    code: "04",
+    name: "BizNXT",
+    shortName: "BizNXT",
+    route: "/ventures/biznxt",
+    sector: "Business Guidance & Growth Platforms",
+    positioning: "Commercial Clarity for Emerging Founders.",
+    description: "Business clarity and structured entrepreneurial advisory platform (BizNXT.online) guiding opportunity validation, unit economics, and execution readiness.",
+    image: IMAGES.biznxtConsulting,
+    imageAlt: "Precision brushed compass and navigation tools representing BizNXT business guidance",
+    logo: BRAND_LOGOS.biznxt,
+    logoAlt: "BizNXT minimalist monochrome logo"
+  }
+];
+var AKYIN_PARTNERS = [
+  {
+    id: "partner-budget-bazaar",
+    name: "BudgetBazaar",
+    monogram: "BB",
+    relationshipLabel: "Verified Partner",
+    logo: BRAND_LOGOS.budgetBazaar,
+    logoAlt: "BudgetBazaar minimalist monochrome brand logo",
+    internalRoute: "/ventures/budget-bazaar",
+    ctaLabel: "View Partner Profile"
+  },
+  {
+    id: "partner-autoclub",
+    name: "Autoclub",
+    monogram: "AC",
+    relationshipLabel: "Verified Partner"
+  },
+  {
+    id: "partner-ns-traders",
+    name: "N S Traders",
+    monogram: "NS",
+    relationshipLabel: "Verified Partner"
+  },
+  {
+    id: "partner-nyika-traders",
+    name: "NYIKA Traders",
+    monogram: "NT",
+    relationshipLabel: "Verified Partner"
+  },
+  {
+    id: "partner-arusoco-singapore",
+    name: "Arusoco Ventures \u2014 Singapore",
+    monogram: "AV",
+    country: "Singapore",
+    relationshipLabel: "International Partner \xB7 Singapore"
+  },
+  {
+    id: "partner-ns-corporation",
+    name: "N S Corporation",
+    monogram: "NC",
+    relationshipLabel: "Verified Partner"
+  },
+  {
+    id: "partner-lr-restaurant",
+    name: "L R Restaurant",
+    monogram: "LR",
+    relationshipLabel: "Verified Partner"
+  },
+  {
+    id: "partner-al-falah-developer",
+    name: "Al Falah Developer",
+    monogram: "AF",
+    relationshipLabel: "Verified Partner"
+  }
+];
+var TSM_SERVICE_SPEC = {
+  eyebrow: "Dedicated TSM Service \xB7 AKYIN Marketing",
+  sectionTitle: "A Dedicated TSM for Your Business",
+  headline: "Your Business. Your Dedicated Growth Manager.",
+  description: "AKYIN can provide one dedicated Territory Sales Manager (TSM) to support and handle your business requirements, coordinate activities and help manage the agreed sales and growth responsibilities.",
+  responsibilities: [
+    "Coordinate agreed business development, dealer/client outreach, and territory follow-up cycles",
+    "Organize enquiry responses, buyer shortlisting, and sales team reporting discipline",
+    "Support marketing campaign alignment, ground/remote coordination, and manager briefings",
+    "Maintain transparent weekly activity visibility tailored to agreed scope"
+  ],
+  caveatNote: "TSM responsibilities, scope, working hours, industry alignment, and commercial terms are governed strictly by the agreed written quotation and scope document\u2014no guaranteed revenue targets or unverified staffing claims.",
+  pricingHeading: "Pricing Tailored to Your Business",
+  pricingDescription: "Every business has different requirements. Our pricing varies according to the responsibilities, scope, industry, location and level of support required. We provide tailored offers designed around your business.",
+  ctaLabel: "Get Your Custom TSM Proposal"
+};
 var ECOSYSTEM_VENTURES_TICKER = [
   {
     id: "eco-akyin-ventures",
@@ -1300,7 +1510,12 @@ var RATE_CARD_ITEMS = [
 ];
 var ENQUIRY_TYPE_OPTIONS = [
   "General Consultation / Proposal",
+  "Dedicated TSM Proposal (Custom Territory Sales Manager)",
+  "Business Marketing & Growth Proposal",
   "Automotive Dealership Marketing & Sales Strategy",
+  "AKYIN Realty \u2014 Real Estate Growth & Lead Operations",
+  "Become an AKYIN Partner",
+  "Digital Products, E-books & PDF Enquiries",
   "Meta Ads Management",
   "Online Lead Generation Campaigns",
   "Lead Filtering & Qualification",
@@ -1340,14 +1555,17 @@ function buildMarkdownForRoute(rawPath) {
       `- Positioning: ${OFFICIAL_CONTACT.internationalSupportLine}`
     ].join("\n");
   }
-  if (path3 === "/marketing" || path3 === "/ventures/marketing") {
+  if (path3 === "/marketing" || path3 === "/ventures/marketing" || path3 === "/marketing/business") {
     const serviceLines = MARKETING_SERVICES.map(
       (svc) => `- **${svc.number}. ${svc.title}** (${svc.categoryLabel}): ${svc.summary}`
     ).join("\n");
     return [
-      `# AKYIN Marketing \u2014 Standalone Growth & Creative Services`,
+      `# AKYIN Marketing \u2014 Automotive, Businesses & Real Estate`,
       ``,
-      `Build Visibility. Attract Customers. Grow Your Business.`,
+      `Three industry categories: Automotive Marketing (/marketing/automotive), Business Marketing (/marketing/business), and AKYIN Realty (/marketing/real-estate).`,
+      ``,
+      `## ${TSM_SERVICE_SPEC.sectionTitle}`,
+      `${TSM_SERVICE_SPEC.headline} \u2014 ${TSM_SERVICE_SPEC.description}`,
       ``,
       `## Core Marketing & CRM Services`,
       serviceLines,
@@ -1369,7 +1587,22 @@ function buildMarkdownForRoute(rawPath) {
       `- Contact: ${OFFICIAL_CONTACT.email}`
     ].join("\n");
   }
-  if (path3 === "/ventures/publishing") {
+  if (path3 === "/marketing/real-estate") {
+    return [
+      `# AKYIN Realty \u2014 Real Estate Growth Platform (India & UAE)`,
+      ``,
+      `Real Estate Growth, Made Simpler. An AI-assisted operating platform for real estate agencies in India (INR) and the UAE (AED) \u2014 from first enquiry to agent follow-up and property viewing.`,
+      ``,
+      `## Six-Step Lead Journey & Customer Profiles`,
+      `- Profiles: Buyers, Sellers, Landlords, Tenants, and Investors with human Agent Review`,
+      `- Lead Journey: 1. Capture -> 2. Assign -> 3. Contact -> 4. Qualify -> 5. Match Authorised Inventory -> 6. Book & Update`,
+      `- Official 12-Slide Presentation PDF: ${OFFICIAL_CONTACT.domain}/assets/aistudio/AKYIN_Realty_India_UAE_Polished_12_Slides_5ecc8c13.pdf`,
+      `- Interactive Property Campaign Planner: ${OFFICIAL_CONTACT.domain}/marketing/real-estate#realty-campaign-planner`,
+      `- Pricing & Custom Quotations: ${OFFICIAL_CONTACT.domain}/pricing`,
+      `- Contact: ${OFFICIAL_CONTACT.email}`
+    ].join("\n");
+  }
+  if (path3 === "/digital-products" || path3 === "/ventures/publishing") {
     const bookLines = PUBLISHING_BOOKS.map(
       (book) => `- **${book.title}** by ${book.author} \u2014 ${book.subtitle} ([Amazon](${book.amazonUrl}))`
     ).join("\n");
@@ -1377,32 +1610,54 @@ function buildMarkdownForRoute(rawPath) {
       (prod) => `- **${prod.title}** \u2014 ${prod.description} ([Gumroad](${prod.gumroadUrl}))`
     ).join("\n");
     return [
-      `# AKYIN Publishing \u2014 Books & Digital Assets`,
+      `# AKYIN Digital Products \u2014 E-books, PDF Products & Digital Bundles`,
       ``,
-      `## Published Titles`,
+      `## 1. E-books`,
       bookLines,
       ``,
-      `## Digital Playbooks & Toolkits`,
+      `## 2 & 3. PDF Products & Digital Bundles`,
       digitalLines
     ].join("\n");
   }
-  const ventureLines = VENTURES_PORTFOLIO.map(
+  if (path3 === "/partners") {
+    const partnerLines = AKYIN_PARTNERS.map(
+      (p) => `- **${p.name}** (${p.relationshipLabel})`
+    ).join("\n");
+    return [
+      `# AKYIN Partners \u2014 Our Network Continues to Grow`,
+      ``,
+      `AKYIN works with businesses across different industries and markets. Our partner network continues to expand.`,
+      ``,
+      `## Verified Partners`,
+      partnerLines,
+      `- And many more`,
+      ``,
+      `- Become a Partner: ${OFFICIAL_CONTACT.domain}/partners#become-a-partner`,
+      `- Contact: ${OFFICIAL_CONTACT.email}`
+    ].join("\n");
+  }
+  const ventureLines = PRIMARY_VENTURES.map(
     (v) => `- **${v.name}** (${v.sector}): ${v.description} -> ${OFFICIAL_CONTACT.domain}${v.route}`
   ).join("\n");
   return [
-    `# ${OFFICIAL_CONTACT.parentBrand} \u2014 Multi-Business Group & Marketing Agency`,
+    `# ${OFFICIAL_CONTACT.parentBrand} \u2014 Multi-Business Group Across Four Core Divisions`,
     ``,
     `${OFFICIAL_CONTACT.internationalPositioning} ${OFFICIAL_CONTACT.internationalSupportLine}`,
     ``,
-    `## Ventures & Core Divisions`,
+    `## 1. AKYIN Ventures (Primary Ventures)`,
     ventureLines,
     ``,
-    `## Key Routes`,
-    `- Standalone Marketing Services: ${OFFICIAL_CONTACT.domain}/marketing`,
-    `- Automotive Dealership Marketing: ${OFFICIAL_CONTACT.domain}/marketing/automotive`,
-    `- Transparent INR Rate Card & Quotation Builder: ${OFFICIAL_CONTACT.domain}/pricing`,
-    `- 1-on-1 Business Advisory: ${OFFICIAL_CONTACT.domain}/advisory`,
-    `- AKYIN Publishing: ${OFFICIAL_CONTACT.domain}/ventures/publishing`,
+    `## 2. AKYIN Digital Products`,
+    `- E-books, PDF Products, and Digital Bundles: ${OFFICIAL_CONTACT.domain}/digital-products`,
+    ``,
+    `## 3. AKYIN Marketing`,
+    `- Automotive Marketing: ${OFFICIAL_CONTACT.domain}/marketing/automotive`,
+    `- Business Marketing & Dedicated TSM: ${OFFICIAL_CONTACT.domain}/marketing/business`,
+    `- AKYIN Realty (India & UAE): ${OFFICIAL_CONTACT.domain}/marketing/real-estate`,
+    `- Transparent Rate Card & Quotation Builder: ${OFFICIAL_CONTACT.domain}/pricing`,
+    ``,
+    `## 4. AKYIN Partners`,
+    `- Verified Partner Network & Partner Application: ${OFFICIAL_CONTACT.domain}/partners`,
     ``,
     `## Contact`,
     `- Email: ${OFFICIAL_CONTACT.email}`,
@@ -9595,7 +9850,7 @@ var ROUTE_SEO_META = {
           alternateName: ["AKYIN", "AKYIN MARKETINGS"],
           url: "https://akyin.com/",
           logo: "https://akyin.com/assets/aistudio/akyin_logo_clean.png",
-          description: "Multi-business parent group and full-service marketing agency operating core ventures in publishing, performance marketing, and fashion retail while supporting 58+ client businesses across AI utilities, B2B wholesale trade, automotive growth, and business consulting.",
+          description: "Multi-business parent group structured across four corporate divisions: AKYIN Ventures (Thrift Store, AICalc, Kartigo, BizNXT), Digital Products, AKYIN Marketing (Automotive, Businesses & Dedicated TSM, Real Estate), and AKYIN Partners.",
           email: "connect@akyin.com",
           founder: { "@type": "Person", name: "Shaikh Nazir" },
           areaServed: ["IN", "AE"],
@@ -9829,6 +10084,30 @@ var ROUTE_SEO_META = {
       ]
     }
   },
+  "/marketing": {
+    title: "AKYIN MARKETINGS \u2014 Full-Service Growth Marketing Agency",
+    description: "Build Visibility. Attract Customers. Grow Your Business. Full-service digital marketing agency delivering lead generation, qualification, creative suites, and growth solutions.",
+    h1: "AKYIN Marketing \u2014 Multi-Sector Agency, Automotive & Real Estate Growth",
+    summary: "Standalone marketing services across 10 specialized categories alongside dedicated industry divisions for Automotive Dealerships and AKYIN Realty across India and the UAE.",
+    highlights: [
+      { label: "Automotive Marketing Division", href: "/marketing/automotive" },
+      { label: "AKYIN Realty (India & UAE)", href: "/marketing/real-estate" },
+      { label: "Standalone Rate Card & Quotation Builder", href: "/pricing#quotation-builder" }
+    ],
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      "@id": "https://akyin.com/marketing#service",
+      name: "AKYIN Marketing Agency",
+      alternateName: "AKYIN MARKETINGS",
+      url: "https://akyin.com/marketing",
+      parentOrganization: { "@type": "Corporation", name: "AKYIN Ventures" },
+      description: "Full-service digital marketing agency delivering Meta & Google lead generation, AI-assisted lead qualification, creative suites, Automotive Marketing, and AKYIN Realty.",
+      priceRange: "\u20B93,000 - \u20B999,998",
+      areaServed: ["IN", "AE", "US", "GB"],
+      email: "connect@akyin.com"
+    }
+  },
   "/ventures/marketing": {
     title: "AKYIN MARKETINGS \u2014 Standalone Marketing & Business Services",
     description: "Full-service standalone agency catalogue across 10 specialized categories: Automotive Marketing, Digital Ads, Social Media, Creative Design, Video, PPT, Excel, Bulk SMS, WhatsApp Setup, CRM & Training.",
@@ -9980,6 +10259,114 @@ var ROUTE_SEO_META = {
       ]
     }
   },
+  "/digital-products": {
+    title: "AKYIN Digital Products \u2014 E-books, PDF Products & Digital Bundles",
+    description: "Explore authored Amazon E-books alongside instant-download PDF guides, career toolkits, and personal finance bundles hosted on Gumroad.",
+    h1: "AKYIN Digital Products \u2014 E-books, PDF Toolkits & Personal Finance Bundles",
+    summary: "Structured digital publishing across eight authored Amazon books and instant-download PDF workbooks and multi-template bundles distributed on Gumroad.",
+    highlights: [
+      { label: "Published E-books Catalog", href: "/digital-products#ebooks-catalog" },
+      { label: "PDF Products & Career Kits", href: "/digital-products#pdf-products" },
+      { label: "Personal Finance Bundles", href: "/digital-products#digital-bundles" }
+    ],
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "AKYIN Digital Products",
+      url: "https://akyin.com/digital-products",
+      description: "Three digital product categories from AKYIN: E-books on Amazon Kindle & Google Play, PDF Products, and Digital Bundles on Gumroad."
+    }
+  },
+  "/marketing/business": {
+    title: "AKYIN Business Marketing & Dedicated TSM | AKYIN",
+    description: "Modular Meta & Google Ads, social media management, branding, conversion websites, and custom Dedicated Territory Sales Manager (TSM) proposals tailored to your business.",
+    h1: "Business Marketing Growth & Dedicated Territory Sales Manager (TSM)",
+    summary: "Standalone digital acquisition, brand creative suites, conversion websites, and custom Dedicated TSM proposals structured around your industry, city, and scope.",
+    highlights: [
+      { label: "Dedicated TSM Service", href: "/marketing/business#dedicated-tsm" },
+      { label: "10-Category Marketing Marketplace", href: "/ventures/marketing" },
+      { label: "Transparent Standalone Rate Card", href: "/pricing" }
+    ],
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "ProfessionalService",
+      "@id": "https://akyin.com/marketing/business#service",
+      name: "AKYIN Business Marketing & Dedicated TSM",
+      url: "https://akyin.com/marketing/business",
+      parentOrganization: { "@type": "Corporation", name: "AKYIN Ventures" },
+      description: "Full-service business marketing, creative production, conversion landing pages, and custom Dedicated TSM coordination across India, UAE, and Singapore.",
+      areaServed: ["IN", "AE", "SG"],
+      email: "connect@akyin.com"
+    }
+  },
+  "/marketing/real-estate": {
+    title: "AKYIN Realty \u2014 Real Estate Growth Platform (India & UAE) | AKYIN",
+    description: "Real Estate Growth, Made Simpler. An AI-assisted operating platform for real estate agencies in India and the UAE \u2014 from first enquiry to agent follow-up and property viewing.",
+    h1: "Real Estate Growth, Made Simpler \u2014 AKYIN Realty (India & UAE)",
+    summary: "An AI-assisted operating platform for real estate agencies in India (INR) and the UAE (AED) \u2014 featuring the 12-slide presentation, customer profiles, six-step lead journey, authorised inventory matching, and campaign planner.",
+    highlights: [
+      { label: "Automotive Marketing Division", href: "/marketing/automotive" },
+      { label: "Standalone Pricing & Quotation Builder", href: "/pricing#quotation-builder" },
+      { label: "Book a Consultation", href: "/contact" }
+    ],
+    structuredData: {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "ProfessionalService",
+          "@id": "https://akyin.com/marketing/real-estate#service",
+          name: "AKYIN Realty \u2014 Real Estate Growth Division",
+          url: "https://akyin.com/marketing/real-estate",
+          parentOrganization: { "@type": "Corporation", name: "AKYIN Ventures" },
+          description: "AI-assisted operating platform and property agency growth services for real estate agencies in India (INR) and the UAE (AED).",
+          priceRange: "\u20B924,000 - \u20B979,998",
+          areaServed: ["IN", "AE"],
+          email: "connect@akyin.com"
+        },
+        {
+          "@type": "FAQPage",
+          "@id": "https://akyin.com/marketing/real-estate#realty-faq",
+          name: "AKYIN Realty \u2014 India & UAE Real Estate Platform FAQ",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "How does AKYIN Realty support real estate agencies across India and the UAE?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "AKYIN Realty structures lead intake from approved sources, unified buyer profiles in INR or AED, follow-up ownership reminders, property shortlisting, agent handover, and agency manager oversight\u2014supporting professional agents rather than replacing their judgement."
+              }
+            },
+            {
+              "@type": "Question",
+              name: "Can property agencies configure campaigns separately for India (INR) and the UAE (AED)?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Yes. The interactive AKYIN Realty Campaign Planner supports India INR budgets and locality targeting alongside UAE AED budgets, Emirates, communities, and overseas investor targeting."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "/partners": {
+    title: "AKYIN Partners \u2014 Our Network Continues to Grow | AKYIN",
+    description: "AKYIN works with businesses across different industries and markets. Explore our expanding partner network across India, the UAE, and Singapore or apply to partner.",
+    h1: "AKYIN Partners \u2014 Our Network Continues to Grow",
+    summary: "Featuring BudgetBazaar, Autoclub, N S Traders, NYIKA Traders, Arusoco Ventures \u2014 Singapore, N S Corporation, L R Restaurant, Al Falah Developer, and more.",
+    highlights: [
+      { label: "Apply to Become a Partner", href: "/partners#become-a-partner" },
+      { label: "Explore AKYIN Marketing", href: "/marketing" },
+      { label: "Explore Dedicated TSM Service", href: "/marketing/business" }
+    ],
+    structuredData: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "AKYIN Partners",
+      url: "https://akyin.com/partners",
+      description: "Verified commercial partner network collaborating with AKYIN Ventures across India, UAE, and Singapore."
+    }
+  },
   "/ventures/store": {
     title: "AKYIN Store & AKYIN Thrift \u2014 Value Fashion Retail",
     description: "Shop curated men\u2019s and women\u2019s everyday fashion, apparel, and seasonal wardrobe collections at accessible discounted prices through AKYIN Thrift.",
@@ -10057,9 +10444,77 @@ var ROUTE_SEO_META = {
     ],
     structuredData: {
       "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: "Standalone Service Pricing & Quotation Builder \u2014 AKYIN Ventures",
-      url: "https://akyin.com/pricing"
+      "@graph": [
+        {
+          "@type": "WebPage",
+          name: "Standalone Service Pricing & Quotation Builder \u2014 AKYIN Ventures",
+          url: "https://akyin.com/pricing",
+          mainEntity: {
+            "@type": "OfferCatalog",
+            name: "AKYIN Ventures Commercial Standalone Rate Card",
+            itemListElement: [
+              {
+                "@type": "Offer",
+                name: "Meta Ads Management",
+                price: "40000",
+                priceCurrency: "INR"
+              },
+              {
+                "@type": "Offer",
+                name: "Lead Filtering & Qualification",
+                price: "24000",
+                priceCurrency: "INR"
+              },
+              {
+                "@type": "Offer",
+                name: "Bulk SMS Marketing (10,000 Credits)",
+                price: "3000",
+                priceCurrency: "INR"
+              },
+              {
+                "@type": "Offer",
+                name: "WhatsApp Business Messaging Setup (One-Time Setup)",
+                price: "4999",
+                priceCurrency: "INR"
+              },
+              {
+                "@type": "Offer",
+                name: "Commercial & Dealership Sales Training",
+                price: "50000",
+                priceCurrency: "INR"
+              },
+              {
+                "@type": "Offer",
+                name: "1-on-1 Business Advisory (30 min IST)",
+                price: "3998",
+                priceCurrency: "INR"
+              }
+            ]
+          }
+        },
+        {
+          "@type": "FAQPage",
+          name: "AKYIN Commercial Pricing & Service Policy FAQs",
+          mainEntity: [
+            {
+              "@type": "Question",
+              name: "Are AKYIN services sold as standalone offerings or forced bundles?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Every service across the AKYIN commercial rate card is 100% standalone with zero mandatory bundles."
+              }
+            },
+            {
+              "@type": "Question",
+              name: "What payment methods and gateways are supported?",
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: "Online payments process via Razorpay supporting UPI, NetBanking, cards, and corporate transfers, with AED and USD quotations available on request."
+              }
+            }
+          ]
+        }
+      ]
     }
   },
   "/tools": {
@@ -10323,8 +10778,12 @@ function buildShellRootHtml(opts) {
             <a href="/">Home</a> \xB7
             <a href="/about">About</a> \xB7
             <a href="/ventures">Our Ventures</a> \xB7
+            <a href="/digital-products">Digital Products</a> \xB7
             <a href="/ventures/marketing">Marketing Services</a> \xB7
             <a href="/marketing/automotive">Automotive Marketing</a> \xB7
+            <a href="/marketing/business">Business Marketing &amp; TSM</a> \xB7
+            <a href="/marketing/real-estate">AKYIN Realty</a> \xB7
+            <a href="/partners">Partners</a> \xB7
             <a href="/pricing">Pricing</a> \xB7
             <a href="/tools">Business Tools</a> \xB7
             <a href="/advisory">Advisory</a> \xB7
@@ -10469,9 +10928,13 @@ function buildDynamicSitemapXml(db) {
     { path: "/", changefreq: "weekly", priority: "1.0" },
     { path: "/about", changefreq: "monthly", priority: "0.9" },
     { path: "/ventures", changefreq: "weekly", priority: "0.9" },
+    { path: "/digital-products", changefreq: "weekly", priority: "0.9" },
     { path: "/ventures/publishing", changefreq: "monthly", priority: "0.8" },
     { path: "/ventures/marketing", changefreq: "weekly", priority: "0.95" },
     { path: "/marketing/automotive", changefreq: "weekly", priority: "0.95" },
+    { path: "/marketing/business", changefreq: "weekly", priority: "0.95" },
+    { path: "/marketing/real-estate", changefreq: "weekly", priority: "0.95" },
+    { path: "/partners", changefreq: "weekly", priority: "0.9" },
     { path: "/ventures/store", changefreq: "monthly", priority: "0.8" },
     { path: "/ventures/aicalc", changefreq: "monthly", priority: "0.8" },
     { path: "/ventures/kartigo", changefreq: "monthly", priority: "0.8" },
@@ -11152,10 +11615,14 @@ Return ONLY a valid JSON array (no extra commentary) where each object contains:
     "/",
     "/about",
     "/ventures",
+    "/digital-products",
     "/ventures/publishing",
     "/marketing",
     "/ventures/marketing",
     "/marketing/automotive",
+    "/marketing/business",
+    "/marketing/real-estate",
+    "/partners",
     "/ventures/store",
     "/ventures/aicalc",
     "/ventures/kartigo",
@@ -11171,10 +11638,14 @@ Return ONLY a valid JSON array (no extra commentary) where each object contains:
   ]);
   const AKYIN_PORTAL_CATALOG_GUIDE = `
 OFFICIAL AKYIN PORTAL MAP & TOOLS:
-- "/" : AKYIN Ventures Group Home (overview across India & UAE)
-- "/ventures" : Complete AKYIN Ventures Portfolio
-- "/ventures/marketing" : AKYIN Marketing Agency (all 10 service categories, standalone deliverables, 11-slide marketing presentation deck)
-- "/marketing/automotive" : AKYIN Automotive Marketing (car dealerships, EV & two-wheeler showrooms, test-drive lead systems, showroom sales training, 11-slide automotive presentation)
+- "/" : AKYIN Ventures Group Home (4 core corporate divisions across India & UAE)
+- "/ventures" : Complete AKYIN Ventures Portfolio (4 Primary Ventures: Thrift Store, AICalc, Kartigo, BizNXT)
+- "/digital-products" : AKYIN Digital Products (E-books on Amazon/Google Play, PDF Products & Digital Bundles on Gumroad)
+- "/ventures/marketing" : AKYIN Marketing Agency (all 10 service categories, Dedicated TSM overview, standalone deliverables)
+- "/marketing/automotive" : AKYIN Automotive Marketing (car dealerships, EV & two-wheeler showrooms, test-drive lead systems, showroom sales training)
+- "/marketing/business" : AKYIN Business Marketing & Dedicated Territory Sales Manager (TSM) custom proposal service
+- "/marketing/real-estate" : AKYIN Realty (India INR & UAE AED real estate growth platform: 12-slide presentation, 6-stage lead intake, authorised inventory matching, manager dashboard, interactive Property Campaign Planner)
+- "/partners" : AKYIN Partners ("Our Network Continues to Grow" + verified partners & Become a Partner application form)
 - "/pricing" : Transparent Rate Card & Standalone Pricing + Interactive Multi-Currency Quotation Builder (INR/AED/USD, GST toggle, Compare Plans One-Time vs Monthly, Last-Quarter Rate comparison)
 - "/quote" : Official Quotation & Invoice Portal + Interactive Quotation Builder (lookup share token or build self-serve itemized estimate & export Client Pitch Deck)
 - "/tools" : 20 Free Interactive Business Calculators across 3 groups:
@@ -11182,7 +11653,7 @@ OFFICIAL AKYIN PORTAL MAP & TOOLS:
   * Sales (7): Sales Target Reverse Planner, Monthly Revenue Forecast, Quotation Estimator, Discount Calculator, India GST Calculator (18% inclusive/exclusive), Profit Margin & Markup, Break-Even Calculator
   * Business Operations (6): Lead Qualification Scorecard, Marketing Campaign Planner, Business Growth Checklist, Service Selection Tool, Appointment Booking Widget (6:00 PM - 7:00 PM IST), Enquiry Submission Tool
 - "/advisory" : 1-on-1 Business Advisory & Growth Clarity Sessions (\u20B93,998 standalone consultation)
-- "/ventures/publishing" : AKYIN Publishing (books on Amazon & Google Play + Gumroad digital kits like India ATS Resume Kit, The Money OS, The Scroll Recovery Plan)
+- "/ventures/publishing" : AKYIN Publishing (books on Amazon & Google Play + Gumroad digital kits)
 - "/ventures/store" : AKYIN Store & AKYIN Thrift
 - "/ventures/aicalc" : AICalc.in \xB7 "/ventures/kartigo" : Kartigo.online \xB7 "/ventures/biznxt" : BizNXT.online \xB7 "/ventures/budget-bazaar" : Budget Bazaar
 - "/contact" : Direct Enquiry Desk (${OFFICIAL_CONTACT.email}, WhatsApp Connect, Serving India & UAE)

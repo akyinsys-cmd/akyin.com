@@ -833,7 +833,18 @@ describe('AKYIN Business Management Suite — Core Financial, Security & Booking
     const db = readDb();
     const baseHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
 
-    for (const route of ['/', '/ventures/marketing', '/pricing', '/services/bulk-sms', '/services/logo-design']) {
+    for (const route of [
+      '/',
+      '/digital-products',
+      '/marketing',
+      '/ventures/marketing',
+      '/marketing/business',
+      '/marketing/real-estate',
+      '/partners',
+      '/pricing',
+      '/services/bulk-sms',
+      '/services/logo-design',
+    ]) {
       const rendered = renderSeoHtml(baseHtml, route, db);
       const titleMatch = rendered.match(/<title>([\s\S]*?)<\/title>/i);
       const ogTitleMatch = rendered.match(/<meta\s+property="og:title"\s+content="([^"]*)"/i);
@@ -849,6 +860,12 @@ describe('AKYIN Business Management Suite — Core Financial, Security & Booking
       );
       assert.ok(jsonLdMatch?.[1], `Missing JSON-LD script for ${route}`);
       assert.doesNotThrow(() => JSON.parse(jsonLdMatch![1]));
+      assert.equal(rendered.includes('58+'), false, `Public HTML on ${route} must not leak 58+`);
+      assert.equal(
+        rendered.includes('58 Clients'),
+        false,
+        `Public HTML on ${route} must not leak 58 Clients`
+      );
     }
 
     const bulkSmsHtml = renderSeoHtml(baseHtml, '/services/bulk-sms', db);
@@ -863,6 +880,10 @@ describe('AKYIN Business Management Suite — Core Financial, Security & Booking
 
     const sitemapXml = buildDynamicSitemapXml(db);
     assert.ok(sitemapXml.includes('<loc>https://akyin.com/</loc>'));
+    assert.ok(sitemapXml.includes('<loc>https://akyin.com/digital-products</loc>'));
+    assert.ok(sitemapXml.includes('<loc>https://akyin.com/marketing/business</loc>'));
+    assert.ok(sitemapXml.includes('<loc>https://akyin.com/marketing/real-estate</loc>'));
+    assert.ok(sitemapXml.includes('<loc>https://akyin.com/partners</loc>'));
     assert.ok(sitemapXml.includes('<loc>https://akyin.com/services/logo-design</loc>'));
     assert.ok(sitemapXml.includes('<loc>https://akyin.com/services/bulk-sms</loc>'));
     assert.ok(sitemapXml.includes('<loc>https://akyin.com/services/whatsapp-business-setup</loc>'));
@@ -871,5 +892,37 @@ describe('AKYIN Business Management Suite — Core Financial, Security & Booking
     );
     assert.equal(sitemapXml.includes('/admin</loc>'), false);
     assert.equal(sitemapXml.includes('/quote</loc>'), false);
+  });
+
+  it('validates global India/UAE currency rounding and AKYIN Realty 12-slide PDF specification', async () => {
+    const { roundInrToAed } = await import('../src/context/MarketContext');
+    const { REALTY_12_SLIDE_SPEC } = await import('../src/data/akyinData');
+
+    assert.equal(roundInrToAed(0), 0);
+    assert.equal(roundInrToAed(24000), 1075);
+    assert.equal(roundInrToAed(79998), 3550);
+    assert.equal(REALTY_12_SLIDE_SPEC.presentationTitle, 'Realty Platform Presentation');
+    assert.equal(REALTY_12_SLIDE_SPEC.rolloutStages.length, 6);
+    assert.equal(REALTY_12_SLIDE_SPEC.realtyFaqs.length, 6);
+
+    const pdfDiskPath = path.resolve(
+      process.cwd(),
+      'public',
+      REALTY_12_SLIDE_SPEC.pdfPath.replace(/^\//, '')
+    );
+    assert.equal(fs.existsSync(pdfDiskPath), true, `Missing Realty PDF at ${pdfDiskPath}`);
+
+    // Verify SSR SEO renders FAQPage structured data for /marketing/real-estate
+    const db = readDb();
+    const baseHtml = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+    const realEstateHtml = renderSeoHtml(baseHtml, '/marketing/real-estate', db);
+    assert.ok(
+      realEstateHtml.includes('"@type":"FAQPage"') || realEstateHtml.includes('"@type": "FAQPage"'),
+      'Missing FAQPage schema in SSR HTML for /marketing/real-estate'
+    );
+    assert.ok(
+      realEstateHtml.includes('How does AKYIN Realty support real estate agencies across India and the UAE?'),
+      'Missing first Realty FAQ in SSR schema'
+    );
   });
 });

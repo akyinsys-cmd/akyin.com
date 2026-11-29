@@ -1,5 +1,6 @@
 import { ArrowRight, Globe2 } from 'lucide-react';
 import { AppRoute, OFFICIAL_CONTACT } from '../data/akyinData';
+import { useMarket } from '../context/MarketContext';
 import { EditorialReveal } from './EditorialReveal';
 import { GlassButton, GlassPanel } from './liquid-glass';
 
@@ -12,6 +13,8 @@ export function InternationalAvailabilitySection({
   onNavigate,
   sectionId = 'business-across-borders',
 }: InternationalAvailabilitySectionProps) {
+  const { market, setMarket } = useMarket();
+
   return (
     <section
       id={sectionId}
@@ -44,22 +47,50 @@ export function InternationalAvailabilitySection({
 
           <div className="lg:col-span-5 flex flex-col justify-between gap-5">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E8ED] p-4 shadow-2xs space-y-1">
-                <p className="text-base font-semibold text-[#1D1D1F]">
-                  India 🇮🇳
-                </p>
+              <button
+                type="button"
+                onClick={() => setMarket('INDIA')}
+                aria-pressed={market === 'INDIA'}
+                className={`text-left rounded-2xl p-4 transition-all space-y-1 cursor-pointer border ${
+                  market === 'INDIA'
+                    ? 'bg-[#FFFFFF] border-[#1D1D1F] shadow-sm'
+                    : 'bg-[#FFFFFF]/80 border-[#E8E8ED] hover:border-[#1D1D1F]/40'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-base font-semibold text-[#1D1D1F]">
+                    India 🇮🇳
+                  </p>
+                  <span className="font-mono-num text-[11px] font-semibold text-[#6E6E73]">
+                    INR (₹)
+                  </span>
+                </div>
                 <p className="text-xs text-[#6E6E73] leading-relaxed">
-                  Direct client delivery, marketing retainers, publishing &amp; consulting.
+                  Direct client delivery, marketing retainers, realty &amp; automotive growth, publishing &amp; consulting.
                 </p>
-              </div>
-              <div className="rounded-2xl bg-[#FFFFFF] border border-[#E8E8ED] p-4 shadow-2xs space-y-1">
-                <p className="text-base font-semibold text-[#1D1D1F]">
-                  United Arab Emirates 🇦🇪
-                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMarket('UAE')}
+                aria-pressed={market === 'UAE'}
+                className={`text-left rounded-2xl p-4 transition-all space-y-1 cursor-pointer border ${
+                  market === 'UAE'
+                    ? 'bg-[#FFFFFF] border-[#1D1D1F] shadow-sm'
+                    : 'bg-[#FFFFFF]/80 border-[#E8E8ED] hover:border-[#1D1D1F]/40'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-base font-semibold text-[#1D1D1F]">
+                    UAE 🇦🇪
+                  </p>
+                  <span className="font-mono-num text-[11px] font-semibold text-[#6E6E73]">
+                    AED
+                  </span>
+                </div>
                 <p className="text-xs text-[#6E6E73] leading-relaxed">
-                  Cross-border digital growth, automotive marketing &amp; advisory support.
+                  Cross-border digital growth, real estate &amp; automotive marketing, and advisory support.
                 </p>
-              </div>
+              </button>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">

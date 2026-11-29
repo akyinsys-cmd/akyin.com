@@ -10,63 +10,62 @@ export interface BreadcrumbItem {
 
 export const ROUTE_BREADCRUMBS: Record<Exclude<AppRoute, '/'>, BreadcrumbItem[]> = {
   '/about': [{ label: 'About Us' }],
-  '/ventures': [{ label: 'Our Ventures' }],
+  '/ventures': [{ label: 'AKYIN Ventures' }],
+  '/digital-products': [{ label: 'Digital Products' }],
   '/ventures/publishing': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'AKYIN Publishing' },
+    { label: 'Digital Products', route: '/digital-products' },
+    { label: 'E-books & Publishing' },
   ],
-  '/marketing': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Marketing Agency' },
-  ],
-  '/ventures/marketing': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Marketing Agency' },
-  ],
+  '/marketing': [{ label: 'AKYIN Marketing' }],
+  '/ventures/marketing': [{ label: 'AKYIN Marketing' }],
   '/marketing/automotive': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Marketing Agency', route: '/ventures/marketing' },
+    { label: 'AKYIN Marketing', route: '/marketing' },
     { label: 'Automotive Marketing' },
   ],
+  '/marketing/business': [
+    { label: 'AKYIN Marketing', route: '/marketing' },
+    { label: 'Business Marketing' },
+  ],
+  '/marketing/real-estate': [
+    { label: 'AKYIN Marketing', route: '/marketing' },
+    { label: 'AKYIN Realty' },
+  ],
+  '/partners': [{ label: 'AKYIN Partners' }],
   '/ventures/store': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'AKYIN Store' },
+    { label: 'AKYIN Ventures', route: '/ventures' },
+    { label: 'Thrift Store' },
   ],
   '/ventures/aicalc': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'AICalc.in' },
+    { label: 'AKYIN Ventures', route: '/ventures' },
+    { label: 'AICalc' },
   ],
   '/ventures/kartigo': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Kartigo.online' },
+    { label: 'AKYIN Ventures', route: '/ventures' },
+    { label: 'Kartigo' },
   ],
   '/ventures/biznxt': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'BizNXT.online' },
+    { label: 'AKYIN Ventures', route: '/ventures' },
+    { label: 'BizNXT' },
   ],
   '/ventures/budget-bazaar': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Budget Bazaar' },
+    { label: 'AKYIN Partners', route: '/partners' },
+    { label: 'BudgetBazaar' },
   ],
   '/pricing': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Marketing Agency', route: '/ventures/marketing' },
+    { label: 'AKYIN Marketing', route: '/marketing' },
     { label: 'Pricing & Rate Card' },
   ],
   '/tools': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Marketing Agency', route: '/ventures/marketing' },
+    { label: 'AKYIN Marketing', route: '/marketing' },
     { label: 'Business Tools (20 Calculators)' },
   ],
   '/quote': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Marketing Agency', route: '/ventures/marketing' },
+    { label: 'AKYIN Marketing', route: '/marketing' },
     { label: 'Pricing & Rate Card', route: '/pricing' },
     { label: 'Quotation Portal' },
   ],
   '/advisory': [
-    { label: 'Our Ventures', route: '/ventures' },
-    { label: 'Marketing Agency', route: '/ventures/marketing' },
+    { label: 'AKYIN Marketing', route: '/marketing' },
     { label: 'Business Advisory' },
   ],
   '/insights': [{ label: 'Insights' }],
