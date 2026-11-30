@@ -235,10 +235,17 @@ function getCurrentMinutesIst(): number {
   return h * 60 + m;
 }
 
+function isValidCalendarDate(dateStr: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
 export function computeDateAvailability(db: SuiteDatabase, dateStr: string) {
   const todayIst = getIstDateParts().isoDate;
   const fee = db.websiteSettings?.consultationFee || '₹1,999 (30-min IST Session)';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+  if (!isValidCalendarDate(dateStr)) {
     return {
       date: dateStr,
       blocked: true,
@@ -3950,12 +3957,20 @@ export function registerSuiteRoutes(app: Express): void {
         res.status(403).json({ error: 'Only Super Admin or Sales Manager can block company dates.' });
         return;
       }
-      const date = String(req.body?.date || '');
-      const reason = stripControls(String(req.body?.reason || 'Unavailable')).slice(0, 200);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        res.status(400).json({ error: 'Valid YYYY-MM-DD date required.' });
+      const schema = z.object({
+        date: z
+          .string()
+          .trim()
+          .refine(isValidCalendarDate, 'Valid YYYY-MM-DD calendar date required.'),
+        reason: z.string().trim().min(1).max(200).optional().default('Unavailable'),
+      });
+      const parsed = schema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.issues[0]?.message || 'Valid YYYY-MM-DD date required.' });
         return;
       }
+      const date = parsed.data.date;
+      const reason = stripControls(parsed.data.reason || 'Unavailable').slice(0, 200) || 'Unavailable';
       const conflicts = await withDbMutation((db) => {
         if (!db.blockedDates.some((b) => b.date === date)) {
           db.blockedDates.push({
@@ -3992,9 +4007,9 @@ export function registerSuiteRoutes(app: Express): void {
         res.status(403).json({ error: 'Only Super Admin or Sales Manager can unblock company dates.' });
         return;
       }
-      const date = String(req.params.date || '');
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-        res.status(400).json({ error: 'Valid YYYY-MM-DD date required.' });
+      const date = String(req.params.date || '').trim();
+      if (!isValidCalendarDate(date)) {
+        res.status(400).json({ error: 'Valid YYYY-MM-DD calendar date required.' });
         return;
       }
       await withDbMutation((db) => {
@@ -5059,22 +5074,34 @@ export function registerSuiteRoutes(app: Express): void {
     requireAuth,
     requirePermission('security_audit'),
     async (req: AuthenticatedRequest, res: Response) => {
-      const b = req.body || {};
-      if (typeof b.ownerNotificationEmail === 'string' && b.ownerNotificationEmail.trim()) {
-        const emailCheck = z.string().trim().email().max(160).safeParse(b.ownerNotificationEmail);
-        if (!emailCheck.success) {
-          res.status(400).json({ error: 'Please provide a valid administrator notification email.' });
-          return;
-        }
+      const schema = z.object({
+        ownerNotificationEmail: z
+          .union([z.string().trim().email().max(160), z.literal('')])
+          .optional(),
+        sendClientReceipts: z.boolean().optional(),
+        events: z.record(z.string(), z.boolean()).optional(),
+      });
+      const parsed = schema.safeParse(req.body || {});
+      if (!parsed.success) {
+        res.status(400).json({
+          error:
+            parsed.error.issues[0]?.message ||
+            'Please provide valid administrator notification settings.',
+        });
+        return;
       }
+
+      const b = parsed.data;
       const updated = await withDbMutation((db) => {
-        if (typeof b.ownerNotificationEmail === 'string') {
-          db.notificationSettings.ownerNotificationEmail = stripControls(b.ownerNotificationEmail).toLowerCase();
+        if (b.ownerNotificationEmail !== undefined) {
+          db.notificationSettings.ownerNotificationEmail = stripControls(
+            b.ownerNotificationEmail
+          ).toLowerCase();
         }
-        if (typeof b.sendClientReceipts === 'boolean') {
+        if (b.sendClientReceipts !== undefined) {
           db.notificationSettings.sendClientReceipts = b.sendClientReceipts;
         }
-        if (b.events && typeof b.events === 'object') {
+        if (b.events) {
           for (const [k, val] of Object.entries(b.events)) {
             if (k in db.notificationSettings.events && typeof val === 'boolean') {
               db.notificationSettings.events[k as NotificationEventKey] = val;

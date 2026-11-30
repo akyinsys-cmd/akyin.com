@@ -51,8 +51,6 @@ export interface PublicBootstrapData {
 interface PreviewStoreState {
   passwordHash: string;
   passwordSalt: string;
-  activeToken: string;
-  activeTokenExpiresAt: string;
   appointments: AppointmentRecord[];
   enquiries: EnquiryRecord[];
   availability: AvailabilityRule[];
@@ -475,15 +473,8 @@ export class AkyinApiClient {
       }
     }
 
-    const preview = this.loadPreviewStore();
-    const valid =
-      Boolean(preview.activeToken) &&
-      preview.activeToken === session.token &&
-      Date.parse(preview.activeTokenExpiresAt) > Date.now();
-    if (!valid) {
-      this.clearSession();
-    }
-    return valid;
+    // Preview session tokens stay strictly in memoryAdminSession, validated via getStoredSession() above.
+    return Boolean(session?.token);
   }
 
   public async setupAdminPassword(password: string): Promise<AdminSessionState> {
@@ -511,8 +502,6 @@ export class AkyinApiClient {
       token: `PREVIEW-${window.crypto.randomUUID()}`,
       expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
     };
-    preview.activeToken = session.token;
-    preview.activeTokenExpiresAt = session.expiresAt;
     preview.logs.unshift({
       logId: this.randomId('LOG'),
       timestamp: this.nowIstTimestamp(),
@@ -556,8 +545,6 @@ export class AkyinApiClient {
       token: `PREVIEW-${window.crypto.randomUUID()}`,
       expiresAt: new Date(Date.now() + SESSION_TTL_MS).toISOString(),
     };
-    preview.activeToken = session.token;
-    preview.activeTokenExpiresAt = session.expiresAt;
     preview.logs.unshift({
       logId: this.randomId('LOG'),
       timestamp: this.nowIstTimestamp(),
@@ -583,11 +570,6 @@ export class AkyinApiClient {
       }
       return;
     }
-
-    const preview = this.loadPreviewStore();
-    preview.activeToken = '';
-    preview.activeTokenExpiresAt = '';
-    this.savePreviewStore(preview);
   }
 
   /**
@@ -929,8 +911,6 @@ export class AkyinApiClient {
     const fallback: PreviewStoreState = {
       passwordHash: '',
       passwordSalt: '',
-      activeToken: '',
-      activeTokenExpiresAt: '',
       appointments: [],
       enquiries: [],
       availability: DEFAULT_AVAILABILITY_RULES.map((r) => ({ ...r })),
@@ -947,20 +927,33 @@ export class AkyinApiClient {
         window.localStorage.setItem(PREVIEW_STORE_KEY, JSON.stringify(fallback));
         return fallback;
       }
-      const parsed = JSON.parse(raw) as Partial<PreviewStoreState>;
-      return {
-        ...fallback,
-        ...parsed,
-        settings: { ...DEFAULT_WEBSITE_SETTINGS, ...(parsed.settings || {}) },
+      const parsed = JSON.parse(raw) as Partial<PreviewStoreState> & {
+        activeToken?: unknown;
+        activeTokenExpiresAt?: unknown;
+      };
+      const hadLegacyToken =
+        'activeToken' in parsed || 'activeTokenExpiresAt' in parsed;
+      const sanitized: PreviewStoreState = {
+        passwordHash: typeof parsed.passwordHash === 'string' ? parsed.passwordHash : '',
+        passwordSalt: typeof parsed.passwordSalt === 'string' ? parsed.passwordSalt : '',
+        appointments: Array.isArray(parsed.appointments) ? parsed.appointments : fallback.appointments,
+        enquiries: Array.isArray(parsed.enquiries) ? parsed.enquiries : fallback.enquiries,
         availability:
           Array.isArray(parsed.availability) && parsed.availability.length > 0
             ? parsed.availability
             : fallback.availability,
+        blockedDates: Array.isArray(parsed.blockedDates) ? parsed.blockedDates : fallback.blockedDates,
+        settings: { ...DEFAULT_WEBSITE_SETTINGS, ...(parsed.settings || {}) },
         ventures:
           Array.isArray(parsed.ventures) && parsed.ventures.length > 0
             ? parsed.ventures
             : fallback.ventures,
+        logs: Array.isArray(parsed.logs) ? parsed.logs : fallback.logs,
       };
+      if (hadLegacyToken) {
+        window.localStorage.setItem(PREVIEW_STORE_KEY, JSON.stringify(sanitized));
+      }
+      return sanitized;
     } catch {
       return fallback;
     }
@@ -968,7 +961,22 @@ export class AkyinApiClient {
 
   private savePreviewStore(store: PreviewStoreState): void {
     if (typeof window === 'undefined') return;
-    window.localStorage.setItem(PREVIEW_STORE_KEY, JSON.stringify(store));
+    const { passwordHash, passwordSalt, appointments, enquiries, availability, blockedDates, settings, ventures, logs } =
+      store;
+    window.localStorage.setItem(
+      PREVIEW_STORE_KEY,
+      JSON.stringify({
+        passwordHash,
+        passwordSalt,
+        appointments,
+        enquiries,
+        availability,
+        blockedDates,
+        settings,
+        ventures,
+        logs,
+      })
+    );
   }
 
   private async hashPreviewPassword(password: string, salt: string): Promise<string> {

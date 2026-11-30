@@ -1,6 +1,16 @@
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
+import { sanitizeHref } from '../../utils/security';
+
+function resolveSafeHref(rawHref: string): string {
+  const trimmed = rawHref.trim();
+  if (!trimmed || trimmed.startsWith('//')) return '#';
+  if (trimmed.startsWith('#') || (trimmed.startsWith('/') && !trimmed.includes('..'))) {
+    return trimmed;
+  }
+  return sanitizeHref(trimmed, '#', true);
+}
 
 interface LiquidGlassHeaderProps {
   scrolled?: boolean;
@@ -91,12 +101,17 @@ export function GlassButton({
   const baseCls = `group inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-[-0.01em] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-55 disabled:pointer-events-none whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] focus-visible:ring-offset-2 ${sizeCls} ${variantCls} ${className}`;
 
   if (href) {
+    const safeHref = resolveSafeHref(href);
+    const effectiveRel =
+      target === '_blank' && (!rel || !rel.includes('noopener'))
+        ? `${rel ? `${rel} ` : ''}noopener noreferrer`.trim()
+        : rel;
     return (
       <a
-        href={href}
+        href={safeHref}
         download={download}
         target={target}
-        rel={rel}
+        rel={effectiveRel}
         onClick={onClick}
         aria-label={ariaLabel}
         className={baseCls}
@@ -369,7 +384,7 @@ export function FloatingGlassCTA({
 
   if (href) {
     return (
-      <a href={href} className={baseCls}>
+      <a href={resolveSafeHref(href)} className={baseCls}>
         {children}
       </a>
     );

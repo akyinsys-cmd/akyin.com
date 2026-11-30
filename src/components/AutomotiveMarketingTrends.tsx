@@ -27,6 +27,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AppRoute } from '../data/akyinData';
+import { sanitizeHref } from '../utils/security';
 import { GlassButton, GlassCard, GlassModal, GlassPanel } from './liquid-glass';
 
 export interface AutomotiveTrendItem {
@@ -564,7 +565,7 @@ export function AutomotiveMarketingTrends({ onNavigate }: AutomotiveMarketingTre
                 <div className="pt-2 border-t border-[#1D1D1F]/6 flex items-center justify-between text-xs">
                   <span className="font-medium text-[#1D1D1F]">Grounded Intelligence</span>
                   <a
-                    href={item.url}
+                    href={sanitizeHref(item.url, '#', false)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-[#6E6E73] hover:text-[#1D1D1F] transition-colors font-semibold"

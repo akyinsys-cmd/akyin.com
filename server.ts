@@ -217,12 +217,27 @@ function extractJsonArray(rawText: string): NewsArticle[] {
   }
 }
 
-function resolvePublicOrDistFile(relPath: string): string | null {
-  const distCandidate = path.resolve(__dirname, 'dist', relPath);
-  if (fs.existsSync(distCandidate)) return distCandidate;
-  const publicCandidate = path.resolve(__dirname, 'public', relPath);
-  if (fs.existsSync(publicCandidate)) return publicCandidate;
+function resolveConfinedFile(baseDir: string, relPath: string): string | null {
+  const rootDir = path.resolve(baseDir);
+  const candidate = path.resolve(rootDir, relPath);
+  if (candidate !== rootDir && !candidate.startsWith(rootDir + path.sep)) {
+    return null;
+  }
+  try {
+    if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+      return candidate;
+    }
+  } catch {
+    return null;
+  }
   return null;
+}
+
+function resolvePublicOrDistFile(relPath: string): string | null {
+  return (
+    resolveConfinedFile(path.resolve(__dirname, 'dist'), relPath) ||
+    resolveConfinedFile(path.resolve(__dirname, 'public'), relPath)
+  );
 }
 
 function wantsMarkdown(req: Request): boolean {
@@ -301,6 +316,33 @@ interface CachedNewsEntry {
 
 const automotiveNewsCache = new Map<string, CachedNewsEntry>();
 const AUTOMOTIVE_NEWS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+interface CachedRealtyInsightsEntry {
+  expiresAt: number;
+  payload: {
+    ok: true;
+    insights: string;
+    sources: Array<{ title: string; uri: string }>;
+    fetchedAt: string;
+  };
+}
+
+let realtyInsightsCache: CachedRealtyInsightsEntry | null = null;
+
+function sanitizeExternalHttpUrl(rawUrl: string): string {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed || trimmed.startsWith('//')) return '';
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.username || parsed.password) return '';
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString();
+    }
+    return '';
+  } catch {
+    return '';
+  }
+}
 
 async function startServer() {
   const app = express();
@@ -420,14 +462,24 @@ async function startServer() {
 
   // Explicit route for downloadable business presentations & pricing documents (PDFs)
   app.get('/downloads/:filename', (req: Request, res: Response) => {
-    const rawFilename = req.params.filename;
-    const sanitizedFilename = path.basename(rawFilename);
+    const rawFilename = String(req.params.filename || '');
+    if (
+      !rawFilename ||
+      rawFilename.startsWith('.') ||
+      rawFilename.includes('..') ||
+      !/^[A-Za-z0-9._-]+$/.test(rawFilename)
+    ) {
+      res.status(404).json({ error: 'Download file not found.', code: 'DOWNLOAD_NOT_FOUND' });
+      return;
+    }
+
+    const sanitizedFilename = path.basename(rawFilename).replace(/[^A-Za-z0-9._-]/g, '_');
     const aliasRelPath = DOWNLOAD_PDF_ALIASES[sanitizedFilename];
     const resolvedPath =
       resolvePublicOrDistFile(path.join('downloads', sanitizedFilename)) ||
       (aliasRelPath ? resolvePublicOrDistFile(aliasRelPath) : null);
 
-    if (resolvedPath && fs.existsSync(resolvedPath)) {
+    if (resolvedPath) {
       if (sanitizedFilename.toLowerCase().endsWith('.pdf')) {
         res.setHeader('Content-Type', 'application/pdf');
         res.setHeader('Content-Disposition', `inline; filename="${sanitizedFilename}"`);
@@ -840,6 +892,81 @@ Return ONLY a valid JSON array (no extra commentary) where each object contains:
     }
   });
 
+  app.get('/api/realty/market-insights', newsRateLimiter, async (_req: Request, res: Response) => {
+    if (realtyInsightsCache && realtyInsightsCache.expiresAt > Date.now()) {
+      res.json(realtyInsightsCache.payload);
+      return;
+    }
+
+    const { client: ai, ThinkingLevel, reason } = await createGeminiClient();
+    if (!ai || !ThinkingLevel) {
+      res.status(503).json({
+        ok: false,
+        error:
+          reason === 'API_KEY_INVALID_FORMAT'
+            ? 'Configured GEMINI_API_KEY is not a valid API key format. Please update GEMINI_API_KEY in Settings > Secrets.'
+            : 'Real-time Realty insights require GEMINI_API_KEY to be configured in Settings > Secrets.',
+        code: reason,
+      });
+      return;
+    }
+
+    try {
+      const response = await ai.models.generateContent({
+        model: 'gemini-4-hydrogen',
+        contents:
+          'Summarize the latest 2025-2026 residential real estate market demand, developer launches, rental yields, and regulatory updates across major India cities (Bengaluru, Mumbai, NCR, Hyderabad) and UAE hubs (Dubai, Abu Dhabi) in 4 concise executive bullet paragraphs.',
+        config: {
+          tools: [{ googleSearch: {} }],
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+        },
+      });
+
+      const insights = (response.text ?? '').trim();
+      const chunks = response.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [];
+      const sources: Array<{ title: string; uri: string }> = [];
+      const seenUris = new Set<string>();
+
+      for (const chunk of chunks) {
+        const safeUri = sanitizeExternalHttpUrl(chunk.web?.uri || '');
+        const title = (chunk.web?.title || '').trim() || safeUri;
+        if (safeUri && !seenUris.has(safeUri)) {
+          seenUris.add(safeUri);
+          sources.push({ title: title.slice(0, 140), uri: safeUri });
+        }
+        if (sources.length >= 8) break;
+      }
+
+      if (!insights) {
+        res.status(502).json({
+          ok: false,
+          error: 'Search returned no summary insights. Please try refreshing.',
+          code: 'EMPTY_RESULTS',
+        });
+        return;
+      }
+
+      const payload: CachedRealtyInsightsEntry['payload'] = {
+        ok: true,
+        insights,
+        sources,
+        fetchedAt: new Date().toISOString(),
+      };
+      realtyInsightsCache = {
+        expiresAt: Date.now() + AUTOMOTIVE_NEWS_CACHE_TTL_MS,
+        payload,
+      };
+      res.json(payload);
+    } catch (err: unknown) {
+      const classified = classifyGeminiError(err, 'Real-time Realty insights');
+      res.status(classified.httpStatus).json({
+        ok: false,
+        error: classified.clientMessage,
+        code: classified.code,
+      });
+    }
+  });
+
   const consultantAiRateLimiter = createRateLimiter({
     windowMs: 60 * 1000,
     max: 25,
@@ -1147,8 +1274,11 @@ ${servicesSummary}`,
       try {
         const reqPath = req.path || '/';
         if (reqPath.startsWith('/assets/')) {
-          const publicAssetPath = path.resolve(__dirname, 'public', reqPath.slice(1));
-          if (!fs.existsSync(publicAssetPath)) {
+          const publicAssetPath = resolveConfinedFile(
+            path.resolve(__dirname, 'public'),
+            reqPath.slice(1)
+          );
+          if (!publicAssetPath) {
             res.status(404).end('Asset not found.');
             return;
           }
