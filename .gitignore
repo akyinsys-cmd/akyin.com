@@ -7,3 +7,6 @@ coverage/
 .env*
 !.env.example
 .akyin-data/
+
+# Generated production server bundle (rebuilt from server.ts)
+/server.js
